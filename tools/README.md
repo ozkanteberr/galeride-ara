@@ -139,3 +139,14 @@ python tools/a09_android_check.py --adb "$adb" --serial 'SERIAL' --visual-model 
 ```
 
 Runner yerel model SHA-256'sını denetler, uygulamaya ait external-files dizinine adb push ile aktarır, cihazdaki özeti de doğrular. APK'lar zaten güncelse iki APK argümanını birlikte atlayın. 5 A09 + 12 A08 = 17 test çalışır; debug-only nonexported provider kontrollü cache görsellerini açar. Kişisel fotoğraf kullanılmaz; gallery.db ile çalışılmaz. Model dosyası Git/APK'ya gömülmez. [A09 kanıtı](../docs/validation/A09_SINGLE_PHOTO.md) ayrıntılı kapsamı içerir.
+
+## A10 — Artımlı iş listesi
+
+Tamamlanmış erişilebilir tarama görüntüsüyle `IncrementalIndexPlanner(db).plan(photos, model)` plan üretir. `IncrementalPhotoIndexer(db, encoder, metadataReader).run(photos)` A09 üzerinden sırayla çalıştırır. Katalog uzlaştırması çağıranın sorumluluğundadır; bu API tarama başlatmaz, görüntüde olmayan satırları silmez. Encoder ve DB'yi çağıran kapatır. Hata/iptal sonucu bastırılmaz; tamamlanan kayıtlar sonraki çalıştırmada atlanır.
+
+```powershell
+./gradlew.bat :core:test "-PcoreBuildDir=$env:TEMP/galeriara-core-build" :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+python tools/a10_android_check.py --serial 'SERIAL' --app-apk app/build/outputs/apk/debug/app-debug.apk --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --output tmp/a10/android_report.json
+```
+
+Gerekirse `--adb <adb.exe yolu>` ekleyin. İki APK argümanı birlikte atlanabilir. Runner 8 A10 + 12 A08 testini ve 2/0/1 encoder çağrısı raporunu doğrular. Neural model/kişisel fotoğraf gerekmez; testler kontrollü encoder ile gerçek Room kullanır. Redmi ve emülatör için ayrı output yolları seçebilirsiniz. [Kapsam ve sınırlar](../docs/validation/A10_INCREMENTAL_INDEX.md).

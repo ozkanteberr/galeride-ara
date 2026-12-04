@@ -38,6 +38,8 @@ interface PhotoDao {
 
 @Dao
 interface EmbeddingDao {
+    @Query("SELECT * FROM embeddings WHERE photoUri = :uri AND modelId = :modelId AND revision = :revision")
+    suspend fun find(uri: String, modelId: String, revision: String): EmbeddingEntity?
     @Upsert suspend fun upsert(embedding: EmbeddingEntity)
 
     @Query("SELECT * FROM embeddings WHERE modelId = :modelId AND revision = :revision ORDER BY photoUri")

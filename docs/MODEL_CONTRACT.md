@@ -204,3 +204,9 @@ Kullanıcının seçimi bozuk kayıtta bütün okumayı açık VectorIntegrityEx
 Kullanıcının seçtiği BitmapFactory/EXIF akışı UriBitmapDecoder ve ClipImageEncoder ile ImageEncoder arayüzüne bağlandı. SinglePhotoIndexer, kaynak metadata/katalog değişimini denetler ve metadata ile vektörü tek Room transaction'da kaydeder. Numeric işlem profili/model revision değişmedi; URI girişinin doğrulanan kapsamı genişledi. Şema aynı kaldı. AndroidX ExifInterface 1.4.1 eklendi.
 
 Fiziksel ARM64 Redmi üzerinde tek kontrollü PNG'nin neural paritesi ve JPEG EXIF sekiz yönü doğrulandı. Bu sonuç metin modeli ARM başarımı veya bütün formatların doğrulanması değildir. Decoder tam çözünürlük kullanır; 32 MiB/12 MP/100:1 sınırlarında kontrollü hata verir. Otomatik galeri, Worker ve ekran bağlantıları sonraki görevlerdedir. [A09 kaydı](validation/A09_SINGLE_PHOTO.md) doğrulama ve metadata yarış sınırlarını açıklar.
+
+## A10 artımlı plan ve çalışma
+
+Kullanıcı kalıcı kuyruk yerine her taramada yeniden hesaplamayı seçti. IncrementalIndexPlanner çağıranın erişilebilir görüntüsünü katalog ve doğrulanan güncel model vektörleriyle karşılaştırır. Yeni URI, değişmiş zaman/boyut veya eksik güncel vektör pending iş üretir; yalnız ad değişmesi yeniden inference gerektirmez. Plan salt okunurdur; katalog uzlaştırması ve erişim denetimi çağıran katmandadır.
+
+IncrementalPhotoIndexer pending URI'ları güncel metadata/kayıt ile yeniden kontrol eder, A09 üzerinden sırayla işler. Hata/iptal çağırana ulaşır; tamamlanan fotoğraf kayıtları korunur. Yeni çalışma kalan işleri yeniden belirler. Aynı örnekte Mutex vardır; ayrı örnekler için küresel tek-iş garantisi A11'de ele alınacak. Yeni tablo/bağımlılık/model revision eklenmedi. [A10 kanıtı](validation/A10_INCREMENTAL_INDEX.md) gerçek Room işlemleri ile kontrollü encoder çağrı sayımlarını ayırır.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_version": "multilingual-clip-v1",
-  "status": "single_photo_indexer_verified_incremental_queue_pending",
+  "status": "incremental_indexing_verified_workmanager_pending",
   "selection": {
     "option": 1,
     "translation": null,
@@ -1259,5 +1259,16 @@
     "validation": "validation/A09_SINGLE_PHOTO.json",
     "visual_png_physical_arm_verified": true,
     "all_formats_verified": false
+  },
+  "incremental_indexing": {
+    "queue": "derived each run; user option 1",
+    "fingerprint": [
+      "modifiedSeconds",
+      "sizeBytes"
+    ],
+    "valid_current_model_vector_required": true,
+    "on_failure": "propagate; preserve committed prefix",
+    "global_exclusivity": false,
+    "validation": "validation/A10_INCREMENTAL_INDEX.json"
   }
 }

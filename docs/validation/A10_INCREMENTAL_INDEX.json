@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task": "A10",
+  "status": "passed",
+  "decision": "user option 1: derive queue from snapshot and saved vectors each run",
+  "devices": {
+    "redmi": {
+      "status": "passed",
+      "first_run_encoded": 2,
+      "unchanged_rerun_encoded": 0,
+      "changed_run_encoded": 1,
+      "api": 29,
+      "abi": "arm64-v8a",
+      "passed_tests": 20
+    },
+    "emulator": {
+      "status": "passed",
+      "first_run_encoded": 2,
+      "unchanged_rerun_encoded": 0,
+      "changed_run_encoded": 1,
+      "api": 35,
+      "abi": "x86_64",
+      "passed_tests": 20
+    }
+  },
+  "tests_per_device": {
+    "a10": 8,
+    "a08_regression": 12
+  },
+  "core": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0
+  },
+  "lint": {
+    "Warning": 15
+  },
+  "schema_unchanged": true,
+  "schema_identity_hash": "a119765104aef865a7368184c9ba26f2",
+  "neural_model_inference_in_tests": false,
+  "test_encoder": "controlled counted fake; actual SinglePhotoIndexer and Room commits",
+  "limitations": [
+    "snapshot time/size fingerprint cannot detect same-size same-timestamp edits",
+    "separate runner instances are not globally exclusive",
+    "planning currently loads selected model vectors in memory",
+    "caller owns complete accessible scan and catalogue reconciliation"
+  ]
+}

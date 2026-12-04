@@ -23,7 +23,7 @@ Her görev tek amaç taşır. Markdown dosyalarına yeni tarih eklenmez. Görevd
 | A07 (tamamlandı) | Doğrudan Türkçe sorgu akışını QueryEncoder adaptörüne bağla | Adaptör başına oturum, sabit kimlik ve L2; 22 gerçek sorgu, boş sorgu/hata/iptal/kapatma kontrolleri; 11 yeni + 2 regresyon Android testi geçti; [kayıt](validation/A07_QUERY_ENCODER.md) |
 | A08 (tamamlandı) | Vektörün Room'a yazılıp okunmasını ekle | Little-endian Float32 bitleri 3 disk açılışında aynı; model/revision/boyut ayrımı, bozuk kayıt ve FK kontrolleri; 9 çekirdek + 12 Room testi ve A07 regresyonu geçti; [kayıt](validation/A08_ROOM_VECTORS.md) |
 | A09 (tamamlandı) | Tek fotoğrafı kalıcı indeksle | URI/EXIF/görsel encoder ve atomik metadata+vektör; Redmi ARM64'te 5 yeni + 12 regresyon testi; [kayıt](validation/A09_SINGLE_PHOTO.md) |
-| A10 | Artımlı iş listesini ekle | Değişmeyen fotoğraf atlanıyor, değişen tekrar işleniyor |
+| A10 (tamamlandı) | Artımlı iş listesini ekle | Yeniden hesaplanan plan ve A09 yürütücüsü; değişmeyen 0, değişen 1 çağrı; Redmi/emülatörde 8 yeni + 12 regresyon geçti; [kayıt](validation/A10_INCREMENTAL_INDEX.md) |
 | A11 | İndeksleme işini WorkManager'a taşı | Tek benzersiz iş ve iptal/yeniden başlama davranışı doğrulanmış |
 | A12 | Kalıcı vektörleri aramaya bağla | Yalnız güncel model ve erişilebilir fotoğraflar sonuç oluyor |
 | A13 | Arama ekranını etkinleştir | Türkçe sorgu gerçek sonuç ve boş/hata durumlarını gösteriyor |
@@ -121,3 +121,10 @@ Gerçek model entegrasyonu sırasında çıkan belirsizlikler yeni küçük gör
 - Kullanıcı BitmapFactory + açık EXIF yolunu seçti. UriBitmapDecoder, ClipImageEncoder ve SinglePhotoIndexer eklendi; MediaStore uyumlu metadata öncesi/sonrası ve katalog değişimi denetlenir. Metadata/vektör tek transaction'da yazılır, başarısızlık rollback edilir.
 - Redmi Note 7 API 29 ARM64 üzerinde 17 Android ve 9 çekirdek testi geçti. Kontrollü PNG'nin PyTorch karşılaştırması ve Room geri okuması başarılı; EXIF 8 yön/ayna dönüşümü JPEG piksellerinde doğrulandı. Şema değişmedi; AndroidX ExifInterface eklendi.
 - Uygulama Redmi'ye kuruldu ve açıldı. Otomatik galeri indeksleme/arama ekranı bağlantısı yapılmadı. JPEG neural paritesi, HDR/renk profilleri ve geniş boyut/bellek deneyi tamamlanmış sayılmaz. Sıradaki A10 artımlı iş listesidir. Commit/push yapılmadı.
+
+## A10 artımlı iş listesi sonucu
+
+- Kullanıcı her taramada yeniden üretim seçeneğini seçti. IncrementalIndexPlanner yeni/değişmiş/güncel vektörü eksik işleri belirler; IncrementalPhotoIndexer A09 ile sırayla işler. Kalıcı kuyruk veya şema migration'ı eklenmedi.
+- Değişmeyen fotoğraflar yeniden kodlanmaz; ad değişikliği içerik değişikliği sayılmaz. Hata/iptalde tamamlanan vektörler korunur; yeni çalışma yalnız kalan işleri hesaplar. Seçilen modelin bozuk kaydı A08 politikasına göre hata üretir ve korunur.
+- Redmi API 29 ARM64 ve API 35 x86_64 emülatörde 20'şer Android testi (8 A10 + 12 A08) ve 9 çekirdek testi geçti. İlk çalıştırma 2, değişmeyen tekrar 0, tek değişiklik 1 encoder çağrısı üretti. Testler sayılan kontrollü encoder ve gerçek Room işlemleridir; neural kalite ölçümü değildir.
+- Debug/test APK ve lint başarılı; mevcut 15 uyarı, 0 hata. Şema ve model revision aynı. Sıradaki atomik görev A11: tek benzersiz WorkManager işiyle arka plan yaşam döngüsünü bağlamak. Commit/push yapılmadı.
