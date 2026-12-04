@@ -21,3 +21,4 @@ __pycache__/
 !/app/src/androidTest/assets/a05/reference.f32
 !/app/src/androidTest/assets/a06/*-pytorch.f32
 !/app/src/androidTest/assets/a06/*-onnx.f32
+/core/bin/

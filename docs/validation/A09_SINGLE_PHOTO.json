@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task": "A09",
+  "status": "passed",
+  "decision": "user option 1: BitmapFactory + explicit EXIF",
+  "android": {
+    "status": "passed",
+    "cosine_vs_pytorch": 1,
+    "persisted_values_exact": true,
+    "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+    "api": 29,
+    "abi": "arm64-v8a",
+    "passed_tests": 17,
+    "a09_tests": 5,
+    "a08_regression_tests": 12,
+    "visual_sha256": "4bd22c1cab0e6b2a725a3d9e729c3a3c0338f5a2ecf34349cbed4c6aeaeb17bd",
+    "device_model": "Redmi Note 7"
+  },
+  "core_tests": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0
+  },
+  "lint": {
+    "Warning": 15
+  },
+  "database_schema_unchanged": true,
+  "schema_identity_hash": "a119765104aef865a7368184c9ba26f2",
+  "decoder_limits": {
+    "max_pixels": 12000000,
+    "max_encoded_bytes": 33554432,
+    "max_aspect_ratio": 100
+  },
+  "scope": {
+    "native_reference": "one opaque RGB PNG via owned content provider on physical ARM64",
+    "exif": "8 JPEG orientations compared pixelwise to the same Android-decoded JPEG",
+    "alpha": "fully transparent PNG composited to white; not exhaustive partial alpha validation",
+    "storage": "end-to-end Room in-memory transaction + 12 A08 regressions including disk reopen",
+    "not_verified": [
+      "all JPEG neural parity",
+      "all ICC/HDR/16-bit formats",
+      "12MP memory benchmark",
+      "text model on ARM",
+      "retrieval quality",
+      "automatic gallery indexing"
+    ]
+  }
+}

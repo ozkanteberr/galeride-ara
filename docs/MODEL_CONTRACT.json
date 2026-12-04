@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_version": "multilingual-clip-v1",
-  "status": "room_vectors_verified_single_photo_indexing_pending",
+  "status": "single_photo_indexer_verified_incremental_queue_pending",
   "selection": {
     "option": 1,
     "translation": null,
@@ -1249,5 +1249,15 @@
     "schema_identity_hash": "a119765104aef865a7368184c9ba26f2",
     "migration_required": false,
     "validation_record": "validation/A08_ROOM_VECTORS.json"
+  },
+  "single_photo_indexing": {
+    "decoder": "BitmapFactory + AndroidX ExifInterface 1.4.1",
+    "max_pixels": 12000000,
+    "max_bytes": 33554432,
+    "max_aspect_ratio": 100,
+    "metadata_commit": "before/after metadata and catalogue snapshot; transactional metadata+embedding",
+    "validation": "validation/A09_SINGLE_PHOTO.json",
+    "visual_png_physical_arm_verified": true,
+    "all_formats_verified": false
   }
 }

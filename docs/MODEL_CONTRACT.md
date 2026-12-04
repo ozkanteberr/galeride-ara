@@ -198,3 +198,9 @@ Room `embeddings.vector` alanı `normalized-f32-le-v1` biçimindedir: başlıks�
 `RoomVectorRepository.save` mevcut fotoğraf kaydı için yazar. Aynı model id/revision altında boyut uyuşmazlığı transaction içinde denetlenir; `(photoUri, modelId, revision)` anahtarı upsert edilir. `load` yalnız istenen id/revision'ı SQL ile seçer; boyut ve BLOB doğrulamasından sonra aynı model kimliğiyle IndexedPhoto döndürür. Başka revision/aile satırları bu okumaya dahil değildir.
 
 Kullanıcının seçimi bozuk kayıtta bütün okumayı açık VectorIntegrityException ile durdurmak ve kayıtları korumaktır. Kayıt atlama, silme, karantina veya otomatik onarım yapılmaz. Tablo/kolon/anahtar/FK değişmedi; Room sürüm 1 ve şema kimliği korunur, migration gerekmez. Fotoğraf indeksleme ve ekran bağlantısı bu saklama adaptöründen ayrı sonraki görevlerdir. [A08 kanıtı](validation/A08_ROOM_VECTORS.md) bit düzeyi disk round-trip ve model ayrımı kontrollerini açıklar.
+
+## A09 URI ve tek fotoğraf adaptörü
+
+Kullanıcının seçtiği BitmapFactory/EXIF akışı UriBitmapDecoder ve ClipImageEncoder ile ImageEncoder arayüzüne bağlandı. SinglePhotoIndexer, kaynak metadata/katalog değişimini denetler ve metadata ile vektörü tek Room transaction'da kaydeder. Numeric işlem profili/model revision değişmedi; URI girişinin doğrulanan kapsamı genişledi. Şema aynı kaldı. AndroidX ExifInterface 1.4.1 eklendi.
+
+Fiziksel ARM64 Redmi üzerinde tek kontrollü PNG'nin neural paritesi ve JPEG EXIF sekiz yönü doğrulandı. Bu sonuç metin modeli ARM başarımı veya bütün formatların doğrulanması değildir. Decoder tam çözünürlük kullanır; 32 MiB/12 MP/100:1 sınırlarında kontrollü hata verir. Otomatik galeri, Worker ve ekran bağlantıları sonraki görevlerdedir. [A09 kaydı](validation/A09_SINGLE_PHOTO.md) doğrulama ve metadata yarış sınırlarını açıklar.

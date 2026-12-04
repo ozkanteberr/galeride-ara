@@ -148,3 +148,9 @@ Kayıt Float32 LE, başlıksız ve normalize biçimdedir. Blob tam `dimensions*4
 Kullanıcının seçimi, bozuk byte/norm/boyut kaydında bütün okumayı VectorIntegrityException ile durdurup kaydı korumaktır. Yalnız istenen id/revision seçilir; boyut uyuşmazlığı görünmez bir filtreyle gizlenmez. Yazma transaction'ı, aynı model id/revision altında fotoğraflar arası boyut karışmasını denetler ve sonra upsert yapar. Fotoğraf silme cascade'i ve mevcut invalidate işlemi bütün bağlı revision'ları temizlemeye devam eder.
 
 Serileştirme/çözme Default dispatcher'dadır; suspend DAO ve Room transaction işlemleri Room yürütücülerini kullanır. Okuma mevcut VectorRepository sözleşmesi gereği seçilen modelin tüm satırlarını belleğe alır; büyük galeri sayfalama ve performans ölçümü bu görevde eklenmedi. [A08 kaydı](validation/A08_ROOM_VECTORS.md) gerçek SQLite disk kalıcılığı, veri bütünlüğü, paralel yazma ve A07 regresyonunu gösterir.
+
+## A09 URI ve tek fotoğraf adaptörü
+
+Kullanıcının seçtiği BitmapFactory/EXIF akışı UriBitmapDecoder ve ClipImageEncoder ile ImageEncoder arayüzüne bağlandı. SinglePhotoIndexer, kaynak metadata/katalog değişimini denetler ve metadata ile vektörü tek Room transaction'da kaydeder. Numeric işlem profili/model revision değişmedi; URI girişinin doğrulanan kapsamı genişledi. Şema aynı kaldı. AndroidX ExifInterface 1.4.1 eklendi.
+
+Fiziksel ARM64 Redmi üzerinde tek kontrollü PNG'nin neural paritesi ve JPEG EXIF sekiz yönü doğrulandı. Bu sonuç metin modeli ARM başarımı veya bütün formatların doğrulanması değildir. Decoder tam çözünürlük kullanır; 32 MiB/12 MP/100:1 sınırlarında kontrollü hata verir. Otomatik galeri, Worker ve ekran bağlantıları sonraki görevlerdedir. [A09 kaydı](validation/A09_SINGLE_PHOTO.md) doğrulama ve metadata yarış sınırlarını açıklar.

@@ -115,3 +115,27 @@ adb -s emulator-5554 shell am instrument -w -r -e modelPath /storage/<kart-kimli
 ```
 
 Bu komut tek A07 testinde 22 sorguyu karşılaştırır; A08'in model gerektirmeyen 12 testine dahil değildir. A07 testlerinin tamamını tekrar etmek isterseniz önceki bölümün runner'ını kullanın. [A08 doğrulama kaydı](../docs/validation/A08_ROOM_VECTORS.md) kapsamı ve ölçüm sınırlarını açıklar.
+
+## A09 ve VS Code üzerinden Redmi kurulumu
+
+VS Code'da depo kökünde PowerShell terminali açın. Telefonda USB hata ayıklama ve gerekiyorsa MIUI USB üzerinden yükleme izinlerini kendiniz etkinleştirip bilgisayara izin verin. Önce `adb devices` çıktısında device durumunu doğrulayın. Kendi seri numaranızı kullanın:
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Eclipse Adoptium/jdk-17.0.18.8-hotspot'
+$adb = "$env:LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+& $adb devices
+./gradlew.bat :app:assembleDebug "-PcoreBuildDir=$env:TEMP/galeriara-core-build"
+& $adb -s 'SERIAL' install -r app/build/outputs/apk/debug/app-debug.apk
+& $adb -s 'SERIAL' shell am start -n com.galeriara/.MainActivity
+```
+
+`-r` verileri silmeden günceller. INSTALL_FAILED_USER_RESTRICTED telefonun kurulumu engellediğini gösterir; telefondaki izin/onay kullanıcı tarafından tamamlanmalıdır. SDK hata ayıklama kurulumu için kullanıcı verisini silmeyin veya uygulamayı kaldırmayın.
+
+A09 API'si: `ClipImageEncoder.open(modelFile, contentResolver)` ve `SinglePhotoIndexer(db, encoder, ContentPhotoMetadataReader(contentResolver)).index(uri)`. Sahip encoder'ı iş bitince ana iş parçacığı dışında kapatmalıdır. Okuma yalnız content URI ve MediaStore uyumlu metadata içindir; otomatik indeksleme başlatılmaz.
+
+```powershell
+./gradlew.bat :core:test "-PcoreBuildDir=$env:TEMP/galeriara-core-build" :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+python tools/a09_android_check.py --adb "$adb" --serial 'SERIAL' --visual-model tmp/a05/clip_vit_b32_visual_fp32.onnx --app-apk app/build/outputs/apk/debug/app-debug.apk --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --output tmp/a09/android_report.json
+```
+
+Runner yerel model SHA-256'sını denetler, uygulamaya ait external-files dizinine adb push ile aktarır, cihazdaki özeti de doğrular. APK'lar zaten güncelse iki APK argümanını birlikte atlayın. 5 A09 + 12 A08 = 17 test çalışır; debug-only nonexported provider kontrollü cache görsellerini açar. Kişisel fotoğraf kullanılmaz; gallery.db ile çalışılmaz. Model dosyası Git/APK'ya gömülmez. [A09 kanıtı](../docs/validation/A09_SINGLE_PHOTO.md) ayrıntılı kapsamı içerir.

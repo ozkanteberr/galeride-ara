@@ -28,6 +28,7 @@ data class EmbeddingEntity(
 
 @Dao
 interface PhotoDao {
+    @Query("SELECT * FROM photos WHERE uri = :uri") suspend fun find(uri: String): PhotoEntity?
     @Query("SELECT * FROM photos ORDER BY modifiedSeconds DESC, uri")
     suspend fun all(): List<PhotoEntity>
     @Upsert suspend fun upsert(photo: PhotoEntity)
