@@ -42,7 +42,19 @@ fun GalleryRoute() {
         viewModel.refresh(context.galleryAccess())
     }
 
+    val manager = androidx.compose.runtime.remember(application) { androidx.work.WorkManager.getInstance(application) }
+    val workFlow = androidx.compose.runtime.remember(manager) {
+        manager.getWorkInfosForUniqueWorkFlow(com.galeriara.data.indexing.GalleryIndexWork.NAME)
+    }
+    val jobs by workFlow.collectAsStateWithLifecycle(emptyList())
+    val active = jobs.any { !it.state.isFinished }
     GalleryScreen(
+        indexing = active,
+        indexError = jobs.singleOrNull()?.outputData?.getString("error"),
+        onIndex = {
+            if (active) com.galeriara.data.indexing.GalleryIndexWork.cancel(manager)
+            else com.galeriara.data.indexing.GalleryIndexWork.start(manager)
+        },
         state = state,
         onRequestAccess = {
             if (context.galleryAccess() == GalleryAccess.FULL) {

@@ -7,10 +7,8 @@ import com.galeriara.data.GalleryRepository
 import com.galeriara.data.MediaStoreGallery
 
 class GalleryApplication : Application() {
-    val gallery: GalleryRepository by lazy {
-        GalleryRepository(
-            MediaStoreGallery(this),
-            Room.databaseBuilder(this, GalleryDatabase::class.java, "gallery.db").build(),
-        )
+    val database by lazy {
+        Room.databaseBuilder(this, GalleryDatabase::class.java, "gallery.db").build()
     }
+    val gallery by lazy { GalleryRepository(MediaStoreGallery(this), database) }
 }

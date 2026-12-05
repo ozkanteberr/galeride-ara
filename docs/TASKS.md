@@ -24,7 +24,7 @@ Her görev tek amaç taşır. Markdown dosyalarına yeni tarih eklenmez. Görevd
 | A08 (tamamlandı) | Vektörün Room'a yazılıp okunmasını ekle | Little-endian Float32 bitleri 3 disk açılışında aynı; model/revision/boyut ayrımı, bozuk kayıt ve FK kontrolleri; 9 çekirdek + 12 Room testi ve A07 regresyonu geçti; [kayıt](validation/A08_ROOM_VECTORS.md) |
 | A09 (tamamlandı) | Tek fotoğrafı kalıcı indeksle | URI/EXIF/görsel encoder ve atomik metadata+vektör; Redmi ARM64'te 5 yeni + 12 regresyon testi; [kayıt](validation/A09_SINGLE_PHOTO.md) |
 | A10 (tamamlandı) | Artımlı iş listesini ekle | Yeniden hesaplanan plan ve A09 yürütücüsü; değişmeyen 0, değişen 1 çağrı; Redmi/emülatörde 8 yeni + 12 regresyon geçti; [kayıt](validation/A10_INCREMENTAL_INDEX.md) |
-| A11 | İndeksleme işini WorkManager'a taşı | Tek benzersiz iş ve iptal/yeniden başlama davranışı doğrulanmış |
+| A11 (tamamlandı) | İndeksleme işini WorkManager'a taşı | KEEP, iptal ve yeniden planlama, gerçek modelle Room kaydı ve değişmeyen tekrar API 35 üzerinde doğrulandı. [Kontrol kaydı](validation/A11_WORKMANAGER.md) |
 | A12 | Kalıcı vektörleri aramaya bağla | Yalnız güncel model ve erişilebilir fotoğraflar sonuç oluyor |
 | A13 | Arama ekranını etkinleştir | Türkçe sorgu gerçek sonuç ve boş/hata durumlarını gösteriyor |
 | A14 | Değerlendirme sorgu setini hazırla | Fotoğraf izinleri, sorgular ve ilgili sonuç etiketleri kayıtlı |

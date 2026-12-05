@@ -33,6 +33,9 @@ fun GalleryScreen(
     onRequestAccess: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
+    indexing: Boolean,
+    indexError: String?,
+    onIndex: () -> Unit,
 ) {
     var selectedUri by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state.photos) {
@@ -75,6 +78,10 @@ fun GalleryScreen(
                     enabled = !state.loading && state.access != GalleryAccess.DENIED,
                 ) { Text("Yenile") }
             }
+            TextButton(onClick = onIndex, enabled = indexing || state.access != GalleryAccess.DENIED) {
+                Text(if (indexing) "İndekslemeyi iptal et" else "Fotoğrafları indeksle")
+            }
+            indexError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (!state.loading && state.photos.isEmpty() && state.access != GalleryAccess.DENIED) {
