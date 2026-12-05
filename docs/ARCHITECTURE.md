@@ -160,3 +160,7 @@ Fiziksel ARM64 Redmi üzerinde tek kontrollü PNG'nin neural paritesi ve JPEG EX
 Kullanıcı kalıcı kuyruk yerine her taramada yeniden hesaplamayı seçti. IncrementalIndexPlanner çağıranın erişilebilir görüntüsünü katalog ve doğrulanan güncel model vektörleriyle karşılaştırır. Yeni URI, değişmiş zaman/boyut veya eksik güncel vektör pending iş üretir; yalnız ad değişmesi yeniden inference gerektirmez. Plan salt okunurdur; katalog uzlaştırması ve erişim denetimi çağıran katmandadır.
 
 IncrementalPhotoIndexer pending URI'ları güncel metadata/kayıt ile yeniden kontrol eder, A09 üzerinden sırayla işler. Hata/iptal çağırana ulaşır; tamamlanan fotoğraf kayıtları korunur. Yeni çalışma kalan işleri yeniden belirler. Aynı örnekte Mutex vardır; ayrı örnekler için küresel tek-iş garantisi A11'de ele alınacak. Yeni tablo/bağımlılık/model revision eklenmedi. [A10 kanıtı](validation/A10_INCREMENTAL_INDEX.md) gerçek Room işlemleri ile kontrollü encoder çağrı sayımlarını ayırır.
+
+## Kalıcı vektörlerle arama
+
+GalleryApplication.searchPhotos, çağıranın yönettiği ClipQueryEncoder oturumunu SearchPhotos ile birleştirir. Her geçerli sorguda MediaStore yeniden taranır. Room, katalog ve seçilen model sürümünün vektörlerini tek okuma işlemi içinde değerlendirir. URI, değişiklik zamanı ve dosya boyutu taramayla eşleşen kayıtlar en iyi sonuçların sıralamasına girer. Tarama hatası sorguyu durdurur. Erişim bilgisi sorgu anındaki taramayı temsil eder. Aynı boyut ve zamanla değiştirilen içerik bu karşılaştırmayla ayırt edilemez.

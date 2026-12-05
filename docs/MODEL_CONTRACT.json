@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_version": "multilingual-clip-v1",
-  "status": "incremental_indexing_verified_workmanager_pending",
+  "status": "accessible_persisted_search_verified_ui_pending",
   "selection": {
     "option": 1,
     "translation": null,

@@ -25,7 +25,7 @@ Her görev tek amaç taşır. Markdown dosyalarına yeni tarih eklenmez. Görevd
 | A09 (tamamlandı) | Tek fotoğrafı kalıcı indeksle | URI/EXIF/görsel encoder ve atomik metadata+vektör; Redmi ARM64'te 5 yeni + 12 regresyon testi; [kayıt](validation/A09_SINGLE_PHOTO.md) |
 | A10 (tamamlandı) | Artımlı iş listesini ekle | Yeniden hesaplanan plan ve A09 yürütücüsü; değişmeyen 0, değişen 1 çağrı; Redmi/emülatörde 8 yeni + 12 regresyon geçti; [kayıt](validation/A10_INCREMENTAL_INDEX.md) |
 | A11 (tamamlandı) | İndeksleme işini WorkManager'a taşı | KEEP, iptal ve yeniden planlama, gerçek modelle Room kaydı ve değişmeyen tekrar API 35 üzerinde doğrulandı. [Kontrol kaydı](validation/A11_WORKMANAGER.md) |
-| A12 | Kalıcı vektörleri aramaya bağla | Yalnız güncel model ve erişilebilir fotoğraflar sonuç oluyor |
+| A12 (tamamlandı) | Kalıcı vektörleri aramaya bağla | Her sorguda MediaStore taraması, güncel model ve içerik kontrolü sıralamadan önce uygulanır. API 35 üzerinde 2 A12 ve 12 Room testi geçti. |
 | A13 | Arama ekranını etkinleştir | Türkçe sorgu gerçek sonuç ve boş/hata durumlarını gösteriyor |
 | A14 | Değerlendirme sorgu setini hazırla | Fotoğraf izinleri, sorgular ve ilgili sonuç etiketleri kayıtlı |
 | A15 | Başarım deneyini çalıştır | Erişim ve cihaz performans ölçümleri yeniden üretilebilir |
