@@ -1,0 +1,9 @@
+{
+  "images.jsonl": "00bd5b6bb5eb69ea5e4675945b88e865ca2c400c1fcbf7a53e23235bcd58d00c",
+  "queries.jsonl": "881c028f902f1d1de427e38cd3f9f20aaa13d6734c25fa628e04ff9586fb0fef",
+  "judgments.tsv": "69f5e9a987876fd339e17cec648ada170d553a723e51846aa62f5aa095a7ec39",
+  "qrels.tsv": "d0dca4ce880c6e66e184dbaeabc5395d9f2fbae1471a9a7f50a803f008a2fe00",
+  "selected_ids.json": "829a5ae1ce3c6b14e6171b5e54cac84f1b9e7ab90e060477edfdfcb6f41c7986",
+  "annotation_method.json": "3b2b610ea8730181daaa5dad78b06d28790da79da86ab8e3d48b9221ff31511d",
+  "sources.json": "3b2991e2db0b15a9a85ae3e77d117335061e480c5f866bc2c93b9d91e76fd5e8"
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "planned_not_executed",
+  "status": "a14_ai_visual_dataset_prepared_measurements_pending",
   "model_choice": 1,
   "image_model": "sentence-transformers/clip-ViT-B-32",
   "text_model": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
@@ -11,7 +11,7 @@
     "image_count": 200,
     "seed": 42,
     "frozen_manifest_required": true,
-    "images_acquired": false,
+    "images_acquired": true,
     "candidate_sources": [
       "XM3600",
       "controlled_or_explicitly_permitted_local_gallery",
@@ -35,7 +35,7 @@
     "test_positive_total": 30,
     "negative_controls": 5,
     "total": 45,
-    "labels_created": false,
+    "labels_created": true,
     "semantic_groups_must_not_cross_splits": true
   },
   "relevance": {
@@ -50,7 +50,8 @@
     "negative_pairs": 1000,
     "review_fraction_minimum": 0.1,
     "judgments_blind_to_rankings": true,
-    "independent_annotators_claimed": false
+    "independent_annotators_claimed": false,
+    "annotator_type": "single AI vision annotator; no human adjudication"
   },
   "methods": {
     "B0": "Jaccard token overlap on frozen Turkish captions/tags",

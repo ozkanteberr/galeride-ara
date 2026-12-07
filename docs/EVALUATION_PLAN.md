@@ -1,6 +1,6 @@
 # A04.1 - Türkçe fotoğraf araması değerlendirme planı
 
-Durum: değerlendirme protokolü belgelendi. Fotoğraflar henüz indirilmedi, sorgu/etiket seti henüz oluşturulmadı ve deney çalıştırılmadı. Bu belge A14'te veri hazırlamayı, A15'te ölçümleri yönlendirecektir.
+Durum: A14 kapsamında 200 fotoğraf edinildi. 45 sorgu ve 9.000 ilgililik derecesi tek AI görsel değerlendiricisiyle hazırlandı, 1.000 çift yeniden incelendi. İnsan etiketlemesi yapılmadı. [Veri kaydı ve yöntem sınırları](../evaluation/a14/README.md) bu deneyin yorumlanmasına eşlik eder. A15 ölçümleri bekliyor.
 
 ## 1. Amaç ve seçilen yöntem
 

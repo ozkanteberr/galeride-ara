@@ -1,0 +1,45 @@
+{"query_id": "q01", "text": "köpek", "category": "object", "semantic_group": "object_1", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q02", "text": "uçak", "category": "object", "semantic_group": "object_2", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q03", "text": "gitar", "category": "object", "semantic_group": "object_3", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q04", "text": "kamera lensleri", "category": "object", "semantic_group": "object_4", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q05", "text": "dizüstü bilgisayar", "category": "object", "semantic_group": "object_5", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q06", "text": "kahve fincanı", "category": "object", "semantic_group": "object_6", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q07", "text": "insan iskeleti", "category": "object", "semantic_group": "object_7", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q08", "text": "deniz yıldızı", "category": "object", "semantic_group": "object_8", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q09", "text": "orman", "category": "scene", "semantic_group": "scene_1", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q10", "text": "şehir manzarası", "category": "scene", "semantic_group": "scene_2", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q11", "text": "kayalık sahil", "category": "scene", "semantic_group": "scene_3", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q12", "text": "konferans salonu", "category": "scene", "semantic_group": "scene_4", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q13", "text": "havalimanı", "category": "scene", "semantic_group": "scene_5", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q14", "text": "konser sahnesi", "category": "scene", "semantic_group": "scene_6", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q15", "text": "karlı dağ", "category": "scene", "semantic_group": "scene_7", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q16", "text": "restoran", "category": "scene", "semantic_group": "scene_8", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q17", "text": "sarı çiçek", "category": "color", "semantic_group": "color_1", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q18", "text": "siyah araba", "category": "color", "semantic_group": "color_2", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q19", "text": "beyaz çiçek", "category": "color", "semantic_group": "color_3", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q20", "text": "pembe araba", "category": "color", "semantic_group": "color_4", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q21", "text": "mavi tişört", "category": "color", "semantic_group": "color_5", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q22", "text": "mor çiçek", "category": "color", "semantic_group": "color_6", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q23", "text": "kırmızı metal kapak", "category": "color", "semantic_group": "color_7", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q24", "text": "yeşil kabak", "category": "color", "semantic_group": "color_8", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q25", "text": "gitar çalan insan", "category": "action", "semantic_group": "action_1", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q26", "text": "dans eden insanlar", "category": "action", "semantic_group": "action_2", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q27", "text": "kürek çeken insanlar", "category": "action", "semantic_group": "action_3", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q28", "text": "otlayan hayvanlar", "category": "action", "semantic_group": "action_4", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q29", "text": "fotoğraf çeken insan", "category": "action", "semantic_group": "action_5", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q30", "text": "yürüyen insanlar", "category": "action", "semantic_group": "action_6", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q31", "text": "yemek yiyen insan", "category": "action", "semantic_group": "action_7", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q32", "text": "motosiklet süren insan", "category": "action", "semantic_group": "action_8", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q33", "text": "masanın üzerinde yemek", "category": "relation", "semantic_group": "relation_1", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q34", "text": "binanın önünde araba", "category": "relation", "semantic_group": "relation_2", "split": "dev", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q35", "text": "kayaların üzerinde kuş", "category": "relation", "semantic_group": "relation_3", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q36", "text": "nehir üzerinde köprü", "category": "relation", "semantic_group": "relation_4", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q37", "text": "suyun üzerinde buz", "category": "relation", "semantic_group": "relation_5", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q38", "text": "ağaçların önünde köpek", "category": "relation", "semantic_group": "relation_6", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q39", "text": "kasede çorba", "category": "relation", "semantic_group": "relation_7", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "q40", "text": "elde tutulan çerçeveli belge", "category": "relation", "semantic_group": "relation_8", "split": "test", "kind": "positive", "status": "ai_visual_judged"}
+{"query_id": "n01", "text": "uzayda yürüyen astronot", "category": "negative_control", "semantic_group": "negative_1", "split": "control", "kind": "negative", "status": "ai_visual_judged"}
+{"query_id": "n02", "text": "mor bir ejderha heykeli", "category": "negative_control", "semantic_group": "negative_2", "split": "control", "kind": "negative", "status": "ai_visual_judged"}
+{"query_id": "n03", "text": "sualtında piyano çalan insan", "category": "negative_control", "semantic_group": "negative_3", "split": "control", "kind": "negative", "status": "ai_visual_judged"}
+{"query_id": "n04", "text": "kar üzerinde zürafa", "category": "negative_control", "semantic_group": "negative_4", "split": "control", "kind": "negative", "status": "ai_visual_judged"}
+{"query_id": "n05", "text": "kaykay üzerinde penguen", "category": "negative_control", "semantic_group": "negative_5", "split": "control", "kind": "negative", "status": "ai_visual_judged"}

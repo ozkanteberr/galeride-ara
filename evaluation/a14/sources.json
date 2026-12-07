@@ -1,0 +1,18 @@
+{
+  "project": "https://google.github.io/crossmodal-3600/",
+  "captions_license": "https://creativecommons.org/licenses/by/4.0/",
+  "archives": {
+    "captions.zip": {
+      "sha256": "7964f969d39319a96769499b199042015754f8d5607b6aad2d1c2c2e55f5e562",
+      "size_bytes": 16778794
+    },
+    "image_attributions.csv": {
+      "sha256": "288de413d25e9c70dadfd42ee59256aa1082673e615d0eda02c3875fe2b36ecd",
+      "size_bytes": 1301946
+    },
+    "images.tgz": {
+      "sha256": "ba57c58d7f7a35d95315157b609ca280d55ba10a107026f67d2e98371e221188",
+      "size_bytes": 316290330
+    }
+  }
+}

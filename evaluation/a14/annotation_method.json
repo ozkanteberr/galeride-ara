@@ -1,0 +1,23 @@
+{
+  "annotator": "Codex vision, single AI annotator",
+  "basis": "200 downloaded images inspected as four numbered contact sheets, source captions retained",
+  "human_review": false,
+  "independent_annotators": false,
+  "blind_to_model_scores": true,
+  "limitations": [
+    "Small objects and ambiguous actions can be uncertain in contact-sheet views.",
+    "Source captions contain disagreements and were not used as automatic ground truth.",
+    "Human adjudication is recommended before reporting these labels as a human benchmark."
+  ],
+  "recheck_pairs": 1000,
+  "recheck_query_ids": [
+    "q01",
+    "q07",
+    "q08",
+    "q23",
+    "q32"
+  ],
+  "recheck_selection": "Five explicit, visually distinctive queries; not a random stratified sample",
+  "recheck_agreement": 0.999,
+  "blind_to_first_pass_table": true
+}
