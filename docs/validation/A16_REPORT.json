@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "pdf_sha256": "540b2626028ea988ada5532e93726742e8f075a43a9850dcbb251f8a777acd8f",
+  "total_pages": 11,
+  "excluded_cover_and_contents_pages": 2,
+  "body_pages": 9,
+  "font_size_points": 12,
+  "fonts": [
+    "AAAAAA+TimesNewRomanPS-BoldMT",
+    "AAAAAA+TimesNewRomanPS-ItalicMT",
+    "AAAAAA+TimesNewRomanPSMT"
+  ],
+  "single_line_leading_points": 12,
+  "visual_review_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "reference_count": 12,
+  "unique_reference_link_count": 12,
+  "reference_link_rectangles": 13,
+  "diagrams": [
+    "use_case",
+    "component"
+  ],
+  "identity_confirmed": true,
+  "assignment_sha256": "3b2635e023e39db70429bc2a46526ce61b9523f13c4b6a145dcd8731520acb1a",
+  "source_commit": "22a46d0",
+  "experiment_input_sha256": {
+    "B0.json": "dbffe44c4cc8a1ccda3a59b5c7deed0263739d2999f3b2e15d93b7fe2130c4fd",
+    "B1.json": "b7b8f268cd350a11beb78af9896f6c99c460f10210fed7475fea1ade39e22a8c",
+    "B2.json": "c11f73b58eec029dceb80608112f18752ae453182d772f565967276a32c9aad7",
+    "redmi/device.json": "85ac461e809562f4013cbeccb41140c7ce9e0737bef69c348353eddae355d3fc",
+    "redmi/remaining_summary.json": "ef9b2c2bc97e8c4d9a3f41e350b92a0ebb1d0ef9576b5e241c33d8f4169bb06c"
+  }
+}

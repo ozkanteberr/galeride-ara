@@ -1,2 +1,5 @@
 # Preserve exact Float32 bytes; disable text conversion, diff and merge.
 *.f32 binary
+
+# Preserve generated PDF bytes and treat reports as binary artifacts.
+*.pdf binary

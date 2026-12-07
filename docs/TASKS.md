@@ -29,7 +29,7 @@ Her görev tek amaç taşır. Markdown dosyalarına yeni tarih eklenmez. Görevd
 | A13 (tamamlandı) | Arama ekranını etkinleştir | Redmi API 29 üzerinde gerçek sorgu, önizleme, boş sonuç ve eksik model ekranı geçti. [Kayıt](validation/A13_SEARCH_SCREEN.md) |
 | A14 (tamamlandı, tek AI değerlendiricisi) | Değerlendirme sorgu setini hazırla | 200 görsel, 45 sorgu, 9.000 derece ve 1.000 yeniden inceleme. İnsan etiketlemesi olarak sunulmaz. [Veri kaydı](../evaluation/a14/README.md) |
 | A15 (tamamlandı) | Başarım deneyini çalıştır | B0/B1/B2 kalite, Redmi indeksleme/PSS, 90 çekirdek ve 90 görünür UI sorgusu ile 200 görselin ayrı aşama süreleri doğrulandı. [Sonuçlar](../evaluation/a15/README.md) |
-| A16 | Ön raporu hazırla | PDF bölüm yapısı; use case ve component çizimleri; numaralı atıflar; tarihli takvim; Times New Roman 12, tek satır; kapak/içindekiler hariç en çok 10 sayfa; PDF görsel kontrolü |
+| A16 (tamamlandı) | Ön raporu hazırla | Kapak ve içindekiler dışında 9 sayfa; Times New Roman 12 punto, tek satır; iki UML çizimi, 12 numaralı kaynak, deney tabloları ve takvim. 11 sayfanın tamamı görsel kontrol edildi. [PDF](../output/pdf/GaleriAra_On_Rapor.pdf), [doğrulama](validation/A16_REPORT.json) |
 
 Ödev koşulları ve tarihli plan [ASSIGNMENT_REQUIREMENTS.md](ASSIGNMENT_REQUIREMENTS.md) dosyasındadır. PicQuery yalnız referanstır; çeviri PDF zorunluluğu değildir. A04 nihai modeli değiştiren bir kararla sonuçlanırsa A03 aday sözleşmesi, A05 başlamadan önce ayrı atomik güncellemeyle uyarlanır. Raporun son yazımı A16'da yapılır; kaynaklar, karar gerekçeleri ve deney kanıtları her görevde biriktirilir. 27 Aralık 2026 kullanıcı tarafından önerilen planlama hedefidir; kesin ders teslim tarihi olarak varsayılmaz.
 
