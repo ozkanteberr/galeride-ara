@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "a14_ai_visual_dataset_prepared_measurements_pending",
+  "status": "a15_completed_with_single_ai_annotator_labels",
   "model_choice": 1,
   "image_model": "sentence-transformers/clip-ViT-B-32",
   "text_model": "sentence-transformers/clip-ViT-B-32-multilingual-v1",

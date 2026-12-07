@@ -1,0 +1,14 @@
+{
+  "api": 29,
+  "abi": "arm64-v8a",
+  "device": "Redmi Note 7",
+  "pid": 10742,
+  "runtime": "onnxruntime-android 1.23.2",
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "scope": "one controlled photo, separate database",
+  "add_ms": 920.001771,
+  "delete_ms": 47.01724,
+  "add_encoded": 1,
+  "delete_encoded": 0,
+  "status": "passed"
+}

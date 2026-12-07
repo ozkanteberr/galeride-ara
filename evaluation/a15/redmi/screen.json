@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "explicit_submit": true,
+  "real_model_result": true,
+  "preview_open_close": true,
+  "empty_result": true,
+  "missing_model_error": true,
+  "query_to_visible_result_ms": 1804.979686
+}

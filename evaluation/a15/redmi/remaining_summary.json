@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "device": "Redmi Note 7",
+  "api": 29,
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "ui_visible_ms": {
+    "n": 90,
+    "mean": 1103.3508491333334,
+    "p50": 1098.977916,
+    "p95": 1212.68151
+  },
+  "phase_ms": {
+    "decode_exif_ms": {
+      "n": 200,
+      "mean": 26.389418765,
+      "p50": 22.05125,
+      "p95": 47.924218
+    },
+    "preprocessing_ms": {
+      "n": 200,
+      "mean": 172.99172861,
+      "p50": 165.686354,
+      "p95": 244.470157
+    },
+    "inference_ms": {
+      "n": 200,
+      "mean": 468.199454785,
+      "p50": 464.053907,
+      "p95": 482.458177
+    },
+    "normalization_ms": {
+      "n": 200,
+      "mean": 0.025112215,
+      "p50": 0.022708,
+      "p95": 0.034271
+    },
+    "room_transaction_ms": {
+      "n": 200,
+      "mean": 30.061189575,
+      "p50": 29.485938,
+      "p95": 45.331302
+    }
+  },
+  "poll_interval_ms": 25,
+  "ui_observation": "First visible result item in accessibility tree; image decode completion is not observed",
+  "cleanup_verified": true,
+  "phase_measurement_source": "completed-phases.json",
+  "separate_phase_and_ui_passes": true
+}

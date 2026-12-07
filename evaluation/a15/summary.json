@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "test_queries": 30,
+  "development_queries": 10,
+  "negative_controls": 5,
+  "images": 200,
+  "labels": "single AI vision annotator, no human adjudication",
+  "quality": {
+    "B0": {
+      "recall@5": 0.701851851851852,
+      "hit@5": 0.8333333333333334,
+      "recall@10": 0.701851851851852,
+      "hit@10": 0.8333333333333334,
+      "precision@5": 0.22666666666666668,
+      "ndcg@10": 0.5985617298674378
+    },
+    "B1": {
+      "recall@5": 0.675,
+      "hit@5": 0.8,
+      "recall@10": 0.775,
+      "hit@10": 0.8333333333333334,
+      "precision@5": 0.24666666666666667,
+      "ndcg@10": 0.6110987305772039
+    },
+    "B2": {
+      "recall@5": 0.675,
+      "hit@5": 0.7666666666666667,
+      "recall@10": 0.762962962962963,
+      "hit@10": 0.8333333333333334,
+      "precision@5": 0.24666666666666667,
+      "ndcg@10": 0.6118069448136295
+    }
+  },
+  "android_quality": "B2.json",
+  "physical_device_performance": "redmi/summary.json",
+  "remaining_protocol_details": [],
+  "ui_and_separate_phases": "redmi/remaining_summary.json"
+}

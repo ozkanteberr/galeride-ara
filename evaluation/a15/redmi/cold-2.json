@@ -1,0 +1,10 @@
+{
+  "api": 29,
+  "abi": "arm64-v8a",
+  "device": "Redmi Note 7",
+  "pid": 9715,
+  "runtime": "onnxruntime-android 1.23.2",
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "text_open_ms": 973.360365,
+  "visual_open_ms": 1822.528437
+}

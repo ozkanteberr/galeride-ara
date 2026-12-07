@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "device": "Redmi Note 7",
+  "api": 29,
+  "abi": "arm64-v8a",
+  "image_count": 200,
+  "warm_query_samples": 90,
+  "backend_ms": {
+    "duration_ms": {
+      "n": 90,
+      "mean": 127.75498494444444,
+      "p50": 124.560157,
+      "p95": 174.73703100000003
+    },
+    "encoding_ms": {
+      "n": 90,
+      "mean": 74.4860659,
+      "p50": 74.009063,
+      "p95": 90.192135
+    },
+    "vector_load_and_scope_ms": {
+      "n": 90,
+      "mean": 44.759075277777775,
+      "p50": 36.575417,
+      "p95": 80.891562
+    },
+    "ranking_ms": {
+      "n": 90,
+      "mean": 8.509843766666666,
+      "p50": 8.040052,
+      "p95": 13.350417
+    }
+  },
+  "initial_index_seconds": 163.32177941700002,
+  "unchanged_refresh_ms": [
+    92.397813,
+    74.390052,
+    62.09552
+  ],
+  "query_image_encoder_calls": 0,
+  "single_change_encoded": 1,
+  "max_sampled_pss_mib": 626.794921875,
+  "pss_sample_interval_ms": 500,
+  "scope": [
+    "Controlled nonexported content provider; disk Room database isolated from personal gallery.",
+    "Warm benchmark reuses one text session and returns core results; accessible scope is the controlled snapshot.",
+    "Visual and text sessions coexist in the benchmark; observed maximum PSS includes both and instrumentation.",
+    "Screen latency is one separately observed sample through normal activity; app opens text session per submitted query.",
+    "Image decode/preprocessing/inference are measured together. Add/delete durations use a separate one-photo database.",
+    "Ninety visible-result UI observations and 200 separate pipeline phase timings are recorded in remaining_summary.json."
+  ],
+  "remaining_measurements": "remaining_summary.json"
+}

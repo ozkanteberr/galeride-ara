@@ -1,6 +1,6 @@
 # A04.1 - Türkçe fotoğraf araması değerlendirme planı
 
-Durum: A14 kapsamında 200 fotoğraf edinildi. 45 sorgu ve 9.000 ilgililik derecesi tek AI görsel değerlendiricisiyle hazırlandı, 1.000 çift yeniden incelendi. İnsan etiketlemesi yapılmadı. [Veri kaydı ve yöntem sınırları](../evaluation/a14/README.md) bu deneyin yorumlanmasına eşlik eder. A15 ölçümleri bekliyor.
+Durum: A14 kapsamında 200 fotoğraf edinildi. 45 sorgu ve 9.000 ilgililik derecesi tek AI görsel değerlendiricisiyle hazırlandı, 1.000 çift yeniden incelendi. İnsan etiketlemesi yapılmadı. [Veri kaydı ve yöntem sınırları](../evaluation/a14/README.md) bu deneyin yorumlanmasına eşlik eder. A15 kalite ve Redmi performans ölçümleri [sonuç kaydında](../evaluation/a15/README.md) tamamlandı.
 
 ## 1. Amaç ve seçilen yöntem
 
