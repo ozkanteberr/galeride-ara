@@ -150,3 +150,13 @@ python tools/a10_android_check.py --serial 'SERIAL' --app-apk app/build/outputs/
 ```
 
 Gerekirse `--adb <adb.exe yolu>` ekleyin. İki APK argümanı birlikte atlanabilir. Runner 8 A10 + 12 A08 testini ve 2/0/1 encoder çağrısı raporunu doğrular. Neural model/kişisel fotoğraf gerekmez; testler kontrollü encoder ile gerçek Room kullanır. Redmi ve emülatör için ayrı output yolları seçebilirsiniz. [Kapsam ve sınırlar](../docs/validation/A10_INCREMENTAL_INDEX.md).
+
+## A13 Türkçe arama
+
+Debug APK kurulduktan sonra Python 3.11 veya üstüyle proje kökünde çalıştırın. SERIAL yerine adb cihaz kimliğini yazın.
+
+```powershell
+python tools/a13_install_text.py --serial SERIAL
+```
+
+Araç A06 metin modeli, Dense projeksiyonu ve sözlüğü doğrulayıp uygulamanın özel dosya alanına kurar. ADB için gerekirse `--adb` ile tam yolu verin. Fotoğrafları A11 görsel modeliyle indeksledikten sonra sorguyu yazıp **Ara** düğmesine veya klavyedeki arama tuşuna basın. Sonuç seçilince fotoğraf önizlemesi açılır. **Galeriye dön** sorguyu temizler.

@@ -33,13 +33,19 @@ fun GalleryScreen(
     onRequestAccess: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
     indexing: Boolean,
     indexError: String?,
     onIndex: () -> Unit,
 ) {
     var selectedUri by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.photos) {
-        if (state.photos.none { it.uri == selectedUri }) selectedUri = null
+    val showingSearch = state.searching || state.results != null || state.searchError != null
+    val visiblePhotos = if (showingSearch) state.results.orEmpty() else state.photos
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val submit = { keyboard?.hide(); onSearch() }
+    LaunchedEffect(visiblePhotos) {
+        if (visiblePhotos.none { it.uri == selectedUri }) selectedUri = null
     }
 
     Scaffold { padding ->
@@ -56,24 +62,30 @@ fun GalleryScreen(
             )
             Spacer(Modifier.height(16.dp))
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                enabled = false,
+                value = state.query,
+                onValueChange = onQueryChange,
+                enabled = state.access != GalleryAccess.DENIED,
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { submit() }),
+                trailingIcon = {
+                    TextButton(onClick = submit, enabled = state.query.isNotBlank() && !state.searching && state.access != GalleryAccess.DENIED) {
+                        Text("Ara")
+                    }
+                },
                 label = { Text("Örn. sahilde gün batımı") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text(
-                "Anlamsal arama, model kurulumu tamamlandığında açılacak.",
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
+            state.searchError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (state.results?.isEmpty() == true) Text("Aranabilir fotoğraf bulunamadı. Fotoğrafları indeksleyip yeniden deneyin.")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    "Fotoğrafların",
+                    if (showingSearch) "Arama sonuçları" else "Fotoğrafların",
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 10.dp),
                 )
-                TextButton(
+                if (showingSearch) TextButton(onClick = { onQueryChange("") }) { Text("Galeriye dön") }
+                else TextButton(
                     onClick = onRefresh,
                     enabled = !state.loading && state.access != GalleryAccess.DENIED,
                 ) { Text("Yenile") }
@@ -83,12 +95,12 @@ fun GalleryScreen(
             }
             indexError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (!state.loading && state.photos.isEmpty() && state.access != GalleryAccess.DENIED) {
+            if (state.loading || state.searching) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (!showingSearch && !state.loading && state.photos.isEmpty() && state.access != GalleryAccess.DENIED) {
                 Text("Erişilebilir fotoğraf bulunamadı. Seçimini değiştirebilirsin.")
             }
             PhotoGrid(
-                photos = state.photos,
+                photos = visiblePhotos,
                 onPhotoClick = { selectedUri = it },
                 modifier = Modifier.weight(1f),
             )

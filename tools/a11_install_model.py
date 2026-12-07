@@ -16,6 +16,10 @@ def main():
     parser.add_argument("--adb", default="adb")
     args = parser.parse_args()
     adb = [args.adb, "-s", args.serial]
+    install(adb, args.model, "visual.onnx", EXPECTED)
+
+
+def install(adb, source, name, expected):
     private = ["shell", "run-as", "com.galeriara"]
     token = uuid.uuid4().hex
     remote = f"/data/local/tmp/galeriara-{token}"
@@ -24,14 +28,14 @@ def main():
     def run(*command):
         return subprocess.check_output(adb + list(command))
 
-    with args.model.open("rb") as model:
-        if hashlib.file_digest(model, "sha256").hexdigest() != EXPECTED:
-            raise ValueError("Unexpected visual model SHA-256")
+    with source.open("rb") as model:
+        if hashlib.file_digest(model, "sha256").hexdigest() != expected:
+            raise ValueError(f"Unexpected SHA-256 for {name}")
         run(*private, "mkdir", "-p", "files/models")
-        destination = "files/models/visual.onnx"
+        destination = f"files/models/{name}"
         probe = subprocess.run(adb + private + ["sha256sum", destination], capture_output=True)
-        if probe.returncode == 0 and probe.stdout.decode().split()[0] == EXPECTED:
-            print("Verified installed visual model")
+        if probe.returncode == 0 and probe.stdout.decode().split()[0] == expected:
+            print("Verified", name)
             return
         model.seek(0)
         try:
@@ -41,13 +45,13 @@ def main():
                     chunk.write_bytes(data)
                     run("push", str(chunk), remote)
                     run("shell", f"run-as com.galeriara tee -a {staged} < {remote} > /dev/null")
-            if run(*private, "sha256sum", staged).decode().split()[0] != EXPECTED:
+            if run(*private, "sha256sum", staged).decode().split()[0] != expected:
                 raise ValueError("Incomplete device transfer")
             run(*private, "mv", staged, destination)
         finally:
             run("shell", "rm", "-f", remote)
             run(*private, "rm", "-f", staged)
-    print("Installed and verified visual model")
+    print("Installed and verified", name)
 
 
 if __name__ == "__main__":

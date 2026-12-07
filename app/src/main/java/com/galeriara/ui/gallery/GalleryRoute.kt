@@ -24,7 +24,7 @@ fun GalleryRoute() {
     val context = LocalContext.current
     val application = context.applicationContext as GalleryApplication
     val viewModel: GalleryViewModel = viewModel(factory = viewModelFactory {
-        initializer { GalleryViewModel(application.gallery) }
+        initializer { GalleryViewModel(application.gallery::refresh, application::searchGallery) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = rememberLauncherForActivityResult(
@@ -49,6 +49,8 @@ fun GalleryRoute() {
     val jobs by workFlow.collectAsStateWithLifecycle(emptyList())
     val active = jobs.any { !it.state.isFinished }
     GalleryScreen(
+        onQueryChange = viewModel::editQuery,
+        onSearch = viewModel::submit,
         indexing = active,
         indexError = jobs.singleOrNull()?.outputData?.getString("error"),
         onIndex = {

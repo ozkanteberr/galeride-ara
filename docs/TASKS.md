@@ -26,7 +26,7 @@ Her görev tek amaç taşır. Markdown dosyalarına yeni tarih eklenmez. Görevd
 | A10 (tamamlandı) | Artımlı iş listesini ekle | Yeniden hesaplanan plan ve A09 yürütücüsü; değişmeyen 0, değişen 1 çağrı; Redmi/emülatörde 8 yeni + 12 regresyon geçti; [kayıt](validation/A10_INCREMENTAL_INDEX.md) |
 | A11 (tamamlandı) | İndeksleme işini WorkManager'a taşı | KEEP, iptal ve yeniden planlama, gerçek modelle Room kaydı ve değişmeyen tekrar API 35 üzerinde doğrulandı. [Kontrol kaydı](validation/A11_WORKMANAGER.md) |
 | A12 (tamamlandı) | Kalıcı vektörleri aramaya bağla | Her sorguda MediaStore taraması, güncel model ve içerik kontrolü sıralamadan önce uygulanır. API 35 üzerinde 2 A12 ve 12 Room testi geçti. |
-| A13 | Arama ekranını etkinleştir | Türkçe sorgu gerçek sonuç ve boş/hata durumlarını gösteriyor |
+| A13 (uygulandı, cihaz doğrulaması bekliyor) | Arama ekranını etkinleştir | Türkçe sorgu gerçek sonuç ve boş/hata durumlarını gösteriyor |
 | A14 (tamamlandı, tek AI değerlendiricisi) | Değerlendirme sorgu setini hazırla | 200 görsel, 45 sorgu, 9.000 derece ve 1.000 yeniden inceleme. İnsan etiketlemesi olarak sunulmaz. [Veri kaydı](../evaluation/a14/README.md) |
 | A15 | Başarım deneyini çalıştır | Erişim ve cihaz performans ölçümleri yeniden üretilebilir |
 | A16 | Ön raporu hazırla | PDF bölüm yapısı; use case ve component çizimleri; numaralı atıflar; tarihli takvim; Times New Roman 12, tek satır; kapak/içindekiler hariç en çok 10 sayfa; PDF görsel kontrolü |

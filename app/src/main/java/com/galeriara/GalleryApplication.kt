@@ -1,6 +1,11 @@
 package com.galeriara
 
 import android.app.Application
+import java.io.File
+import java.io.FileNotFoundException
+import com.galeriara.data.encoding.ClipTextFiles
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.galeriara.core.SearchPhotos
 import com.galeriara.data.encoding.ClipQueryEncoder
 import com.galeriara.data.vectors.AccessibleSearchVectors
@@ -18,4 +23,17 @@ class GalleryApplication : Application() {
 
     fun searchPhotos(encoder: ClipQueryEncoder) =
         SearchPhotos(encoder, AccessibleSearchVectors(database, media::scan))
+
+    suspend fun searchGallery(query: String) = withContext(Dispatchers.IO) {
+        val directory = File(filesDir, "models")
+        val files = ClipTextFiles(File(directory, "text.onnx"), File(directory, "dense.f32"), File(directory, "vocab.txt"))
+        if (listOf(files.model, files.dense, files.vocabulary).any { !it.isFile }) {
+            throw FileNotFoundException("Metin modeli dosyaları eksik.")
+        }
+        ClipQueryEncoder.open(files).use { encoder ->
+            val hits = searchPhotos(encoder)(query)
+            val photos = database.photos().all().associateBy { it.uri }
+            hits.mapNotNull { photos[it.uri] }
+        }
+    }
 }
