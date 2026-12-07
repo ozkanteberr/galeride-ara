@@ -1,29 +1,91 @@
 package com.galeriara.ui.gallery.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import com.galeriara.data.PhotoEntity
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 
 @Composable
-fun PhotoPreviewDialog(uri: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Fotoğraf") },
-        text = {
-            AsyncImage(
-                model = uri,
-                contentDescription = "Seçilen fotoğraf",
-                modifier = Modifier.fillMaxWidth().height(360.dp),
-                contentScale = ContentScale.Fit,
-            )
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Kapat") } },
-    )
+fun PhotoPreviewDialog(
+    photos: List<PhotoEntity>,
+    selectedUri: String,
+    onPhotoChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (photos.isEmpty()) return
+    val pager = rememberPagerState(initialPage = photos.indexOfFirst { it.uri == selectedUri }.coerceAtLeast(0),
+        pageCount = { photos.size })
+    val scope = rememberCoroutineScope()
+    val currentPhotos by rememberUpdatedState(photos)
+    val currentOnPhotoChange by rememberUpdatedState(onPhotoChange)
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { page ->
+            currentPhotos.getOrNull(page)?.let { currentOnPhotoChange(it.uri) }
+        }
+    }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val view = LocalView.current
+        DisposableEffect(view) {
+            val window = (view.parent as DialogWindowProvider).window
+            val controller = WindowCompat.getInsetsController(window, view)
+            val previousStatusAppearance = controller.isAppearanceLightStatusBars
+            val previousNavigationAppearance = controller.isAppearanceLightNavigationBars
+            controller.isAppearanceLightStatusBars = false
+            controller.isAppearanceLightNavigationBars = false
+            onDispose {
+                controller.isAppearanceLightStatusBars = previousStatusAppearance
+                controller.isAppearanceLightNavigationBars = previousNavigationAppearance
+            }
+        }
+        Box(Modifier.fillMaxSize().background(Color(0xFF101612))) {
+            HorizontalPager(
+                state = pager,
+                key = { photos[it].uri },
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 72.dp),
+            ) { page ->
+                AsyncImage(
+                    model = photos[page].uri,
+                    contentDescription = if (page == pager.currentPage) "Seçilen fotoğraf" else null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(photos.getOrNull(pager.currentPage)?.name ?: "Fotoğraf", color = Color.White,
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = onDismiss) { Text("Kapat", color = Color.White) }
+            }
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                val buttonColors = ButtonDefaults.textButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = .35f))
+                TextButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                    enabled = pager.currentPage > 0 && !pager.isScrollInProgress, colors = buttonColors,
+                ) { Text("Önceki") }
+                Text("${pager.currentPage + 1} / ${photos.size}", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                TextButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                    enabled = pager.currentPage < photos.lastIndex && !pager.isScrollInProgress, colors = buttonColors,
+                ) { Text("Sonraki") }
+            }
+        }
+    }
 }

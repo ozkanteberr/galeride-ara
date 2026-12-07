@@ -21,20 +21,23 @@ class UriBitmapDecoder(private val resolver: ContentResolver,
             val buffer = ByteArray(64 * 1024)
             while (true) {
                 val n = input.read(buffer); if (n < 0) break
-                require(output.size().toLong() + n <= maxBytes) { "Encoded image exceeds byte limit" }
+                if (output.size().toLong() + n > maxBytes) throw UnsupportedPhotoException(UnsupportedPhotoReason.SIZE)
                 output.write(buffer, 0, n)
             }
             output.toByteArray()
         } ?: error("Image could not be opened")
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0 &&
-            bounds.outWidth.toLong() * bounds.outHeight <= maxPixels) { "Invalid or oversized image" }
-        require(maxOf(bounds.outWidth, bounds.outHeight).toLong() <=
-            minOf(bounds.outWidth, bounds.outHeight).toLong() * 100) { "Image aspect ratio exceeds memory profile" }
-        require(bounds.outMimeType in setOf("image/png", "image/jpeg")) { "Only PNG/JPEG is validated" }
-        require(bounds.outColorSpace == null || bounds.outColorSpace == ColorSpace.get(ColorSpace.Named.SRGB)) {
-            "Only sRGB images are validated"
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Invalid image data" }
+        if (bounds.outWidth.toLong() * bounds.outHeight > maxPixels ||
+            maxOf(bounds.outWidth, bounds.outHeight).toLong() > minOf(bounds.outWidth, bounds.outHeight).toLong() * 100) {
+            throw UnsupportedPhotoException(UnsupportedPhotoReason.SIZE)
+        }
+        if (bounds.outMimeType !in setOf("image/png", "image/jpeg")) {
+            throw UnsupportedPhotoException(UnsupportedPhotoReason.FORMAT)
+        }
+        if (bounds.outColorSpace != null && bounds.outColorSpace != ColorSpace.get(ColorSpace.Named.SRGB)) {
+            throw UnsupportedPhotoException(UnsupportedPhotoReason.COLOR)
         }
         val orientation = bytes.inputStream().use {
             ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
@@ -44,7 +47,7 @@ class UriBitmapDecoder(private val resolver: ContentResolver,
             inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
         }) ?: error("Image decoding failed")
         try {
-            require(Build.VERSION.SDK_INT < 34 || !bitmap.hasGainmap()) { "HDR gainmaps are not validated" }
+            if (Build.VERSION.SDK_INT >= 34 && bitmap.hasGainmap()) throw UnsupportedPhotoException(UnsupportedPhotoReason.HDR)
             val matrix = Matrix().apply {
                 when (orientation) {
                     0, 1 -> Unit

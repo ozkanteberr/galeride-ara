@@ -1,0 +1,82 @@
+{
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "run_sha256": "aaf03f48d6d399a597559acf338c0be753e06f3f8fe77fba4742e9a27f826731",
+  "data_hashes": {
+    "images.jsonl": "00bd5b6bb5eb69ea5e4675945b88e865ca2c400c1fcbf7a53e23235bcd58d00c",
+    "queries.jsonl": "881c028f902f1d1de427e38cd3f9f20aaa13d6734c25fa628e04ff9586fb0fef",
+    "judgments.tsv": "69f5e9a987876fd339e17cec648ada170d553a723e51846aa62f5aa095a7ec39",
+    "qrels.tsv": "d0dca4ce880c6e66e184dbaeabc5395d9f2fbae1471a9a7f50a803f008a2fe00",
+    "selected_ids.json": "829a5ae1ce3c6b14e6171b5e54cac84f1b9e7ab90e060477edfdfcb6f41c7986",
+    "annotation_method.json": "3b2b610ea8730181daaa5dad78b06d28790da79da86ab8e3d48b9221ff31511d",
+    "sources.json": "3b2991e2db0b15a9a85ae3e77d117335061e480c5f866bc2c93b9d91e76fd5e8"
+  },
+  "selection": "Development queries only; maximize micro F0.5, then precision, then fewer results and narrower gap",
+  "grade_rule": "Only grade 2 is counted as relevant",
+  "label_source": "Single AI visual annotator; no human adjudication",
+  "minimum_similarity": 0.25,
+  "maximum_drop_from_best": 0.03,
+  "candidate_limit": 30,
+  "limitation": "Heuristic cosine scores are not confidence probabilities. Relevant results can be removed and unrelated results can remain.",
+  "splits": {
+    "dev": {
+      "baseline": {
+        "precision": 0.16666666666666666,
+        "recall": 0.9615384615384616,
+        "f05": 0.1996805111821086,
+        "mean_results": 30.0,
+        "hit_rate": 1.0,
+        "empty_queries": 0,
+        "queries": 10
+      },
+      "filtered": {
+        "precision": 0.6285714285714286,
+        "recall": 0.4230769230769231,
+        "f05": 0.5729166666666667,
+        "mean_results": 3.5,
+        "hit_rate": 0.9,
+        "empty_queries": 0,
+        "queries": 10
+      }
+    },
+    "test": {
+      "baseline": {
+        "precision": 0.056666666666666664,
+        "recall": 0.864406779661017,
+        "f05": 0.06969117245148948,
+        "mean_results": 30.0,
+        "hit_rate": 0.8666666666666667,
+        "empty_queries": 0,
+        "queries": 30
+      },
+      "filtered": {
+        "precision": 0.30434782608695654,
+        "recall": 0.4745762711864407,
+        "f05": 0.3278688524590165,
+        "mean_results": 3.066666666666667,
+        "hit_rate": 0.7333333333333333,
+        "empty_queries": 4,
+        "queries": 30
+      }
+    },
+    "control": {
+      "baseline": {
+        "precision": 0.0,
+        "recall": 0,
+        "f05": 0,
+        "mean_results": 30.0,
+        "hit_rate": 0.0,
+        "empty_queries": 0,
+        "queries": 5
+      },
+      "filtered": {
+        "precision": 0.0,
+        "recall": 0,
+        "f05": 0,
+        "mean_results": 2.6,
+        "hit_rate": 0.0,
+        "empty_queries": 2,
+        "queries": 5
+      }
+    }
+  }
+}

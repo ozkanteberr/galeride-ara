@@ -39,9 +39,14 @@ internal class DeviceSearchScreen {
         error("Expected app accessibility element did not appear. Check the unlocked device screen.")
     }
     fun click(text: String) {
-        var node = waitNode { it.text?.toString() == text }
-        while (!node.isClickable) node = checkNotNull(node.parent)
-        assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        val deadline = System.currentTimeMillis() + 10000
+        while (System.currentTimeMillis() < deadline) {
+            var node = find { it.text?.toString() == text || it.contentDescription?.toString() == text }
+            while (node != null && !node.isClickable) node = node.parent
+            if (node != null && node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
+            Thread.sleep(25)
+        }
+        error("Clickable enabled element did not appear: $text")
     }
     fun query(text: String) {
         val node = waitNode { it.isEditable }
@@ -58,10 +63,10 @@ class A13ScreenDeviceTest {
     @Test fun explicitSearchPreviewAndMissingModelError() = runBlocking<Unit> {
         val app = instrumentation.targetContext.applicationContext as GalleryApplication
         val resolver = app.contentResolver
-        val name = "galeriara-a13-device-pattern.png"
+        val name = "galeriara-a13-device-dog.jpg"
         val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }))
         var catalogUri: String? = null
@@ -74,7 +79,7 @@ class A13ScreenDeviceTest {
             android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "GaleriAra:A13ScreenTest")
         try {
             displayLock.acquire(10 * 60 * 1000L)
-            instrumentation.context.assets.open("a05/a05-pattern.png").use { source ->
+            instrumentation.context.assets.open("a13/dog.jpg").use { source ->
                 checkNotNull(resolver.openOutputStream(uri)).use { source.copyTo(it) }
             }
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
@@ -86,7 +91,13 @@ class A13ScreenDeviceTest {
             }
             activity = instrumentation.startActivitySync(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             screen.waitNode { it.isEditable }
-            screen.query("renkli desen")
+            if (screen.find { it.text?.toString()?.startsWith("Galeri hazır") == true } != null) {
+                assertNull(screen.find { it.text?.toString()?.startsWith("Hazırlama tamamlandı.") == true })
+                screen.click("Ayrıntılar")
+                screen.waitNode { it.text?.toString() == "Galeri hazırlama sonucu" }
+                screen.click("Kapat")
+            }
+            screen.query("köpek")
             assertNull(screen.find { it.text?.toString() == "Arama sonuçları" })
             val start = System.nanoTime()
             screen.click("Ara")
@@ -102,17 +113,17 @@ class A13ScreenDeviceTest {
             assertTrue(vocabulary.isFile)
             assertFalse(held.exists())
             assertTrue(vocabulary.renameTo(held))
-            screen.query("renkli desen")
+            screen.query("köpek")
             screen.click("Ara")
             screen.waitNode { it.text?.toString()?.startsWith("Metin modeli eksik.") == true }
             assertTrue(held.renameTo(vocabulary))
             var emptyChecked = false
-            if (app.searchGallery("renkli desen").all { it.uri == photo.uri }) {
+            if (app.searchGallery("köpek").all { it.uri == photo.uri }) {
                 app.database.photos().invalidate(photo.uri)
                 screen.click("Galeriye dön")
-                screen.query("renkli desen")
+                screen.query("köpek")
                 screen.click("Ara")
-                screen.waitNode { it.text?.toString()?.startsWith("Aranabilir fotoğraf bulunamadı.") == true }
+                screen.waitNode { it.text?.toString()?.startsWith("Aramana uygun fotoğraf bulunamadı.") == true }
                 emptyChecked = true
             }
             val output = File(app.filesDir, "a15").apply { mkdirs() }

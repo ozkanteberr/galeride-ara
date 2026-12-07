@@ -7,6 +7,7 @@ import com.galeriara.data.encoding.ClipTextFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.galeriara.core.SearchPhotos
+import com.galeriara.core.RelevanceFilter
 import com.galeriara.data.encoding.ClipQueryEncoder
 import com.galeriara.data.vectors.AccessibleSearchVectors
 import androidx.room.Room
@@ -24,6 +25,9 @@ class GalleryApplication : Application() {
     fun searchPhotos(encoder: ClipQueryEncoder) =
         SearchPhotos(encoder, AccessibleSearchVectors(database, media::scan))
 
+    // UI filter calibrated on A14 development queries; see validation/SEARCH_FILTER.json.
+    private val searchRelevance = RelevanceFilter(minimumSimilarity = 0.25f, maximumDropFromBest = 0.03f)
+
     suspend fun searchGallery(query: String) = withContext(Dispatchers.IO) {
         val directory = File(filesDir, "models")
         val files = ClipTextFiles(File(directory, "text.onnx"), File(directory, "dense.f32"), File(directory, "vocab.txt"))
@@ -31,7 +35,7 @@ class GalleryApplication : Application() {
             throw FileNotFoundException("Metin modeli dosyaları eksik.")
         }
         ClipQueryEncoder.open(files).use { encoder ->
-            val hits = searchPhotos(encoder)(query)
+            val hits = searchRelevance.select(searchPhotos(encoder)(query))
             val photos = database.photos().all().associateBy { it.uri }
             hits.mapNotNull { photos[it.uri] }
         }

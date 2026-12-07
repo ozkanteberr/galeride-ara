@@ -31,12 +31,21 @@ class GalleryIndexWorker(context: Context, parameters: WorkerParameters) : Corou
         val app = applicationContext as GalleryApplication
         try {
             val photos = app.gallery.refresh()
-            if (photos.isEmpty()) return@withContext Result.success()
+            if (photos.isEmpty()) return@withContext Result.success(workDataOf("summary" to "Hazırlanacak fotoğraf bulunamadı."))
             val model = File(app.filesDir, "models/visual.onnx")
             if (!model.isFile) return@withContext Result.failure(workDataOf("error" to "Görsel model yüklü değil."))
             ClipImageEncoder.open(model, app.contentResolver).use { encoder ->
                 val result = IncrementalPhotoIndexer(app.database, encoder, ContentPhotoMetadataReader(app.contentResolver)).run(photos)
-                Result.success(workDataOf("indexed" to result.indexedUris.size, "skipped" to result.skippedUris.size))
+                val reasons = result.unsupportedPhotos.groupingBy { it.reason }.eachCount()
+                val summary = buildString {
+                    append("Hazırlama tamamlandı. ${result.indexedUris.size} fotoğraf hazırlandı, ${result.skippedUris.size} fotoğraf zaten hazır.")
+                    if (result.unsupportedPhotos.isNotEmpty()) {
+                        append("\n${result.unsupportedPhotos.size} fotoğraf atlandı; bu fotoğraflar aramaya eklenmedi.")
+                        reasons.forEach { (reason, count) -> append("\n${reason.description}: $count") }
+                    }
+                }
+                Result.success(workDataOf("indexed" to result.indexedUris.size, "skipped" to result.skippedUris.size,
+                    "unsupported" to result.unsupportedPhotos.size, "summary" to summary))
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

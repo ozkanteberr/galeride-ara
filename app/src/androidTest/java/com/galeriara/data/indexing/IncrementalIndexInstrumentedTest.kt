@@ -4,6 +4,8 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.galeriara.core.*
+import com.galeriara.data.encoding.UnsupportedPhotoException
+import com.galeriara.data.encoding.UnsupportedPhotoReason
 import com.galeriara.data.*
 import com.galeriara.data.vectors.*
 import kotlinx.coroutines.*
@@ -105,5 +107,36 @@ class IncrementalIndexInstrumentedTest {
         fails{planner.plan(listOf(a.copy(sizeBytes=-1)),model)}
         assertTrue(planner.plan(emptyList(),model).pending.isEmpty())
         assertEquals(1,RoomVectorRepository(db).load(model).size)
+    }
+    @Test fun unsupportedPhotosAreReportedAndLaterPhotosStillCommit()=runBlocking<Unit>{
+        val good=photo("z-good");photos[good.uri]=good
+        val unsupported=UnsupportedPhotoReason.entries.mapIndexed { i, reason ->
+            val p=photo("a-$i");photos[p.uri]=p;p.uri to reason
+        }.toMap()
+        val result=IncrementalPhotoIndexer(db,encoder { uri ->
+            unsupported[uri]?.let { throw UnsupportedPhotoException(it) }
+        },reader()).run(photos.values.toList())
+        assertEquals(listOf(good.uri),result.indexedUris)
+        assertTrue(result.skippedUris.isEmpty())
+        assertEquals(unsupported,result.unsupportedPhotos.associate { it.uri to it.reason })
+        assertEquals(listOf(good.uri),RoomVectorRepository(db).load(model).map { it.uri })
+        assertEquals(5,calls.size)
+        calls.clear()
+        val rerun=IncrementalPhotoIndexer(db,encoder { uri ->
+            unsupported[uri]?.let { throw UnsupportedPhotoException(it) }
+        },reader()).run(photos.values.toList())
+        assertTrue(rerun.indexedUris.isEmpty())
+        assertEquals(listOf(good.uri),rerun.skippedUris)
+        assertEquals(unsupported.keys,calls.toSet())
+    }
+    @Test fun unexpectedArgumentFailureIsNotTreatedAsUnsupported()=runBlocking<Unit>{
+        val p=photo("a");photos[p.uri]=p
+        try {
+            IncrementalPhotoIndexer(db,encoder { throw IllegalArgumentException("invalid model output") },reader()).run(listOf(p))
+            fail("Expected unexpected failure to propagate")
+        } catch (failure: IllegalArgumentException) {
+            assertEquals("invalid model output",failure.message)
+        }
+        assertTrue(RoomVectorRepository(db).load(model).isEmpty())
     }
 }

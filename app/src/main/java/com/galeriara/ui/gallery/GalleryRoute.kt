@@ -53,6 +53,9 @@ fun GalleryRoute() {
         onSearch = viewModel::submit,
         indexing = active,
         indexError = jobs.singleOrNull()?.outputData?.getString("error"),
+        indexUnsupportedCount = jobs.singleOrNull()?.outputData?.getInt("unsupported", 0) ?: 0,
+        indexSummary = jobs.singleOrNull()?.takeIf { it.state == androidx.work.WorkInfo.State.SUCCEEDED }
+            ?.outputData?.getString("summary"),
         onIndex = {
             if (active) com.galeriara.data.indexing.GalleryIndexWork.cancel(manager)
             else com.galeriara.data.indexing.GalleryIndexWork.start(manager)

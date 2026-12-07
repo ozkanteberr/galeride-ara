@@ -1,6 +1,8 @@
 package com.galeriara.data.indexing
 
 import androidx.room.withTransaction
+import com.galeriara.data.encoding.UnsupportedPhotoException
+import com.galeriara.data.encoding.UnsupportedPhotoReason
 import com.galeriara.core.ImageEncoder
 import com.galeriara.core.ModelIdentity
 import com.galeriara.data.GalleryDatabase
@@ -18,7 +20,9 @@ import kotlinx.coroutines.withContext
 enum class IndexReason { NEW_PHOTO, CONTENT_METADATA_CHANGED, CURRENT_VECTOR_MISSING }
 data class PendingPhoto(val photo: PhotoEntity, val reason: IndexReason)
 data class IndexPlan(val model: ModelIdentity, val pending: List<PendingPhoto>, val skippedUris: List<String>)
-data class IndexRunResult(val model: ModelIdentity, val indexedUris: List<String>, val skippedUris: List<String>)
+data class UnsupportedPhoto(val uri: String, val reason: UnsupportedPhotoReason)
+data class IndexRunResult(val model: ModelIdentity, val indexedUris: List<String>, val skippedUris: List<String>,
+    val unsupportedPhotos: List<UnsupportedPhoto> = emptyList())
 
 /** Read-only planning from a caller-supplied accessible snapshot. No durable queue or deletions. */
 class IncrementalIndexPlanner(private val db: GalleryDatabase) {
@@ -64,7 +68,7 @@ class IncrementalIndexPlanner(private val db: GalleryDatabase) {
         a.modifiedSeconds == b.modifiedSeconds && a.sizeBytes == b.sizeBytes
 }
 
-/** Sequential runner. Errors/cancellation propagate; previously committed photos remain saved. */
+/** Unsupported inputs are reported separately; other errors/cancellation propagate and committed work remains saved. */
 class IncrementalPhotoIndexer(private val db: GalleryDatabase, private val encoder: ImageEncoder,
     private val metadata: PhotoMetadataReader) {
     private val mutex = Mutex()
@@ -73,6 +77,7 @@ class IncrementalPhotoIndexer(private val db: GalleryDatabase, private val encod
         val planner = IncrementalIndexPlanner(db)
         val plan = planner.plan(current, model)
         val indexed = mutableListOf<String>(); val skipped = plan.skippedUris.toMutableList()
+        val unsupported = mutableListOf<UnsupportedPhoto>()
         val single = SinglePhotoIndexer(db, encoder, metadata)
         for (job in plan.pending) {
             currentCoroutineContext().ensureActive()
@@ -80,8 +85,16 @@ class IncrementalPhotoIndexer(private val db: GalleryDatabase, private val encod
             val fresh = metadata.read(job.photo.uri)
             require(fresh.uri == job.photo.uri && fresh.modifiedSeconds >= 0 && fresh.sizeBytes >= 0)
             if (planner.isCurrent(fresh, model)) skipped.add(fresh.uri)
-            else { single.index(fresh.uri); indexed.add(fresh.uri) }
+            else {
+                try {
+                    single.index(fresh.uri)
+                    indexed.add(fresh.uri)
+                } catch (failure: UnsupportedPhotoException) {
+                    currentCoroutineContext().ensureActive()
+                    unsupported.add(UnsupportedPhoto(fresh.uri, failure.reason))
+                }
+            }
         }
-        IndexRunResult(model, indexed.toList(), skipped.sorted())
+        IndexRunResult(model, indexed.toList(), skipped.sorted(), unsupported.toList())
     }
 }

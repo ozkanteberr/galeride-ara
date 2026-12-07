@@ -65,6 +65,28 @@ class A09InstrumentedTest {
         val corrupt=fixture("corrupt.png").apply {writeText("not an image")}
         fails {UriBitmapDecoder(context.contentResolver).decode(uri(corrupt))}
     }
+    @Suppress("DEPRECATION")
+    @Test fun webpIsClassifiedAsUnsupportedWithoutBroadlySkippingCorruption() {
+        val webp=fixture("unsupported-format.webp")
+        val corrupt=fixture("unsupported-corrupt.png")
+        val bitmap=Bitmap.createBitmap(16,16,Bitmap.Config.ARGB_8888)
+        try {
+            webp.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.WEBP,100,it)) }
+            try {
+                UriBitmapDecoder(context.contentResolver).decode(uri(webp)).recycle()
+                fail("Expected unsupported WebP")
+            } catch (failure: UnsupportedPhotoException) {
+                assertEquals(UnsupportedPhotoReason.FORMAT,failure.reason)
+            }
+            corrupt.writeText("not an image")
+            try {
+                UriBitmapDecoder(context.contentResolver).decode(uri(corrupt)).recycle()
+                fail("Expected corrupt image failure")
+            } catch (failure: IllegalArgumentException) {
+                assertFalse(failure is UnsupportedPhotoException)
+            }
+        } finally { bitmap.recycle();webp.delete();corrupt.delete() }
+    }
     @Test fun realUriImageIsEncodedAndPersistedWithMatchingMetadata() = runBlocking<Unit> {
         val f=fixture("pattern.png")
         inst.context.assets.open("a05/a05-pattern.png").use { input->f.outputStream().use {input.copyTo(it)} }
