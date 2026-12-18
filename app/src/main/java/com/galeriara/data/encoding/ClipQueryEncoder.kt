@@ -16,6 +16,9 @@ import kotlinx.coroutines.withContext
 
 data class ClipTextFiles(val model: File, val dense: File, val vocabulary: File)
 
+/** Text components already verified by ModelManager; [model] and [dense] may be mapped APK assets. */
+class ClipTextSources(val model: java.nio.ByteBuffer, val dense: java.nio.ByteBuffer, val vocabulary: ByteArray)
+
 /** Internal seam for testing failure, cancellation and native resource ownership. */
 internal interface ClipQuerySession : Closeable {
     fun encode(input: ClipTextInput): FloatArray
@@ -63,7 +66,7 @@ class ClipQueryEncoder internal constructor(
 
     companion object {
         /** Loads and verifies files on IO; returns only a fully initialized owned encoder. */
-        suspend fun open(files: ClipTextFiles): ClipQueryEncoder = create(
+        suspend fun open(files: ClipTextFiles, verifyChecksum: Boolean = true): ClipQueryEncoder = create(
             tokenizerFactory = {
                 val tokenizer = CasedWordPieceTokenizer(files.vocabulary, MultilingualClipProfile.VOCAB_SHA256)
                 val encode: (String) -> ClipTextInput = { query -> tokenizer.encode(query) }
@@ -71,7 +74,23 @@ class ClipQueryEncoder internal constructor(
             },
             sessionFactory = {
                 val native = ClipTextModel(files.model, MultilingualClipProfile.TEXT_SHA256,
-                    files.dense, MultilingualClipProfile.DENSE_SHA256, MultilingualClipProfile.OUTPUT_NAME)
+                    files.dense, MultilingualClipProfile.DENSE_SHA256, MultilingualClipProfile.OUTPUT_NAME, verifyChecksum)
+                object : ClipQuerySession {
+                    override fun encode(input: ClipTextInput) = native.encodeTokens(input)
+                    override fun close() = native.close()
+                }
+            },
+        )
+
+        /** Opens from verified in-memory/mapped sources: no file copy and no repeated checksum. */
+        suspend fun open(sources: ClipTextSources): ClipQueryEncoder = create(
+            tokenizerFactory = {
+                val tokenizer = CasedWordPieceTokenizer(sources.vocabulary, MultilingualClipProfile.VOCAB_SHA256)
+                val encode: (String) -> ClipTextInput = { query -> tokenizer.encode(query) }
+                encode
+            },
+            sessionFactory = {
+                val native = ClipTextModel(sources.model, sources.dense, MultilingualClipProfile.OUTPUT_NAME)
                 object : ClipQuerySession {
                     override fun encode(input: ClipTextInput) = native.encodeTokens(input)
                     override fun close() = native.close()

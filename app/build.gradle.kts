@@ -11,15 +11,23 @@ android {
         applicationId = "com.galeriara"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // 64-bit phones plus the x86_64 emulator; a ~310 MB on-device model is not a target for 32-bit devices.
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // Models are bundled uncompressed so the one-time install is a straight copy (tools/prepare_app_models.py).
+    sourceSets["main"].assets.srcDir(rootProject.file("model-assets"))
+    // Exported Room schemas let MigrationTestHelper rebuild version 1 databases.
+    sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
+    androidResources { noCompress += listOf("onnx", "f32", "txt") }
+    packaging { jniLibs { useLegacyPackaging = false } }
 }
 kotlin { jvmToolchain(17) }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
@@ -39,8 +47,12 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("androidx.core:core-ktx:1.16.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    // room-testing reads exported schemas with kotlinx-serialization 1.8; align the app runtime with it.
+    implementation(platform("org.jetbrains.kotlinx:kotlinx-serialization-bom:1.8.1"))
+    androidTestImplementation("androidx.room:room-testing:2.8.5")
 }

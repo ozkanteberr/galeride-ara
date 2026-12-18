@@ -1,0 +1,264 @@
+# GaleriAra Turkish concept vocabulary.
+# One concept per line: display label first, optional search aliases after "|".
+# Built from generic photo categories (COCO objects, Places-style scenes, everyday events),
+# not from the evaluation queries. Lines starting with "#" are ignored.
+insan|kişi|adam|kadın
+bebek
+çocuk|çocuklar
+kalabalık|insanlar
+selfie|özçekim
+aile
+düğün|gelin|damat
+doğum günü|doğum günü pastası
+mezuniyet
+konser
+spor
+futbol|futbol topu
+basketbol
+tenis|tenis raketi
+voleybol
+kayak
+sörf|sörf tahtası
+kaykay
+bisiklet
+koşu
+yüzme
+dans
+yemek yeme|sofra
+piknik
+kamp|çadır
+balık tutma
+köpek|köpekler|köpekçik
+kedi|kediler|yavru kedi
+kuş|kuşlar
+at|atlar
+inek|sığır
+koyun|kuzu
+keçi
+tavuk|horoz
+ördek
+kaz
+güvercin
+martı
+papağan
+balık
+kaplumbağa
+tavşan
+fil
+zürafa
+zebra
+ayı
+aslan
+kaplan
+maymun
+geyik
+deve
+yılan
+kelebek
+arı
+böcek
+at arabası
+araba|otomobil
+kamyon
+otobüs
+minibüs
+taksi
+motosiklet|motor
+tren|demiryolu
+tramvay
+metro
+uçak|havalimanı
+helikopter
+gemi|vapur
+tekne|kayık
+yelkenli
+trafik lambası
+trafik
+yol|cadde
+otoyol
+köprü
+tünel
+park yeri|otopark
+benzin istasyonu
+şehir|şehir manzarası
+gökdelen
+bina
+ev|evler
+apartman
+köy
+sokak
+çarşı|pazar
+dükkan|mağaza
+alışveriş merkezi
+restoran
+kafe|kahvehane
+mutfak
+yatak odası|yatak
+oturma odası
+banyo
+ofis
+sınıf|okul
+kütüphane
+hastane
+cami
+kilise
+kale
+saray
+müze
+heykel
+anıt
+tarihi yapı|kalıntı|antik kent
+çeşme
+kule
+fener|deniz feneri
+liman
+iskele
+plaj|kumsal
+deniz
+sahil
+göl
+nehir|ırmak
+şelale
+dağ|dağlar
+tepe
+orman
+ağaç|ağaçlar
+çiçek|çiçekler
+gül
+lale
+ayçiçeği
+bahçe
+park
+çimen|çayır
+tarla
+bağ|üzüm bağı
+çöl
+mağara
+kar|karlı
+buz
+yağmur
+sis|sisli
+bulut|bulutlar
+gökyüzü
+güneş
+gün batımı|gün doğumu
+gece
+ay
+yıldız|yıldızlar
+gökkuşağı
+havai fişek
+yangın|ateş
+kış
+yaz
+sonbahar
+ilkbahar
+yemek|tabak
+kahvaltı
+pizza
+hamburger
+sandviç
+kebap
+salata
+çorba
+makarna
+pilav
+ekmek
+pasta|kek
+tatlı
+dondurma
+çikolata
+meyve
+elma
+portakal
+muz
+çilek
+karpuz
+üzüm
+sebze
+domates
+brokoli
+havuç
+kahve
+çay
+içecek|bardak
+şarap
+bira
+şişe
+fincan
+kaşık
+çatal
+bıçak
+kase
+masa
+sandalye
+kanepe|koltuk
+yatak örtüsü
+dolap
+ayna
+saksı|bitki
+vazo
+saat
+lamba
+televizyon
+bilgisayar|dizüstü bilgisayar
+klavye
+fare
+telefon|cep telefonu
+kamera|fotoğraf makinesi
+kitap|kitaplar
+gazete
+kağıt|belge
+fiş|fatura
+ekran görüntüsü
+harita
+tablo|resim
+duvar yazısı|grafiti
+tabela
+bayrak
+şemsiye
+çanta
+sırt çantası
+valiz
+gözlük
+şapka
+ayakkabı
+elbise
+takım elbise
+kravat
+oyuncak
+oyuncak ayı
+top
+uçurtma
+balon
+mum
+hediye|hediye paketi
+noel ağacı|yılbaşı ağacı
+makas
+diş fırçası
+saç kurutma makinesi
+buzdolabı
+fırın
+mikrodalga fırın
+lavabo
+tuvalet
+yangın musluğu
+bank
+çit
+merdiven
+kapı
+pencere
+çatı
+duvar
+müzik aleti
+gitar
+piyano
+keman
+davul
+sahne
+mikrofon
+bilet
+sanat eseri
+el yazısı
+logo
+araç içi
+sürücü koltuğu

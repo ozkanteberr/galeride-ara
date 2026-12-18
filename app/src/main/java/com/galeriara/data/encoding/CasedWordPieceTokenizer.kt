@@ -6,13 +6,14 @@ import java.security.MessageDigest
 data class ClipTextInput(val inputIds: LongArray, val attentionMask: LongArray)
 
 /** The selected model's cased, single-query WordPiece profile; not a general tokenizer loader. */
-class CasedWordPieceTokenizer(vocabFile: File, expectedSha256: String) {
+class CasedWordPieceTokenizer(bytes: ByteArray, expectedSha256: String) {
+    constructor(vocabFile: File, expectedSha256: String) :
+        this(vocabFile.also { require(it.isFile) }.readBytes(), expectedSha256)
+
     private val vocabulary: Map<String, Long>
 
     init {
         require(expectedSha256.matches(Regex("[0-9a-f]{64}")))
-        require(vocabFile.isFile)
-        val bytes = vocabFile.readBytes()
         val checksum = MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it.toInt() and 255) }
         require(checksum == expectedSha256) { "Tokenizer vocabulary checksum mismatch" }

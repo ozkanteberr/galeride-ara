@@ -6,15 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -26,25 +26,35 @@ fun PhotoGrid(
     onPhotoClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit = {},
+    /** Optional second section, e.g. less similar search candidates. URIs must differ from [photos]. */
+    secondaryHeader: (@Composable () -> Unit)? = null,
+    secondaryPhotos: List<PhotoEntity> = emptyList(),
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(145.dp),
+        columns = GridCells.Adaptive(110.dp),
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { header() }
-        items(photos, key = { it.uri }) { photo ->
-            AsyncImage(
-                model = photo.uri,
-                contentDescription = photo.name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { onPhotoClick(photo.uri) },
-            )
+        item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+        items(photos, key = { it.uri }, contentType = { "photo" }) { photo -> Thumbnail(photo, onPhotoClick) }
+        if (secondaryHeader != null) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { secondaryHeader() }
+            items(secondaryPhotos, key = { "more:" + it.uri }, contentType = { "photo" }) { photo -> Thumbnail(photo, onPhotoClick) }
         }
     }
+}
+
+@Composable
+private fun Thumbnail(photo: PhotoEntity, onPhotoClick: (String) -> Unit) {
+    AsyncImage(
+        model = photo.uri,
+        contentDescription = photo.name,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxWidth().aspectRatio(1f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable { onPhotoClick(photo.uri) },
+    )
 }

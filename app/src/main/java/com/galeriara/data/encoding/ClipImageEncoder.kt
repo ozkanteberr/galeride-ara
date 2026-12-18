@@ -14,9 +14,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Owns one visual session. File loading/close are blocking and must run off main. */
-class ClipImageEncoder private constructor(modelFile: File, resolver: ContentResolver) : ImageEncoder, Closeable {
+class ClipImageEncoder private constructor(private val native: ClipVisualModel, resolver: ContentResolver) :
+    ImageEncoder, Closeable {
     override val model = MultilingualClipProfile.identity
-    private val native = ClipVisualModel(modelFile, MultilingualClipProfile.VISUAL_SHA256)
     private val decoder = UriBitmapDecoder(resolver)
     private val gate = Mutex()
     override suspend fun encodeImage(uri: String): Embedding = gate.withLock {
@@ -35,10 +35,17 @@ class ClipImageEncoder private constructor(modelFile: File, resolver: ContentRes
     }
     override fun close() = native.close()
     companion object {
-        suspend fun open(modelFile: File, resolver: ContentResolver): ClipImageEncoder {
-            var owned: ClipImageEncoder? = null
+        suspend fun open(modelFile: File, resolver: ContentResolver, verifyChecksum: Boolean = true): ClipImageEncoder =
+            open(resolver) { ClipVisualModel(modelFile, MultilingualClipProfile.VISUAL_ACCEPTED_SHA256, verifyChecksum) }
+
+        /** [model] was verified by ModelManager (mapped APK asset or installed file). */
+        suspend fun open(model: java.nio.ByteBuffer, resolver: ContentResolver): ClipImageEncoder =
+            open(resolver) { ClipVisualModel(model) }
+
+        private suspend fun open(resolver: ContentResolver, load: () -> ClipVisualModel): ClipImageEncoder {
+            var owned: ClipVisualModel? = null
             try {
-                return withContext(Dispatchers.IO) { ClipImageEncoder(modelFile, resolver).also { owned = it } }
+                return withContext(Dispatchers.IO) { ClipImageEncoder(load().also { owned = it }, resolver) }
             } catch (failure: Throwable) {
                 withContext(kotlinx.coroutines.NonCancellable) {
                     withContext(Dispatchers.IO) { owned?.close() }

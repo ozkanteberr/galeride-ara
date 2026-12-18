@@ -1,43 +1,72 @@
 package com.galeriara
 
 import android.app.Application
-import java.io.File
-import java.io.FileNotFoundException
-import com.galeriara.data.encoding.ClipTextFiles
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import com.galeriara.core.SearchPhotos
-import com.galeriara.core.RelevanceFilter
-import com.galeriara.data.encoding.ClipQueryEncoder
-import com.galeriara.data.vectors.AccessibleSearchVectors
+import android.content.ComponentCallbacks2
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import androidx.room.Room
+import androidx.work.WorkManager
+import com.galeriara.data.GalleryAccess
 import com.galeriara.data.GalleryDatabase
 import com.galeriara.data.GalleryRepository
 import com.galeriara.data.MediaStoreGallery
+import com.galeriara.data.PhotoEntity
+import com.galeriara.data.galleryAccess
+import com.galeriara.data.indexing.GalleryIndexWork
+import com.galeriara.data.models.ModelManager
+import com.galeriara.data.models.ModelState
+import com.galeriara.data.search.ConceptRepository
+import com.galeriara.data.search.SearchEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class GalleryApplication : Application() {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val database by lazy {
-        Room.databaseBuilder(this, GalleryDatabase::class.java, "gallery.db").build()
+        Room.databaseBuilder(this, GalleryDatabase::class.java, "gallery.db")
+            .addMigrations(GalleryDatabase.MIGRATION_1_2)
+            .build()
     }
     private val media by lazy { MediaStoreGallery(this) }
     val gallery by lazy { GalleryRepository(media, database) }
+    val models by lazy { ModelManager(this) }
+    val concepts by lazy { ConceptRepository(assets) }
+    val search by lazy { SearchEngine(database, gallery, models, concepts, scope) }
+    private var pendingRefresh: Job? = null
 
-    fun searchPhotos(encoder: ClipQueryEncoder) =
-        SearchPhotos(encoder, AccessibleSearchVectors(database, media::scan))
-
-    // UI filter calibrated on A14 development queries; see validation/SEARCH_FILTER.json.
-    private val searchRelevance = RelevanceFilter(minimumSimilarity = 0.25f, maximumDropFromBest = 0.03f)
-
-    suspend fun searchGallery(query: String) = withContext(Dispatchers.IO) {
-        val directory = File(filesDir, "models")
-        val files = ClipTextFiles(File(directory, "text.onnx"), File(directory, "dense.f32"), File(directory, "vocab.txt"))
-        if (listOf(files.model, files.dense, files.vocabulary).any { !it.isFile }) {
-            throw FileNotFoundException("Metin modeli dosyaları eksik.")
+    override fun onCreate() {
+        super.onCreate()
+        // Map (and, once per APK version, verify) the bundled models while the gallery screen loads.
+        scope.launch {
+            if (models.ensureReady() == ModelState.Ready) search.warmUp()
         }
-        ClipQueryEncoder.open(files).use { encoder ->
-            val hits = searchRelevance.select(searchPhotos(encoder)(query))
-            val photos = database.photos().all().associateBy { it.uri }
-            hits.mapNotNull { photos[it.uri] }
+        contentResolver.registerContentObserver(media.collection, true, object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = onGalleryChanged()
+        })
+    }
+
+    /** Debounced: a camera burst or a copy of many files results in a single rescan and indexing pass. */
+    private fun onGalleryChanged() {
+        if (galleryAccess() == GalleryAccess.DENIED) return
+        pendingRefresh?.cancel()
+        pendingRefresh = scope.launch {
+            delay(1_500)
+            runCatching { gallery.refresh() }
+            if (models.state.value == ModelState.Ready) GalleryIndexWork.start(WorkManager.getInstance(this@GalleryApplication))
         }
+    }
+
+    /** Confident matches only; kept for the device measurement tests. */
+    suspend fun searchGallery(query: String): List<PhotoEntity> = search.searchPhotos(query)
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION")
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) search.release()
     }
 }

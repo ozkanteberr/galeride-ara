@@ -12,31 +12,46 @@ import java.nio.ByteOrder
 import java.nio.LongBuffer
 import java.security.MessageDigest
 
-/** Blocking raw text inference. URI/gallery/search wiring is outside this numerical prototype. */
-class ClipTextModel(
-    modelFile: File,
-    expectedModelSha256: String,
-    denseFile: File,
-    expectedDenseSha256: String,
+/** Blocking raw text inference: tokens -> masked mean pooling -> 768x512 Dense (L2 is applied by the caller). */
+class ClipTextModel private constructor(
+    load: (OrtEnvironment, OrtSession.SessionOptions) -> OrtSession,
+    dense: ByteBuffer,
     private val outputName: String,
+    threads: Int,
 ) : Closeable {
+    constructor(
+        modelFile: File,
+        expectedModelSha256: String,
+        denseFile: File,
+        expectedDenseSha256: String,
+        outputName: String,
+        verifyChecksum: Boolean = true,
+        threads: Int = MultilingualClipProfile.inferenceThreads,
+    ) : this(
+        fileLoader(modelFile, expectedModelSha256, verifyChecksum),
+        ByteBuffer.wrap(verified(denseFile, expectedDenseSha256).readBytes()),
+        outputName, threads,
+    )
+
+    /** Model and Dense bytes verified by the caller, e.g. uncompressed APK assets mapped in place. */
+    constructor(model: ByteBuffer, dense: ByteBuffer, outputName: String, threads: Int = MultilingualClipProfile.inferenceThreads) :
+        this({ environment, options -> environment.createSession(model.duplicate(), options) }, dense, outputName, threads)
+
     private val environment = OrtEnvironment.getEnvironment()
     private val projection: FloatArray
     private val session: OrtSession
     private var closed = false
 
     init {
-        verifyFile(modelFile, expectedModelSha256)
-        verifyFile(denseFile, expectedDenseSha256)
-        require(denseFile.length() == 512L * 768 * 4) { "Unexpected Dense byte count" }
-        val floats = ByteBuffer.wrap(denseFile.readBytes()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-        projection = FloatArray(512 * 768).also { floats.get(it) }
+        val denseBytes = dense.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+        require(denseBytes.remaining() == 512 * 768 * 4) { "Unexpected Dense byte count" }
+        projection = FloatArray(512 * 768).also { denseBytes.asFloatBuffer().get(it) }
         require(projection.all { it.isFinite() }) { "Non-finite Dense weights" }
         session = OrtSession.SessionOptions().use { options ->
-            options.setIntraOpNumThreads(2)
+            options.setIntraOpNumThreads(threads)
             options.setInterOpNumThreads(1)
             options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-            environment.createSession(modelFile.absolutePath, options)
+            load(environment, options)
         }
         try {
             require(session.inputNames == setOf("input_ids", "attention_mask")) { "Unexpected text inputs" }
@@ -104,19 +119,27 @@ class ClipTextModel(
         }
     }
 
-    private fun verifyFile(file: File, expected: String) {
-        require(expected.matches(Regex("[0-9a-f]{64}")) && file.isFile)
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { stream ->
-            val bytes = ByteArray(64 * 1024)
-            while (true) {
-                val count = stream.read(bytes)
-                if (count < 0) break
-                digest.update(bytes, 0, count)
-            }
+    private companion object {
+        fun fileLoader(modelFile: File, expected: String, verify: Boolean): (OrtEnvironment, OrtSession.SessionOptions) -> OrtSession {
+            if (verify) verified(modelFile, expected) else require(modelFile.isFile)
+            return { environment, options -> environment.createSession(modelFile.absolutePath, options) }
         }
-        require(digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) } == expected) {
-            "Text model component checksum mismatch: ${file.name}"
+
+        fun verified(file: File, expected: String): File {
+            require(expected.matches(Regex("[0-9a-f]{64}")) && file.isFile)
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { stream ->
+                val bytes = ByteArray(64 * 1024)
+                while (true) {
+                    val count = stream.read(bytes)
+                    if (count < 0) break
+                    digest.update(bytes, 0, count)
+                }
+            }
+            require(digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) } == expected) {
+                "Text model component checksum mismatch: ${file.name}"
+            }
+            return file
         }
     }
 }

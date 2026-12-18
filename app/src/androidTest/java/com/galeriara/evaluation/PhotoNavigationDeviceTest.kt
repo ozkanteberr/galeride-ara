@@ -74,14 +74,14 @@ class PhotoNavigationDeviceTest {
             position("3 / 3")
             instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             screen.waitNode { it.text?.toString()?.contains("Bir fotoğrafı nasıl") == true }
-            instrumentation.runOnMainSync { state.value = state.value.copy(query = "köpek", results = listOf(photos[0], photos[2])) }
+            instrumentation.runOnMainSync { state.value = state.value.copy(query = "köpek", outcome = outcome(photos[0], photos[2])) }
             screen.click("Fotoğraf 1")
             position("1 / 2")
             screen.click("Sonraki")
             position("2 / 2")
             screen.waitNode { it.text?.toString() == "Fotoğraf 3" }
             assertNull(screen.find { it.text?.toString() == "Fotoğraf 2" })
-            instrumentation.runOnMainSync { state.value = state.value.copy(results = listOf(photos[0])) }
+            instrumentation.runOnMainSync { state.value = state.value.copy(outcome = outcome(photos[0])) }
             screen.waitNode { it.contentDescription?.toString() == "Fotoğraf 1" }
             assertNull(screen.find { it.text?.toString() == "Kapat" })
             screen.click("Fotoğraf 1")
@@ -100,3 +100,7 @@ class PhotoNavigationDeviceTest {
         }
     }
 }
+
+private fun outcome(vararg photos: com.galeriara.data.PhotoEntity) = com.galeriara.data.search.SearchOutcome(
+    "köpek", photos.map { com.galeriara.data.search.SearchResult(it, .3f) }, emptyList(), emptyList(), null, photos.size, 0, 1,
+)

@@ -16,8 +16,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.galeriara.data.GalleryAccess
+import com.galeriara.data.models.ModelState
+import com.galeriara.data.search.SearchOutcome
 import com.galeriara.ui.gallery.components.*
+import java.text.DecimalFormat
 
+private val defaultSuggestions = listOf("Sahilde gün batımı", "Köpek", "Geçen yaz deniz", "Çiçekler", "Karlı dağ", "Doğum günü pastası")
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GalleryScreen(
     state: GalleryUiState,
@@ -31,20 +37,30 @@ fun GalleryScreen(
     onIndex: () -> Unit,
     indexSummary: String? = null,
     indexUnsupportedCount: Int = 0,
+    indexProgress: IndexStatus = IndexStatus(running = indexing),
+    models: ModelState = ModelState.Ready,
+    onSearchFor: (String) -> Unit = { onQueryChange(it); onSearch() },
+    onToggleMore: () -> Unit = {},
+    photoTags: suspend (String) -> List<String> = { emptyList() },
 ) {
     var selectedUri by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
     var showIndexDetails by remember { mutableStateOf(false) }
-    val searching = state.searching || state.results != null || state.searchError != null
-    val photos = if (searching) state.results.orEmpty() else state.photos
+    val outcome = state.outcome
+    val searching = state.searching || outcome != null || state.searchError != null
+    val best = outcome?.best.orEmpty().map { it.photo }
+    val more = if (state.showMore) outcome?.more.orEmpty().map { it.photo } else emptyList()
+    val photos = if (searching) best else state.photos
+    val previewPhotos = if (searching) best + more else state.photos
+    val scores = remember(outcome) { outcome?.let { (it.best + it.more).associate { r -> r.photo.uri to r } }.orEmpty() }
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = MaterialTheme.colorScheme
     val submit = {
         keyboard?.hide()
         onSearch()
     }
-    LaunchedEffect(photos) {
-        if (photos.none { it.uri == selectedUri }) selectedUri = null
+    LaunchedEffect(previewPhotos) {
+        if (previewPhotos.none { it.uri == selectedUri }) selectedUri = null
     }
 
     Scaffold(
@@ -56,7 +72,7 @@ fun GalleryScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Galeride Ara", style = MaterialTheme.typography.titleLarge)
-                            Text("Fotoğraflarını tarif et", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            Text("Türkçe tarif et, cihazında bul", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         }
                         Box {
                             IconButton(onClick = { menu = true }) {
@@ -65,8 +81,8 @@ fun GalleryScreen(
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text("Galeriyi yenile") }, enabled = !state.loading && state.access != GalleryAccess.DENIED,
                                     onClick = { menu = false; onRefresh() })
-                                DropdownMenuItem(text = { Text(if (indexing) "Hazırlamayı iptal et" else "Arama için hazırla") },
-                                    enabled = indexing || state.access != GalleryAccess.DENIED,
+                                DropdownMenuItem(text = { Text(if (indexing) "Hazırlamayı duraklat" else "Yeni fotoğrafları hazırla") },
+                                    enabled = indexing || (state.access != GalleryAccess.DENIED && models == ModelState.Ready),
                                     onClick = { menu = false; onIndex() })
                                 DropdownMenuItem(text = { Text("Fotoğraf erişimini değiştir") }, onClick = { menu = false; onRequestAccess() })
                                 DropdownMenuItem(text = { Text("Uygulama ayarları") }, onClick = { menu = false; onOpenSettings() })
@@ -82,8 +98,14 @@ fun GalleryScreen(
                 Column(Modifier.navigationBarsPadding().imePadding().padding(horizontal = 18.dp, vertical = 12.dp)) {
                     OutlinedTextField(
                         value = state.query,
-                        onValueChange = onQueryChange,
-                        placeholder = { Text("Bir fotoğrafı tarif et…", color = colors.onSurfaceVariant) },
+                        // A hardware Enter key inserts a line break: treat it as "search".
+                        onValueChange = { value ->
+                            if ('\n' in value) {
+                                onQueryChange(value.replace('\n', ' ').trim())
+                                submit()
+                            } else onQueryChange(value)
+                        },
+                        placeholder = { Text("ör. geçen yaz sahilde köpek", color = colors.onSurfaceVariant) },
                         enabled = state.access != GalleryAccess.DENIED,
                         maxLines = 4,
                         shape = RoundedCornerShape(28.dp),
@@ -106,7 +128,7 @@ fun GalleryScreen(
                         ),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("Arama bu cihazda yapılır.", color = colors.onSurfaceVariant,
+                    Text("Fotoğrafların cihazdan çıkmaz; arama çevrimdışı çalışır.", color = colors.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 9.dp))
                 }
@@ -117,6 +139,18 @@ fun GalleryScreen(
             photos = photos,
             onPhotoClick = { selectedUri = it },
             modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+            secondaryHeader = outcome?.more?.takeIf { it.isNotEmpty() }?.let { candidates ->
+                {
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (outcome.best.isEmpty()) "En yakın sonuçlar" else "Daha az benzer sonuçlar",
+                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        TextButton(onClick = onToggleMore) {
+                            Text(if (state.showMore) "Gizle" else "Göster (${candidates.size})")
+                        }
+                    }
+                }
+            },
+            secondaryPhotos = more,
             header = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (searching) {
@@ -131,14 +165,20 @@ fun GalleryScreen(
                             Text("Arama sonuçları", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 9.dp))
                             TextButton(onClick = { onQueryChange("") }) { Text("Galeriye dön") }
                         }
+                        if (outcome != null) SearchSummary(outcome)
                     } else {
                         Spacer(Modifier.height(16.dp))
                         Text("Bir fotoğrafı nasıl\nhatırlıyorsun?", style = MaterialTheme.typography.headlineLarge)
                         Text("Aklında kalan bir anı, renk ya da yerle başla.", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Sahilde gün batımı", "Çiçekler").forEach { example ->
-                                SuggestionChip(onClick = { onQueryChange(example) },
-                                    enabled = state.access != GalleryAccess.DENIED,
+                        val suggestions = state.topTags.map { it.label.replaceFirstChar { c -> c.titlecase() } }
+                            .ifEmpty { defaultSuggestions }
+                        if (state.topTags.isNotEmpty()) {
+                            Text("Galerinde sık görülenler", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                            suggestions.forEach { example ->
+                                SuggestionChip(onClick = { onSearchFor(example) },
+                                    enabled = state.access != GalleryAccess.DENIED && models == ModelState.Ready,
                                     label = { Text(example) }, shape = RoundedCornerShape(20.dp),
                                     border = BorderStroke(1.dp, colors.outlineVariant))
                             }
@@ -147,13 +187,27 @@ fun GalleryScreen(
                     if (state.access != GalleryAccess.FULL) {
                         GalleryAccessCard(state.access, state.photos.size, onRequestAccess, onOpenSettings)
                     }
+                    ModelStatusCard(models)
                     if (indexing) {
                         Surface(color = colors.primaryContainer, shape = RoundedCornerShape(16.dp)) {
-                            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Text("Fotoğraflar hazırlanıyor", Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
-                                TextButton(onClick = onIndex) { Text("İptal") }
+                            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 5.dp, bottom = 10.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    Text(
+                                        if (indexProgress.total > 0) "Fotoğraflar aramaya hazırlanıyor · ${indexProgress.done}/${indexProgress.total}"
+                                        else "Fotoğraflar hazırlanıyor",
+                                        Modifier.weight(1f).padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                    TextButton(onClick = onIndex) { Text("Duraklat") }
+                                }
+                                if (indexProgress.total > 0) {
+                                    LinearProgressIndicator(
+                                        progress = { indexProgress.done.toFloat() / indexProgress.total },
+                                        modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                                    )
+                                }
+                                Text("Hazırlanan fotoğraflar hemen aranabilir.", style = MaterialTheme.typography.labelSmall,
+                                    color = colors.onPrimaryContainer, modifier = Modifier.padding(top = 6.dp))
                             }
                         }
                     }
@@ -178,9 +232,16 @@ fun GalleryScreen(
                             LinearProgressIndicator(Modifier.fillMaxWidth(), color = colors.primary, trackColor = colors.outlineVariant)
                         }
                     }
-                    if (state.results?.isEmpty() == true) {
-                        Text("Aramana uygun fotoğraf bulunamadı. Farklı bir tarif deneyebilir veya galerini arama için hazırlayabilirsin.", color = colors.onSurfaceVariant)
-                        FilledTonalButton(onClick = onIndex, enabled = !indexing) { Text("Fotoğrafları arama için hazırla") }
+                    if (outcome != null && outcome.best.isEmpty()) {
+                        Text(
+                            when {
+                                outcome.more.isNotEmpty() -> "Kesin bir eşleşme bulunamadı; aşağıda en yakın fotoğraflar var. Daha ayrıntılı bir tarif deneyebilirsin."
+                                outcome.searchedPhotos == 0 && outcome.unindexedPhotos > 0 -> "Fotoğrafların henüz aramaya hazırlanmadı. Hazırlık bitince tekrar dene."
+                                outcome.dateLabel != null -> "Bu tarih aralığında fotoğraf bulunamadı."
+                                else -> "Aramana uygun fotoğraf bulunamadı. Farklı bir tarif deneyebilirsin."
+                            },
+                            color = colors.onSurfaceVariant,
+                        )
                     }
                     if (!searching && state.access != GalleryAccess.DENIED) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -203,7 +264,65 @@ fun GalleryScreen(
             confirmButton = { TextButton(onClick = { showIndexDetails = false }) { Text("Kapat") } },
         )
     }
-    selectedUri?.takeIf { uri -> photos.any { it.uri == uri } }?.let { uri ->
-        PhotoPreviewDialog(photos, uri, onPhotoChange = { selectedUri = it }, onDismiss = { selectedUri = null })
+    selectedUri?.takeIf { uri -> previewPhotos.any { it.uri == uri } }?.let { uri ->
+        PhotoPreviewDialog(previewPhotos, uri, onPhotoChange = { selectedUri = it }, onDismiss = { selectedUri = null },
+            details = { photo ->
+                val tags = runCatching { photoTags(photo.uri) }.getOrDefault(emptyList())
+                listOfNotNull(
+                    formatDate(photo.effectiveDateMillis),
+                    scores[photo.uri]?.score?.let { "Benzerlik ${similarityFormat.format(it)}" },
+                    tags.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "Etiketler: "),
+                ).joinToString("  ·  ")
+            })
+    }
+}
+
+private val similarityFormat = DecimalFormat("0.000")
+
+private fun formatDate(millis: Long): String =
+    java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.forLanguageTag("tr-TR"))
+        .format(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SearchSummary(outcome: SearchOutcome) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val seconds = DecimalFormat("0.00").format(outcome.elapsedMillis / 1000.0)
+        Text("${outcome.best.size} eşleşme · ${outcome.searchedPhotos} fotoğraf tarandı · $seconds sn",
+            style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        if (outcome.dateLabel != null || outcome.matchedConcepts.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                outcome.dateLabel?.let { AssistChip(onClick = {}, label = { Text("Tarih: $it") }) }
+                outcome.matchedConcepts.forEach { AssistChip(onClick = {}, label = { Text(it) }) }
+            }
+        }
+        if (outcome.unindexedPhotos > 0) {
+            Text("${outcome.unindexedPhotos} fotoğraf henüz hazırlanmadı; sonuçlar eksik olabilir.",
+                style = MaterialTheme.typography.bodySmall, color = colors.tertiary)
+        }
+    }
+}
+
+@Composable
+private fun ModelStatusCard(models: ModelState) {
+    val colors = MaterialTheme.colorScheme
+    val (text, progress) = when (models) {
+        ModelState.Ready -> return
+        ModelState.Checking -> "Arama modeli kontrol ediliyor…" to null
+        is ModelState.Verifying -> "Arama modeli ilk açılışta doğrulanıyor · %${(models.fraction * 100).toInt()}" to models.fraction
+        ModelState.Missing -> "Bu sürümde model dosyaları yok. README'deki model hazırlama adımını uygulayın." to null
+        is ModelState.Failed -> models.message to null
+    }
+    val failed = models is ModelState.Missing || models is ModelState.Failed
+    Surface(color = if (failed) colors.errorContainer else colors.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium,
+                color = if (failed) colors.onErrorContainer else colors.onSecondaryContainer)
+            when {
+                progress != null -> LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                !failed -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
     }
 }

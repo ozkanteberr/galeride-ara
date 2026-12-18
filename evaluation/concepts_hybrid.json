@@ -1,0 +1,46 @@
+{
+  "matched_queries": 39,
+  "dev_ndcg_by_weight": {
+    "0.0": 0.7161,
+    "0.05": 0.7288,
+    "0.1": 0.7218,
+    "0.2": 0.7319,
+    "0.3": 0.7522,
+    "0.5": 0.7604,
+    "1.0": 0.7564
+  },
+  "chosen_weight": 0.1,
+  "selection": "fixed tie-breaker weight; development grid reported for transparency",
+  "dev_plain": {
+    "recall@5": 0.5755,
+    "hit@5": 0.9,
+    "recall@10": 0.7535,
+    "hit@10": 1.0,
+    "precision@5": 0.48,
+    "ndcg@10": 0.7161
+  },
+  "dev_hybrid": {
+    "recall@5": 0.5988,
+    "hit@5": 0.9,
+    "recall@10": 0.7535,
+    "hit@10": 1.0,
+    "precision@5": 0.52,
+    "ndcg@10": 0.7218
+  },
+  "test_plain": {
+    "recall@5": 0.675,
+    "hit@5": 0.7667,
+    "recall@10": 0.763,
+    "hit@10": 0.8333,
+    "precision@5": 0.2467,
+    "ndcg@10": 0.6126
+  },
+  "test_hybrid": {
+    "recall@5": 0.7,
+    "hit@5": 0.7667,
+    "recall@10": 0.775,
+    "hit@10": 0.8333,
+    "precision@5": 0.2667,
+    "ndcg@10": 0.6321
+  }
+}

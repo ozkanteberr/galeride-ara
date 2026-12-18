@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Galeride Ara</string>
+    <string name="index_channel">Fotoğraf hazırlama</string>
+    <string name="index_notification_title">Fotoğraflar aramaya hazırlanıyor</string>
+    <string name="index_notification_text">Galeri taranıyor…</string>
 </resources>

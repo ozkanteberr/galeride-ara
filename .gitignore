@@ -22,3 +22,8 @@ __pycache__/
 !/app/src/androidTest/assets/a06/*-pytorch.f32
 !/app/src/androidTest/assets/a06/*-onnx.f32
 /core/bin/
+
+# Bundled model package produced by tools/prepare_app_models.py (~314 MB, packaged into the APK).
+/model-assets/
+# The Turkish concept vectors are small, generated once and shipped with the app.
+!/app/src/main/assets/concepts/concepts.f32

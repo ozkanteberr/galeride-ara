@@ -25,6 +25,7 @@ class A09PhotoProvider : ContentProvider() {
             MediaStore.Images.Media.DISPLAY_NAME -> f.name
             MediaStore.Images.Media.DATE_MODIFIED -> f.lastModified() / 1000
             MediaStore.Images.Media.SIZE -> f.length()
+            MediaStore.Images.Media.DATE_TAKEN -> null
             else -> error("Unsupported fixture column")
         } }.toTypedArray()) }
     }

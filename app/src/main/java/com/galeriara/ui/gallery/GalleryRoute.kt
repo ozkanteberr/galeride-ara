@@ -1,12 +1,16 @@
 package com.galeriara.ui.gallery
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -14,19 +18,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.galeriara.GalleryApplication
 import com.galeriara.data.GalleryAccess
 import com.galeriara.data.galleryAccess
 import com.galeriara.data.galleryPermissions
+import com.galeriara.data.indexing.GalleryIndexWork
+import com.galeriara.data.models.ModelState
 
 @Composable
 fun GalleryRoute() {
     val context = LocalContext.current
     val application = context.applicationContext as GalleryApplication
     val viewModel: GalleryViewModel = viewModel(factory = viewModelFactory {
-        initializer { GalleryViewModel(application.gallery::refresh, application::searchGallery) }
+        initializer {
+            GalleryViewModel(application.gallery::refresh, { application.search.search(it) }, { application.search.topTags() },
+                application.gallery.photos)
+        }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val models by application.models.state.collectAsStateWithLifecycle()
     val permissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { viewModel.refresh(context.galleryAccess()) }
@@ -42,33 +54,54 @@ fun GalleryRoute() {
         viewModel.refresh(context.galleryAccess())
     }
 
-    val manager = androidx.compose.runtime.remember(application) { androidx.work.WorkManager.getInstance(application) }
-    val workFlow = androidx.compose.runtime.remember(manager) {
-        manager.getWorkInfosForUniqueWorkFlow(com.galeriara.data.indexing.GalleryIndexWork.NAME)
+    val manager = remember(application) { WorkManager.getInstance(application) }
+    val jobs by remember(manager) { manager.getWorkInfosForUniqueWorkFlow(GalleryIndexWork.NAME) }
+        .collectAsStateWithLifecycle(emptyList())
+    val job = jobs.lastOrNull()
+    val running = jobs.any { !it.state.isFinished }
+    val index = IndexStatus(
+        running = running,
+        done = job?.progress?.getInt(GalleryIndexWork.PROGRESS_DONE, 0) ?: 0,
+        total = job?.progress?.getInt(GalleryIndexWork.PROGRESS_TOTAL, 0) ?: 0,
+        summary = job?.takeIf { it.state == WorkInfo.State.SUCCEEDED }?.outputData?.getString("summary"),
+        error = job?.takeIf { it.state == WorkInfo.State.FAILED }?.outputData?.getString("error"),
+        unsupported = job?.outputData?.getInt("unsupported", 0) ?: 0,
+    )
+
+    // Prepare new photos automatically as soon as the models are installed and access is granted.
+    LaunchedEffect(models, state.access) {
+        if (models == ModelState.Ready && state.access != GalleryAccess.DENIED) {
+            GalleryIndexWork.start(manager)
+            GalleryIndexWork.observeNewPhotos(manager)
+        }
     }
-    val jobs by workFlow.collectAsStateWithLifecycle(emptyList())
-    val active = jobs.any { !it.state.isFinished }
+    LaunchedEffect(job?.id, job?.state) {
+        if (job?.state == WorkInfo.State.SUCCEEDED) viewModel.onIndexChanged()
+    }
+
     GalleryScreen(
-        onQueryChange = viewModel::editQuery,
-        onSearch = viewModel::submit,
-        indexing = active,
-        indexError = jobs.singleOrNull()?.outputData?.getString("error"),
-        indexUnsupportedCount = jobs.singleOrNull()?.outputData?.getInt("unsupported", 0) ?: 0,
-        indexSummary = jobs.singleOrNull()?.takeIf { it.state == androidx.work.WorkInfo.State.SUCCEEDED }
-            ?.outputData?.getString("summary"),
-        onIndex = {
-            if (active) com.galeriara.data.indexing.GalleryIndexWork.cancel(manager)
-            else com.galeriara.data.indexing.GalleryIndexWork.start(manager)
-        },
         state = state,
         onRequestAccess = {
             if (context.galleryAccess() == GalleryAccess.FULL) {
                 openSettings()
             } else {
-                permissions.launch(galleryPermissions())
+                val notifications = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray()
+                permissions.launch(galleryPermissions() + notifications)
             }
         },
         onOpenSettings = openSettings,
         onRefresh = { viewModel.refresh(context.galleryAccess()) },
+        onQueryChange = viewModel::editQuery,
+        onSearch = viewModel::submit,
+        indexing = index.running,
+        indexError = index.error,
+        onIndex = { if (running) GalleryIndexWork.cancel(manager) else GalleryIndexWork.start(manager) },
+        indexSummary = index.summary,
+        indexUnsupportedCount = index.unsupported,
+        indexProgress = index,
+        models = models,
+        onSearchFor = viewModel::searchFor,
+        onToggleMore = viewModel::toggleMore,
+        photoTags = { application.search.tagsFor(it) },
     )
 }

@@ -3,6 +3,7 @@ package com.galeriara.data.indexing
 import androidx.room.withTransaction
 import com.galeriara.data.encoding.UnsupportedPhotoException
 import com.galeriara.data.encoding.UnsupportedPhotoReason
+import com.galeriara.core.ConceptVocabulary
 import com.galeriara.core.ImageEncoder
 import com.galeriara.core.ModelIdentity
 import com.galeriara.data.GalleryDatabase
@@ -70,16 +71,23 @@ class IncrementalIndexPlanner(private val db: GalleryDatabase) {
 
 /** Unsupported inputs are reported separately; other errors/cancellation propagate and committed work remains saved. */
 class IncrementalPhotoIndexer(private val db: GalleryDatabase, private val encoder: ImageEncoder,
-    private val metadata: PhotoMetadataReader) {
+    private val metadata: PhotoMetadataReader, private val vocabulary: ConceptVocabulary? = null) {
     private val mutex = Mutex()
-    suspend fun run(current: List<PhotoEntity>): IndexRunResult = mutex.withLock {
+
+    /** [onProgress] receives (processed, total pending) after each photo; it runs on the indexing coroutine. */
+    suspend fun run(
+        current: List<PhotoEntity>,
+        precomputed: IndexPlan? = null,
+        onProgress: suspend (Int, Int) -> Unit = { _, _ -> },
+    ): IndexRunResult = mutex.withLock {
         val model = encoder.model
         val planner = IncrementalIndexPlanner(db)
-        val plan = planner.plan(current, model)
+        val plan = precomputed?.takeIf { it.model == model } ?: planner.plan(current, model)
         val indexed = mutableListOf<String>(); val skipped = plan.skippedUris.toMutableList()
         val unsupported = mutableListOf<UnsupportedPhoto>()
-        val single = SinglePhotoIndexer(db, encoder, metadata)
-        for (job in plan.pending) {
+        val single = SinglePhotoIndexer(db, encoder, metadata, vocabulary)
+        for ((done, job) in plan.pending.withIndex()) {
+            onProgress(done, plan.pending.size)
             currentCoroutineContext().ensureActive()
             check(encoder.model == model) { "Model changed during indexing" }
             val fresh = metadata.read(job.photo.uri)
@@ -95,6 +103,7 @@ class IncrementalPhotoIndexer(private val db: GalleryDatabase, private val encod
                 }
             }
         }
+        onProgress(plan.pending.size, plan.pending.size)
         IndexRunResult(model, indexed.toList(), skipped.sorted(), unsupported.toList())
     }
 }

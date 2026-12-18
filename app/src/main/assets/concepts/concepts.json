@@ -1,0 +1,1642 @@
+{
+ "version": 1,
+ "dimensions": 512,
+ "templates": [
+  "{}",
+  "{} fotoğrafı"
+ ],
+ "logit_scale": 100.0,
+ "top_tags": 5,
+ "vectors_sha256": "f81be4179eeeb91ddf6e6985b99e35035800c27721ec69ea3f64d1db0a8ce780",
+ "concepts": [
+  {
+   "label": "insan",
+   "aliases": [
+    "insan",
+    "kişi",
+    "adam",
+    "kadın"
+   ]
+  },
+  {
+   "label": "bebek",
+   "aliases": [
+    "bebek"
+   ]
+  },
+  {
+   "label": "çocuk",
+   "aliases": [
+    "çocuk",
+    "çocuklar"
+   ]
+  },
+  {
+   "label": "kalabalık",
+   "aliases": [
+    "kalabalık",
+    "insanlar"
+   ]
+  },
+  {
+   "label": "selfie",
+   "aliases": [
+    "selfie",
+    "özçekim"
+   ]
+  },
+  {
+   "label": "aile",
+   "aliases": [
+    "aile"
+   ]
+  },
+  {
+   "label": "düğün",
+   "aliases": [
+    "düğün",
+    "gelin",
+    "damat"
+   ]
+  },
+  {
+   "label": "doğum günü",
+   "aliases": [
+    "doğum günü",
+    "doğum günü pastası"
+   ]
+  },
+  {
+   "label": "mezuniyet",
+   "aliases": [
+    "mezuniyet"
+   ]
+  },
+  {
+   "label": "konser",
+   "aliases": [
+    "konser"
+   ]
+  },
+  {
+   "label": "spor",
+   "aliases": [
+    "spor"
+   ]
+  },
+  {
+   "label": "futbol",
+   "aliases": [
+    "futbol",
+    "futbol topu"
+   ]
+  },
+  {
+   "label": "basketbol",
+   "aliases": [
+    "basketbol"
+   ]
+  },
+  {
+   "label": "tenis",
+   "aliases": [
+    "tenis",
+    "tenis raketi"
+   ]
+  },
+  {
+   "label": "voleybol",
+   "aliases": [
+    "voleybol"
+   ]
+  },
+  {
+   "label": "kayak",
+   "aliases": [
+    "kayak"
+   ]
+  },
+  {
+   "label": "sörf",
+   "aliases": [
+    "sörf",
+    "sörf tahtası"
+   ]
+  },
+  {
+   "label": "kaykay",
+   "aliases": [
+    "kaykay"
+   ]
+  },
+  {
+   "label": "bisiklet",
+   "aliases": [
+    "bisiklet"
+   ]
+  },
+  {
+   "label": "koşu",
+   "aliases": [
+    "koşu"
+   ]
+  },
+  {
+   "label": "yüzme",
+   "aliases": [
+    "yüzme"
+   ]
+  },
+  {
+   "label": "dans",
+   "aliases": [
+    "dans"
+   ]
+  },
+  {
+   "label": "yemek yeme",
+   "aliases": [
+    "yemek yeme",
+    "sofra"
+   ]
+  },
+  {
+   "label": "piknik",
+   "aliases": [
+    "piknik"
+   ]
+  },
+  {
+   "label": "kamp",
+   "aliases": [
+    "kamp",
+    "çadır"
+   ]
+  },
+  {
+   "label": "balık tutma",
+   "aliases": [
+    "balık tutma"
+   ]
+  },
+  {
+   "label": "köpek",
+   "aliases": [
+    "köpek",
+    "köpekler",
+    "köpekçik"
+   ]
+  },
+  {
+   "label": "kedi",
+   "aliases": [
+    "kedi",
+    "kediler",
+    "yavru kedi"
+   ]
+  },
+  {
+   "label": "kuş",
+   "aliases": [
+    "kuş",
+    "kuşlar"
+   ]
+  },
+  {
+   "label": "at",
+   "aliases": [
+    "at",
+    "atlar"
+   ]
+  },
+  {
+   "label": "inek",
+   "aliases": [
+    "inek",
+    "sığır"
+   ]
+  },
+  {
+   "label": "koyun",
+   "aliases": [
+    "koyun",
+    "kuzu"
+   ]
+  },
+  {
+   "label": "keçi",
+   "aliases": [
+    "keçi"
+   ]
+  },
+  {
+   "label": "tavuk",
+   "aliases": [
+    "tavuk",
+    "horoz"
+   ]
+  },
+  {
+   "label": "ördek",
+   "aliases": [
+    "ördek"
+   ]
+  },
+  {
+   "label": "kaz",
+   "aliases": [
+    "kaz"
+   ]
+  },
+  {
+   "label": "güvercin",
+   "aliases": [
+    "güvercin"
+   ]
+  },
+  {
+   "label": "martı",
+   "aliases": [
+    "martı"
+   ]
+  },
+  {
+   "label": "papağan",
+   "aliases": [
+    "papağan"
+   ]
+  },
+  {
+   "label": "balık",
+   "aliases": [
+    "balık"
+   ]
+  },
+  {
+   "label": "kaplumbağa",
+   "aliases": [
+    "kaplumbağa"
+   ]
+  },
+  {
+   "label": "tavşan",
+   "aliases": [
+    "tavşan"
+   ]
+  },
+  {
+   "label": "fil",
+   "aliases": [
+    "fil"
+   ]
+  },
+  {
+   "label": "zürafa",
+   "aliases": [
+    "zürafa"
+   ]
+  },
+  {
+   "label": "zebra",
+   "aliases": [
+    "zebra"
+   ]
+  },
+  {
+   "label": "ayı",
+   "aliases": [
+    "ayı"
+   ]
+  },
+  {
+   "label": "aslan",
+   "aliases": [
+    "aslan"
+   ]
+  },
+  {
+   "label": "kaplan",
+   "aliases": [
+    "kaplan"
+   ]
+  },
+  {
+   "label": "maymun",
+   "aliases": [
+    "maymun"
+   ]
+  },
+  {
+   "label": "geyik",
+   "aliases": [
+    "geyik"
+   ]
+  },
+  {
+   "label": "deve",
+   "aliases": [
+    "deve"
+   ]
+  },
+  {
+   "label": "yılan",
+   "aliases": [
+    "yılan"
+   ]
+  },
+  {
+   "label": "kelebek",
+   "aliases": [
+    "kelebek"
+   ]
+  },
+  {
+   "label": "arı",
+   "aliases": [
+    "arı"
+   ]
+  },
+  {
+   "label": "böcek",
+   "aliases": [
+    "böcek"
+   ]
+  },
+  {
+   "label": "at arabası",
+   "aliases": [
+    "at arabası"
+   ]
+  },
+  {
+   "label": "araba",
+   "aliases": [
+    "araba",
+    "otomobil"
+   ]
+  },
+  {
+   "label": "kamyon",
+   "aliases": [
+    "kamyon"
+   ]
+  },
+  {
+   "label": "otobüs",
+   "aliases": [
+    "otobüs"
+   ]
+  },
+  {
+   "label": "minibüs",
+   "aliases": [
+    "minibüs"
+   ]
+  },
+  {
+   "label": "taksi",
+   "aliases": [
+    "taksi"
+   ]
+  },
+  {
+   "label": "motosiklet",
+   "aliases": [
+    "motosiklet",
+    "motor"
+   ]
+  },
+  {
+   "label": "tren",
+   "aliases": [
+    "tren",
+    "demiryolu"
+   ]
+  },
+  {
+   "label": "tramvay",
+   "aliases": [
+    "tramvay"
+   ]
+  },
+  {
+   "label": "metro",
+   "aliases": [
+    "metro"
+   ]
+  },
+  {
+   "label": "uçak",
+   "aliases": [
+    "uçak",
+    "havalimanı"
+   ]
+  },
+  {
+   "label": "helikopter",
+   "aliases": [
+    "helikopter"
+   ]
+  },
+  {
+   "label": "gemi",
+   "aliases": [
+    "gemi",
+    "vapur"
+   ]
+  },
+  {
+   "label": "tekne",
+   "aliases": [
+    "tekne",
+    "kayık"
+   ]
+  },
+  {
+   "label": "yelkenli",
+   "aliases": [
+    "yelkenli"
+   ]
+  },
+  {
+   "label": "trafik lambası",
+   "aliases": [
+    "trafik lambası"
+   ]
+  },
+  {
+   "label": "trafik",
+   "aliases": [
+    "trafik"
+   ]
+  },
+  {
+   "label": "yol",
+   "aliases": [
+    "yol",
+    "cadde"
+   ]
+  },
+  {
+   "label": "otoyol",
+   "aliases": [
+    "otoyol"
+   ]
+  },
+  {
+   "label": "köprü",
+   "aliases": [
+    "köprü"
+   ]
+  },
+  {
+   "label": "tünel",
+   "aliases": [
+    "tünel"
+   ]
+  },
+  {
+   "label": "park yeri",
+   "aliases": [
+    "park yeri",
+    "otopark"
+   ]
+  },
+  {
+   "label": "benzin istasyonu",
+   "aliases": [
+    "benzin istasyonu"
+   ]
+  },
+  {
+   "label": "şehir",
+   "aliases": [
+    "şehir",
+    "şehir manzarası"
+   ]
+  },
+  {
+   "label": "gökdelen",
+   "aliases": [
+    "gökdelen"
+   ]
+  },
+  {
+   "label": "bina",
+   "aliases": [
+    "bina"
+   ]
+  },
+  {
+   "label": "ev",
+   "aliases": [
+    "ev",
+    "evler"
+   ]
+  },
+  {
+   "label": "apartman",
+   "aliases": [
+    "apartman"
+   ]
+  },
+  {
+   "label": "köy",
+   "aliases": [
+    "köy"
+   ]
+  },
+  {
+   "label": "sokak",
+   "aliases": [
+    "sokak"
+   ]
+  },
+  {
+   "label": "çarşı",
+   "aliases": [
+    "çarşı",
+    "pazar"
+   ]
+  },
+  {
+   "label": "dükkan",
+   "aliases": [
+    "dükkan",
+    "mağaza"
+   ]
+  },
+  {
+   "label": "alışveriş merkezi",
+   "aliases": [
+    "alışveriş merkezi"
+   ]
+  },
+  {
+   "label": "restoran",
+   "aliases": [
+    "restoran"
+   ]
+  },
+  {
+   "label": "kafe",
+   "aliases": [
+    "kafe",
+    "kahvehane"
+   ]
+  },
+  {
+   "label": "mutfak",
+   "aliases": [
+    "mutfak"
+   ]
+  },
+  {
+   "label": "yatak odası",
+   "aliases": [
+    "yatak odası",
+    "yatak"
+   ]
+  },
+  {
+   "label": "oturma odası",
+   "aliases": [
+    "oturma odası"
+   ]
+  },
+  {
+   "label": "banyo",
+   "aliases": [
+    "banyo"
+   ]
+  },
+  {
+   "label": "ofis",
+   "aliases": [
+    "ofis"
+   ]
+  },
+  {
+   "label": "sınıf",
+   "aliases": [
+    "sınıf",
+    "okul"
+   ]
+  },
+  {
+   "label": "kütüphane",
+   "aliases": [
+    "kütüphane"
+   ]
+  },
+  {
+   "label": "hastane",
+   "aliases": [
+    "hastane"
+   ]
+  },
+  {
+   "label": "cami",
+   "aliases": [
+    "cami"
+   ]
+  },
+  {
+   "label": "kilise",
+   "aliases": [
+    "kilise"
+   ]
+  },
+  {
+   "label": "kale",
+   "aliases": [
+    "kale"
+   ]
+  },
+  {
+   "label": "saray",
+   "aliases": [
+    "saray"
+   ]
+  },
+  {
+   "label": "müze",
+   "aliases": [
+    "müze"
+   ]
+  },
+  {
+   "label": "heykel",
+   "aliases": [
+    "heykel"
+   ]
+  },
+  {
+   "label": "anıt",
+   "aliases": [
+    "anıt"
+   ]
+  },
+  {
+   "label": "tarihi yapı",
+   "aliases": [
+    "tarihi yapı",
+    "kalıntı",
+    "antik kent"
+   ]
+  },
+  {
+   "label": "çeşme",
+   "aliases": [
+    "çeşme"
+   ]
+  },
+  {
+   "label": "kule",
+   "aliases": [
+    "kule"
+   ]
+  },
+  {
+   "label": "fener",
+   "aliases": [
+    "fener",
+    "deniz feneri"
+   ]
+  },
+  {
+   "label": "liman",
+   "aliases": [
+    "liman"
+   ]
+  },
+  {
+   "label": "iskele",
+   "aliases": [
+    "iskele"
+   ]
+  },
+  {
+   "label": "plaj",
+   "aliases": [
+    "plaj",
+    "kumsal"
+   ]
+  },
+  {
+   "label": "deniz",
+   "aliases": [
+    "deniz"
+   ]
+  },
+  {
+   "label": "sahil",
+   "aliases": [
+    "sahil"
+   ]
+  },
+  {
+   "label": "göl",
+   "aliases": [
+    "göl"
+   ]
+  },
+  {
+   "label": "nehir",
+   "aliases": [
+    "nehir",
+    "ırmak"
+   ]
+  },
+  {
+   "label": "şelale",
+   "aliases": [
+    "şelale"
+   ]
+  },
+  {
+   "label": "dağ",
+   "aliases": [
+    "dağ",
+    "dağlar"
+   ]
+  },
+  {
+   "label": "tepe",
+   "aliases": [
+    "tepe"
+   ]
+  },
+  {
+   "label": "orman",
+   "aliases": [
+    "orman"
+   ]
+  },
+  {
+   "label": "ağaç",
+   "aliases": [
+    "ağaç",
+    "ağaçlar"
+   ]
+  },
+  {
+   "label": "çiçek",
+   "aliases": [
+    "çiçek",
+    "çiçekler"
+   ]
+  },
+  {
+   "label": "gül",
+   "aliases": [
+    "gül"
+   ]
+  },
+  {
+   "label": "lale",
+   "aliases": [
+    "lale"
+   ]
+  },
+  {
+   "label": "ayçiçeği",
+   "aliases": [
+    "ayçiçeği"
+   ]
+  },
+  {
+   "label": "bahçe",
+   "aliases": [
+    "bahçe"
+   ]
+  },
+  {
+   "label": "park",
+   "aliases": [
+    "park"
+   ]
+  },
+  {
+   "label": "çimen",
+   "aliases": [
+    "çimen",
+    "çayır"
+   ]
+  },
+  {
+   "label": "tarla",
+   "aliases": [
+    "tarla"
+   ]
+  },
+  {
+   "label": "bağ",
+   "aliases": [
+    "bağ",
+    "üzüm bağı"
+   ]
+  },
+  {
+   "label": "çöl",
+   "aliases": [
+    "çöl"
+   ]
+  },
+  {
+   "label": "mağara",
+   "aliases": [
+    "mağara"
+   ]
+  },
+  {
+   "label": "kar",
+   "aliases": [
+    "kar",
+    "karlı"
+   ]
+  },
+  {
+   "label": "buz",
+   "aliases": [
+    "buz"
+   ]
+  },
+  {
+   "label": "yağmur",
+   "aliases": [
+    "yağmur"
+   ]
+  },
+  {
+   "label": "sis",
+   "aliases": [
+    "sis",
+    "sisli"
+   ]
+  },
+  {
+   "label": "bulut",
+   "aliases": [
+    "bulut",
+    "bulutlar"
+   ]
+  },
+  {
+   "label": "gökyüzü",
+   "aliases": [
+    "gökyüzü"
+   ]
+  },
+  {
+   "label": "güneş",
+   "aliases": [
+    "güneş"
+   ]
+  },
+  {
+   "label": "gün batımı",
+   "aliases": [
+    "gün batımı",
+    "gün doğumu"
+   ]
+  },
+  {
+   "label": "gece",
+   "aliases": [
+    "gece"
+   ]
+  },
+  {
+   "label": "ay",
+   "aliases": [
+    "ay"
+   ]
+  },
+  {
+   "label": "yıldız",
+   "aliases": [
+    "yıldız",
+    "yıldızlar"
+   ]
+  },
+  {
+   "label": "gökkuşağı",
+   "aliases": [
+    "gökkuşağı"
+   ]
+  },
+  {
+   "label": "havai fişek",
+   "aliases": [
+    "havai fişek"
+   ]
+  },
+  {
+   "label": "yangın",
+   "aliases": [
+    "yangın",
+    "ateş"
+   ]
+  },
+  {
+   "label": "kış",
+   "aliases": [
+    "kış"
+   ]
+  },
+  {
+   "label": "yaz",
+   "aliases": [
+    "yaz"
+   ]
+  },
+  {
+   "label": "sonbahar",
+   "aliases": [
+    "sonbahar"
+   ]
+  },
+  {
+   "label": "ilkbahar",
+   "aliases": [
+    "ilkbahar"
+   ]
+  },
+  {
+   "label": "yemek",
+   "aliases": [
+    "yemek",
+    "tabak"
+   ]
+  },
+  {
+   "label": "kahvaltı",
+   "aliases": [
+    "kahvaltı"
+   ]
+  },
+  {
+   "label": "pizza",
+   "aliases": [
+    "pizza"
+   ]
+  },
+  {
+   "label": "hamburger",
+   "aliases": [
+    "hamburger"
+   ]
+  },
+  {
+   "label": "sandviç",
+   "aliases": [
+    "sandviç"
+   ]
+  },
+  {
+   "label": "kebap",
+   "aliases": [
+    "kebap"
+   ]
+  },
+  {
+   "label": "salata",
+   "aliases": [
+    "salata"
+   ]
+  },
+  {
+   "label": "çorba",
+   "aliases": [
+    "çorba"
+   ]
+  },
+  {
+   "label": "makarna",
+   "aliases": [
+    "makarna"
+   ]
+  },
+  {
+   "label": "pilav",
+   "aliases": [
+    "pilav"
+   ]
+  },
+  {
+   "label": "ekmek",
+   "aliases": [
+    "ekmek"
+   ]
+  },
+  {
+   "label": "pasta",
+   "aliases": [
+    "pasta",
+    "kek"
+   ]
+  },
+  {
+   "label": "tatlı",
+   "aliases": [
+    "tatlı"
+   ]
+  },
+  {
+   "label": "dondurma",
+   "aliases": [
+    "dondurma"
+   ]
+  },
+  {
+   "label": "çikolata",
+   "aliases": [
+    "çikolata"
+   ]
+  },
+  {
+   "label": "meyve",
+   "aliases": [
+    "meyve"
+   ]
+  },
+  {
+   "label": "elma",
+   "aliases": [
+    "elma"
+   ]
+  },
+  {
+   "label": "portakal",
+   "aliases": [
+    "portakal"
+   ]
+  },
+  {
+   "label": "muz",
+   "aliases": [
+    "muz"
+   ]
+  },
+  {
+   "label": "çilek",
+   "aliases": [
+    "çilek"
+   ]
+  },
+  {
+   "label": "karpuz",
+   "aliases": [
+    "karpuz"
+   ]
+  },
+  {
+   "label": "üzüm",
+   "aliases": [
+    "üzüm"
+   ]
+  },
+  {
+   "label": "sebze",
+   "aliases": [
+    "sebze"
+   ]
+  },
+  {
+   "label": "domates",
+   "aliases": [
+    "domates"
+   ]
+  },
+  {
+   "label": "brokoli",
+   "aliases": [
+    "brokoli"
+   ]
+  },
+  {
+   "label": "havuç",
+   "aliases": [
+    "havuç"
+   ]
+  },
+  {
+   "label": "kahve",
+   "aliases": [
+    "kahve"
+   ]
+  },
+  {
+   "label": "çay",
+   "aliases": [
+    "çay"
+   ]
+  },
+  {
+   "label": "içecek",
+   "aliases": [
+    "içecek",
+    "bardak"
+   ]
+  },
+  {
+   "label": "şarap",
+   "aliases": [
+    "şarap"
+   ]
+  },
+  {
+   "label": "bira",
+   "aliases": [
+    "bira"
+   ]
+  },
+  {
+   "label": "şişe",
+   "aliases": [
+    "şişe"
+   ]
+  },
+  {
+   "label": "fincan",
+   "aliases": [
+    "fincan"
+   ]
+  },
+  {
+   "label": "kaşık",
+   "aliases": [
+    "kaşık"
+   ]
+  },
+  {
+   "label": "çatal",
+   "aliases": [
+    "çatal"
+   ]
+  },
+  {
+   "label": "bıçak",
+   "aliases": [
+    "bıçak"
+   ]
+  },
+  {
+   "label": "kase",
+   "aliases": [
+    "kase"
+   ]
+  },
+  {
+   "label": "masa",
+   "aliases": [
+    "masa"
+   ]
+  },
+  {
+   "label": "sandalye",
+   "aliases": [
+    "sandalye"
+   ]
+  },
+  {
+   "label": "kanepe",
+   "aliases": [
+    "kanepe",
+    "koltuk"
+   ]
+  },
+  {
+   "label": "yatak örtüsü",
+   "aliases": [
+    "yatak örtüsü"
+   ]
+  },
+  {
+   "label": "dolap",
+   "aliases": [
+    "dolap"
+   ]
+  },
+  {
+   "label": "ayna",
+   "aliases": [
+    "ayna"
+   ]
+  },
+  {
+   "label": "saksı",
+   "aliases": [
+    "saksı",
+    "bitki"
+   ]
+  },
+  {
+   "label": "vazo",
+   "aliases": [
+    "vazo"
+   ]
+  },
+  {
+   "label": "saat",
+   "aliases": [
+    "saat"
+   ]
+  },
+  {
+   "label": "lamba",
+   "aliases": [
+    "lamba"
+   ]
+  },
+  {
+   "label": "televizyon",
+   "aliases": [
+    "televizyon"
+   ]
+  },
+  {
+   "label": "bilgisayar",
+   "aliases": [
+    "bilgisayar",
+    "dizüstü bilgisayar"
+   ]
+  },
+  {
+   "label": "klavye",
+   "aliases": [
+    "klavye"
+   ]
+  },
+  {
+   "label": "fare",
+   "aliases": [
+    "fare"
+   ]
+  },
+  {
+   "label": "telefon",
+   "aliases": [
+    "telefon",
+    "cep telefonu"
+   ]
+  },
+  {
+   "label": "kamera",
+   "aliases": [
+    "kamera",
+    "fotoğraf makinesi"
+   ]
+  },
+  {
+   "label": "kitap",
+   "aliases": [
+    "kitap",
+    "kitaplar"
+   ]
+  },
+  {
+   "label": "gazete",
+   "aliases": [
+    "gazete"
+   ]
+  },
+  {
+   "label": "kağıt",
+   "aliases": [
+    "kağıt",
+    "belge"
+   ]
+  },
+  {
+   "label": "fiş",
+   "aliases": [
+    "fiş",
+    "fatura"
+   ]
+  },
+  {
+   "label": "ekran görüntüsü",
+   "aliases": [
+    "ekran görüntüsü"
+   ]
+  },
+  {
+   "label": "harita",
+   "aliases": [
+    "harita"
+   ]
+  },
+  {
+   "label": "tablo",
+   "aliases": [
+    "tablo",
+    "resim"
+   ]
+  },
+  {
+   "label": "duvar yazısı",
+   "aliases": [
+    "duvar yazısı",
+    "grafiti"
+   ]
+  },
+  {
+   "label": "tabela",
+   "aliases": [
+    "tabela"
+   ]
+  },
+  {
+   "label": "bayrak",
+   "aliases": [
+    "bayrak"
+   ]
+  },
+  {
+   "label": "şemsiye",
+   "aliases": [
+    "şemsiye"
+   ]
+  },
+  {
+   "label": "çanta",
+   "aliases": [
+    "çanta"
+   ]
+  },
+  {
+   "label": "sırt çantası",
+   "aliases": [
+    "sırt çantası"
+   ]
+  },
+  {
+   "label": "valiz",
+   "aliases": [
+    "valiz"
+   ]
+  },
+  {
+   "label": "gözlük",
+   "aliases": [
+    "gözlük"
+   ]
+  },
+  {
+   "label": "şapka",
+   "aliases": [
+    "şapka"
+   ]
+  },
+  {
+   "label": "ayakkabı",
+   "aliases": [
+    "ayakkabı"
+   ]
+  },
+  {
+   "label": "elbise",
+   "aliases": [
+    "elbise"
+   ]
+  },
+  {
+   "label": "takım elbise",
+   "aliases": [
+    "takım elbise"
+   ]
+  },
+  {
+   "label": "kravat",
+   "aliases": [
+    "kravat"
+   ]
+  },
+  {
+   "label": "oyuncak",
+   "aliases": [
+    "oyuncak"
+   ]
+  },
+  {
+   "label": "oyuncak ayı",
+   "aliases": [
+    "oyuncak ayı"
+   ]
+  },
+  {
+   "label": "top",
+   "aliases": [
+    "top"
+   ]
+  },
+  {
+   "label": "uçurtma",
+   "aliases": [
+    "uçurtma"
+   ]
+  },
+  {
+   "label": "balon",
+   "aliases": [
+    "balon"
+   ]
+  },
+  {
+   "label": "mum",
+   "aliases": [
+    "mum"
+   ]
+  },
+  {
+   "label": "hediye",
+   "aliases": [
+    "hediye",
+    "hediye paketi"
+   ]
+  },
+  {
+   "label": "noel ağacı",
+   "aliases": [
+    "noel ağacı",
+    "yılbaşı ağacı"
+   ]
+  },
+  {
+   "label": "makas",
+   "aliases": [
+    "makas"
+   ]
+  },
+  {
+   "label": "diş fırçası",
+   "aliases": [
+    "diş fırçası"
+   ]
+  },
+  {
+   "label": "saç kurutma makinesi",
+   "aliases": [
+    "saç kurutma makinesi"
+   ]
+  },
+  {
+   "label": "buzdolabı",
+   "aliases": [
+    "buzdolabı"
+   ]
+  },
+  {
+   "label": "fırın",
+   "aliases": [
+    "fırın"
+   ]
+  },
+  {
+   "label": "mikrodalga fırın",
+   "aliases": [
+    "mikrodalga fırın"
+   ]
+  },
+  {
+   "label": "lavabo",
+   "aliases": [
+    "lavabo"
+   ]
+  },
+  {
+   "label": "tuvalet",
+   "aliases": [
+    "tuvalet"
+   ]
+  },
+  {
+   "label": "yangın musluğu",
+   "aliases": [
+    "yangın musluğu"
+   ]
+  },
+  {
+   "label": "bank",
+   "aliases": [
+    "bank"
+   ]
+  },
+  {
+   "label": "çit",
+   "aliases": [
+    "çit"
+   ]
+  },
+  {
+   "label": "merdiven",
+   "aliases": [
+    "merdiven"
+   ]
+  },
+  {
+   "label": "kapı",
+   "aliases": [
+    "kapı"
+   ]
+  },
+  {
+   "label": "pencere",
+   "aliases": [
+    "pencere"
+   ]
+  },
+  {
+   "label": "çatı",
+   "aliases": [
+    "çatı"
+   ]
+  },
+  {
+   "label": "duvar",
+   "aliases": [
+    "duvar"
+   ]
+  },
+  {
+   "label": "müzik aleti",
+   "aliases": [
+    "müzik aleti"
+   ]
+  },
+  {
+   "label": "gitar",
+   "aliases": [
+    "gitar"
+   ]
+  },
+  {
+   "label": "piyano",
+   "aliases": [
+    "piyano"
+   ]
+  },
+  {
+   "label": "keman",
+   "aliases": [
+    "keman"
+   ]
+  },
+  {
+   "label": "davul",
+   "aliases": [
+    "davul"
+   ]
+  },
+  {
+   "label": "sahne",
+   "aliases": [
+    "sahne"
+   ]
+  },
+  {
+   "label": "mikrofon",
+   "aliases": [
+    "mikrofon"
+   ]
+  },
+  {
+   "label": "bilet",
+   "aliases": [
+    "bilet"
+   ]
+  },
+  {
+   "label": "sanat eseri",
+   "aliases": [
+    "sanat eseri"
+   ]
+  },
+  {
+   "label": "el yazısı",
+   "aliases": [
+    "el yazısı"
+   ]
+  },
+  {
+   "label": "logo",
+   "aliases": [
+    "logo"
+   ]
+  },
+  {
+   "label": "araç içi",
+   "aliases": [
+    "araç içi"
+   ]
+  },
+  {
+   "label": "sürücü koltuğu",
+   "aliases": [
+    "sürücü koltuğu"
+   ]
+  }
+ ]
+}

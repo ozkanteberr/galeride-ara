@@ -66,17 +66,14 @@ class A09InstrumentedTest {
         fails {UriBitmapDecoder(context.contentResolver).decode(uri(corrupt))}
     }
     @Suppress("DEPRECATION")
-    @Test fun webpIsClassifiedAsUnsupportedWithoutBroadlySkippingCorruption() {
+    @Test fun webpIsDecodedAndCorruptionIsNotClassifiedAsUnsupported() {
         val webp=fixture("unsupported-format.webp")
         val corrupt=fixture("unsupported-corrupt.png")
         val bitmap=Bitmap.createBitmap(16,16,Bitmap.Config.ARGB_8888)
         try {
             webp.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.WEBP,100,it)) }
-            try {
-                UriBitmapDecoder(context.contentResolver).decode(uri(webp)).recycle()
-                fail("Expected unsupported WebP")
-            } catch (failure: UnsupportedPhotoException) {
-                assertEquals(UnsupportedPhotoReason.FORMAT,failure.reason)
+            UriBitmapDecoder(context.contentResolver).decode(uri(webp)).let { decoded ->
+                try { assertEquals(16, decoded.width); assertEquals(16, decoded.height) } finally { decoded.recycle() }
             }
             corrupt.writeText("not an image")
             try {

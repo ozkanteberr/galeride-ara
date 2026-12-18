@@ -22,7 +22,7 @@ tmp/model-venv/Scripts/python.exe tools/a05_visual_reference.py --contract docs/
 
 Araç sabit revision/özetleri doğrular; görsel dal ve projeksiyonu yükler; deterministik 320×240 RGB PNG üretir; gerçek Transformers processor + PyTorch çıktısını FP32 ONNX Runtime CPU çıktısıyla karşılaştırır. Görsel dal dışındaki İngilizce metin ağırlıkları dışa aktarılmaz. Checkpoint'in eski `position_ids` tamponu yalnız beklenen deterministik diziyle birebir eşitse çıkarılır; kalan durum sözlüğü strict yüklenir.
 
-`desktop_report.json` gerçek I/O, SHA-256, sayısal farklar ve kullanılan paket sürümlerini kaydeder. `fixtures/` PNG, NCHW giriş, iki referans vektörü ve metadata içerir. Bağımlılık dosyası doğrudan paketleri sabitler; bütün platformların transitif bağımlılık kilidi değildir. Tek çıkarım süresi performans deneyi sayılmaz. Kaynak kökeni ve lisans bağlantıları [model sözleşmesindedir](../docs/MODEL_CONTRACT.md); model dağıtımı bu görevin kapsamı dışındadır.
+`desktop_report.json` gerçek I/O, SHA-256, sayısal farklar ve kullanılan paket sürümlerini kaydeder. `fixtures/` PNG, NCHW giriş, iki referans vektörü ve metadata içerir. Bağımlılık dosyası doğrudan paketleri sabitler; bütün platformların transitif bağımlılık kilidi değildir. Tek çıkarım süresi performans deneyi sayılmaz. Kaynak kökeni ve lisans bağlantıları model sözleşmesindedir (`docs/MODEL_CONTRACT.json`); uygulamaya gömülü model paketi `tools/prepare_app_models.py` ile hazırlanır.
 
 ## Android karşılaştırması
 
@@ -114,7 +114,7 @@ Gerekirse `--adb <adb.exe yolu>` ekleyin; iki APK argümanı birlikte atlanabili
 adb -s emulator-5554 shell am instrument -w -r -e modelPath /storage/<kart-kimliği>/Android/data/com.galeriara/files/a06/model_quint8_avx2.onnx -e densePath /storage/<kart-kimliği>/Android/data/com.galeriara/files/a06/clip_multilingual_dense.f32 -e class 'com.galeriara.data.encoding.ClipQueryEncoderInstrumentedTest#realAdapterNormalizesTurkishQueriesAgainstIndependentReferences' com.galeriara.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Bu komut tek A07 testinde 22 sorguyu karşılaştırır; A08'in model gerektirmeyen 12 testine dahil değildir. A07 testlerinin tamamını tekrar etmek isterseniz önceki bölümün runner'ını kullanın. [A08 doğrulama kaydı](../docs/validation/A08_ROOM_VECTORS.md) kapsamı ve ölçüm sınırlarını açıklar.
+Bu komut tek A07 testinde 22 sorguyu karşılaştırır; A08'in model gerektirmeyen 12 testine dahil değildir. A07 testlerinin tamamını tekrar etmek isterseniz önceki bölümün runner'ını kullanın.
 
 ## A09 ve VS Code üzerinden Redmi kurulumu
 
@@ -138,7 +138,7 @@ A09 API'si: `ClipImageEncoder.open(modelFile, contentResolver)` ve `SinglePhotoI
 python tools/a09_android_check.py --adb "$adb" --serial 'SERIAL' --visual-model tmp/a05/clip_vit_b32_visual_fp32.onnx --app-apk app/build/outputs/apk/debug/app-debug.apk --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --output tmp/a09/android_report.json
 ```
 
-Runner yerel model SHA-256'sını denetler, uygulamaya ait external-files dizinine adb push ile aktarır, cihazdaki özeti de doğrular. APK'lar zaten güncelse iki APK argümanını birlikte atlayın. 5 A09 + 12 A08 = 17 test çalışır; debug-only nonexported provider kontrollü cache görsellerini açar. Kişisel fotoğraf kullanılmaz; gallery.db ile çalışılmaz. Model dosyası Git/APK'ya gömülmez. [A09 kanıtı](../docs/validation/A09_SINGLE_PHOTO.md) ayrıntılı kapsamı içerir.
+Runner yerel model SHA-256'sını denetler, uygulamaya ait external-files dizinine adb push ile aktarır, cihazdaki özeti de doğrular. APK'lar zaten güncelse iki APK argümanını birlikte atlayın. 5 A09 + 12 A08 = 17 test çalışır; debug-only nonexported provider kontrollü cache görsellerini açar. Kişisel fotoğraf kullanılmaz; gallery.db ile çalışılmaz. Model dosyası Git'e eklenmez.
 
 ## A10 — Artımlı iş listesi
 
@@ -149,7 +149,7 @@ Tamamlanmış erişilebilir tarama görüntüsüyle `IncrementalIndexPlanner(db)
 python tools/a10_android_check.py --serial 'SERIAL' --app-apk app/build/outputs/apk/debug/app-debug.apk --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --output tmp/a10/android_report.json
 ```
 
-Gerekirse `--adb <adb.exe yolu>` ekleyin. İki APK argümanı birlikte atlanabilir. Runner 8 A10 + 12 A08 testini ve 2/0/1 encoder çağrısı raporunu doğrular. Neural model/kişisel fotoğraf gerekmez; testler kontrollü encoder ile gerçek Room kullanır. Redmi ve emülatör için ayrı output yolları seçebilirsiniz. [Kapsam ve sınırlar](../docs/validation/A10_INCREMENTAL_INDEX.md).
+Gerekirse `--adb <adb.exe yolu>` ekleyin. İki APK argümanı birlikte atlanabilir. Runner 8 A10 + 12 A08 testini ve 2/0/1 encoder çağrısı raporunu doğrular. Neural model/kişisel fotoğraf gerekmez; testler kontrollü encoder ile gerçek Room kullanır. Redmi ve emülatör için ayrı output yolları seçebilirsiniz.
 
 ## A13 Türkçe arama
 
@@ -160,3 +160,19 @@ python tools/a13_install_text.py --serial SERIAL
 ```
 
 Araç A06 metin modeli, Dense projeksiyonu ve sözlüğü doğrulayıp uygulamanın özel dosya alanına kurar. ADB için gerekirse `--adb` ile tam yolu verin. Fotoğrafları A11 görsel modeliyle indeksledikten sonra sorguyu yazıp **Ara** düğmesine veya klavyedeki arama tuşuna basın. Sonuç seçilince fotoğraf önizlemesi açılır. **Galeriye dön** sorguyu temizler.
+
+## Uygulama model paketi ve hibrit arama
+
+```powershell
+# FP16 ağırlıklı görsel model + metin bileşenleri -> model-assets/models (APK'ya sıkıştırmasız paketlenir)
+python tools/prepare_app_models.py
+# Nicemleme/çözme varyantlarını A14 üzerinde karşılaştırır (tmp/variants)
+python tools/model_variants.py quantize score
+# Türkçe kavram vektörlerini üretir (app/src/main/assets/concepts) ve hibrit sıralamayı değerlendirir
+python tools/concept_index.py build evaluate
+# Güven eşiğini hibrit skorlarla yeniden ayarlar
+python tools/calibrate_search_filter.py --runs tmp/variants/H1_runs.jsonl
+```
+
+`onnx` ve `tokenizers` paketleri gerekir (`tools/requirements-models.txt`).
+

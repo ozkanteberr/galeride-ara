@@ -7,24 +7,41 @@ import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
 import java.io.Closeable
 import java.io.File
+import java.nio.ByteBuffer
 import java.nio.FloatBuffer
 import java.security.MessageDigest
 
-/** Blocking, raw 512-dimensional visual inference. Not connected to gallery indexing yet. */
-class ClipVisualModel(modelFile: File, expectedSha256: String) : Closeable {
+/** Blocking, raw 512-dimensional visual inference. */
+class ClipVisualModel private constructor(
+    load: (OrtEnvironment, OrtSession.SessionOptions) -> OrtSession,
+    threads: Int,
+) : Closeable {
+    /** Verifies the file against [acceptedSha256] unless the caller already did ([verifyChecksum] = false). */
+    constructor(
+        modelFile: File,
+        acceptedSha256: Set<String>,
+        verifyChecksum: Boolean = true,
+        threads: Int = MultilingualClipProfile.inferenceThreads,
+    ) : this(fileLoader(modelFile, acceptedSha256, verifyChecksum), threads)
+
+    constructor(modelFile: File, expectedSha256: String) : this(modelFile, setOf(expectedSha256))
+
+    /** Model bytes verified by the caller, e.g. an uncompressed APK asset mapped in place (no copy on disk). */
+    constructor(model: ByteBuffer, threads: Int = MultilingualClipProfile.inferenceThreads) :
+        this({ environment, options -> environment.createSession(model.duplicate(), options) }, threads)
+
     private val environment = OrtEnvironment.getEnvironment()
     private var closed = false
     private val session: OrtSession
 
     init {
-        require(expectedSha256.matches(Regex("[0-9a-f]{64}"))) { "A verified model SHA-256 is required" }
-        require(modelFile.isFile) { "Visual model is missing" }
-        require(sha256(modelFile) == expectedSha256) { "Visual model checksum mismatch" }
         session = OrtSession.SessionOptions().use { options ->
-            options.setIntraOpNumThreads(2)
+            options.setIntraOpNumThreads(threads)
             options.setInterOpNumThreads(1)
             options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-            environment.createSession(modelFile.absolutePath, options)
+            // Background indexing: idle worker threads sleep instead of spinning (battery, shared CPUs).
+            options.addConfigEntry("session.intra_op.allow_spinning", "0")
+            load(environment, options)
         }
         try {
             require(session.inputNames == setOf("pixel_values")) { "Unexpected visual input names" }
@@ -73,16 +90,27 @@ class ClipVisualModel(modelFile: File, expectedSha256: String) : Closeable {
         // OrtEnvironment is shared; this model owns only its session and per-run values.
     }
 
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { stream ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val count = stream.read(buffer)
-                if (count < 0) break
-                digest.update(buffer, 0, count)
+    private companion object {
+        fun fileLoader(modelFile: File, accepted: Set<String>, verify: Boolean): (OrtEnvironment, OrtSession.SessionOptions) -> OrtSession {
+            require(accepted.isNotEmpty() && accepted.all { it.matches(Regex("[0-9a-f]{64}")) }) {
+                "A verified model SHA-256 is required"
             }
+            require(modelFile.isFile) { "Visual model is missing" }
+            if (verify) require(sha256(modelFile) in accepted) { "Visual model checksum mismatch" }
+            return { environment, options -> environment.createSession(modelFile.absolutePath, options) }
         }
-        return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+        fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { stream ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = stream.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        }
     }
 }

@@ -27,6 +27,8 @@ fun PhotoPreviewDialog(
     selectedUri: String,
     onPhotoChange: (String) -> Unit,
     onDismiss: () -> Unit,
+    /** Optional one-line description (date, similarity, tags) loaded for the current photo. */
+    details: (suspend (PhotoEntity) -> String)? = null,
 ) {
     if (photos.isEmpty()) return
     val pager = rememberPagerState(initialPage = photos.indexOfFirst { it.uri == selectedUri }.coerceAtLeast(0),
@@ -85,6 +87,16 @@ fun PhotoPreviewDialog(
                     onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                     enabled = pager.currentPage < photos.lastIndex && !pager.isScrollInProgress, colors = buttonColors,
                 ) { Text("Sonraki") }
+            }
+            if (details != null) {
+                val current = photos.getOrNull(pager.settledPage)
+                val description by produceState<String?>(null, current?.uri) { value = current?.let { details(it) } }
+                description?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.bodySmall,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                            .padding(start = 20.dp, end = 20.dp, bottom = 60.dp))
+                }
             }
         }
     }
