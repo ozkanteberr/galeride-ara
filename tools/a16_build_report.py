@@ -1,19 +1,30 @@
-"""Build the GaleriAra academic PDF from frozen experiment artifacts."""
+"""Build the Galeride Ara pre-report PDF (assignment template) from frozen experiment artifacts.
+
+python tools/a16_build_report.py --repo . --output output/pdf/GaleriAra_On_Rapor.pdf
+
+Follows the course template (Proje_Mobil_26.pdf): cover page laid out as in the template, "İçindekiler",
+sections 1-4 with the template's headings, consecutive page numbers, Times New Roman 12 pt, single line
+spacing and at most 10 pages excluding the cover and contents. Tables use the three-rule journal layout with
+captions above; figure captions go below; references are numbered in IEEE style.
+"""
 import argparse
+import csv
 import hashlib
 import json
-import re
-from pathlib import Path
+import math
 from html import escape
+from pathlib import Path
 
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.graphics.shapes import Drawing, Ellipse, Group, Line, Rect, String
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
-from reportlab.graphics.shapes import Drawing, Rect, Ellipse, Line, String
+from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus.tableofcontents import TableOfContents
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--repo', type=Path, required=True)
@@ -23,327 +34,482 @@ repo = args.repo
 for filename, digest in json.loads((repo / 'evaluation/a14/frozen.json').read_text('utf8')).items():
     assert hashlib.sha256((repo / 'evaluation/a14' / filename).read_bytes()).hexdigest() == digest
 
-for name, file in [('TNR', 'times.ttf'), ('TNR-Bold', 'timesbd.ttf'), ('TNR-Italic', 'timesi.ttf')]:
+for name, file in [('TNR', 'times.ttf'), ('TNR-Bold', 'timesbd.ttf'), ('TNR-Italic', 'timesi.ttf'), ('TNR-BoldItalic', 'timesbi.ttf')]:
     pdfmetrics.registerFont(TTFont(name, 'C:/Windows/Fonts/' + file))
-pdfmetrics.registerFontFamily('TNR', normal='TNR', bold='TNR-Bold', italic='TNR-Italic', boldItalic='TNR-Bold')
-W = A4[0] - 128
-body = ParagraphStyle('Body', fontName='TNR', fontSize=12, leading=12, alignment=TA_JUSTIFY, spaceAfter=7)
-heading = ParagraphStyle('Heading', parent=body, fontName='TNR-Bold', alignment=TA_LEFT, spaceBefore=9, spaceAfter=8, keepWithNext=True)
-center = ParagraphStyle('Center', parent=body, alignment=TA_CENTER)
-caption = ParagraphStyle('Caption', parent=body, fontName='TNR-Italic', alignment=TA_LEFT, spaceBefore=5, spaceAfter=9)
-cell = ParagraphStyle('Cell', parent=body, alignment=TA_LEFT, spaceAfter=0)
-refs = ParagraphStyle('References', parent=body, alignment=TA_LEFT, spaceAfter=8)
+pdfmetrics.registerFontFamily('TNR', normal='TNR', bold='TNR-Bold', italic='TNR-Italic', boldItalic='TNR-BoldItalic')
+
+MARGIN = 2.5 * cm
+W = A4[0] - 2 * MARGIN
+LEADING = 14  # Word's "single" (1 satır) spacing for 12 pt Times New Roman is about 13.8 pt.
+body = ParagraphStyle('Body', fontName='TNR', fontSize=12, leading=LEADING, alignment=TA_JUSTIFY,
+                      firstLineIndent=1 * cm, spaceAfter=6)
+plain = ParagraphStyle('Plain', parent=body, firstLineIndent=0)
+center = ParagraphStyle('Center', parent=plain, alignment=TA_CENTER)
+h1 = ParagraphStyle('H1', parent=plain, fontName='TNR-Bold', alignment=TA_LEFT, spaceBefore=16, spaceAfter=8, keepWithNext=True)
+h2 = ParagraphStyle('H2', parent=h1, spaceBefore=12, spaceAfter=6)
+h3 = ParagraphStyle('H3', parent=h1, fontName='TNR-BoldItalic', spaceBefore=10, spaceAfter=6)
+table_caption = ParagraphStyle('TableCaption', parent=center, spaceBefore=6, spaceAfter=4, keepWithNext=True)
+figure_caption = ParagraphStyle('FigureCaption', parent=center, spaceBefore=4, spaceAfter=10)
+note = ParagraphStyle('Note', parent=plain, spaceBefore=3, spaceAfter=10)
+cell_left = ParagraphStyle('CellLeft', parent=plain, alignment=TA_LEFT, spaceAfter=0)
+cell_center = ParagraphStyle('CellCenter', parent=cell_left, alignment=TA_CENTER)
+reference = ParagraphStyle('Reference', parent=plain, alignment=TA_LEFT, leftIndent=0.9 * cm, firstLineIndent=-0.9 * cm, spaceAfter=5)
+
+# Frozen inputs.
+results = {name: json.loads((repo / f'evaluation/a15/{name}.json').read_text('utf8')) for name in ['B0', 'B1', 'B2']}
+remaining = json.loads((repo / 'evaluation/a15/redmi/remaining_summary.json').read_text('utf8'))
+hybrid = json.loads((repo / 'evaluation/concepts_hybrid.json').read_text('utf8'))
+filter_old = json.loads((repo / 'docs/validation/SEARCH_FILTER.json').read_text('utf8'))
+filter_new = json.loads((repo / 'evaluation/search_filter_hybrid.json').read_text('utf8'))
+queries = {q['query_id']: q for q in map(json.loads, (repo / 'evaluation/a14/queries.jsonl').read_text('utf8').splitlines())}
+relevant = {k: 0 for k, q in queries.items() if q['split'] == 'test' and q['kind'] == 'positive'}
+with open(repo / 'evaluation/a14/qrels.tsv', encoding='utf8') as f:
+    for row in csv.DictReader(f, delimiter='\t'):
+        if row['query_id'] in relevant and row['grade'] == '2':
+            relevant[row['query_id']] += 1
+single_answer = sum(1 for v in relevant.values() if v == 1)
+
+assert remaining['ui_visible_ms']['n'] == 90
+assert hybrid['chosen_weight'] == 0.1 and filter_new['maximum_drop_from_best'] == 0.04
+plain_test, hybrid_test = hybrid['test_plain'], hybrid['test_hybrid']
+# The Turkish case suffixes in the text are written for these exact values.
+assert (round(plain_test['recall@5'], 3), round(hybrid_test['recall@5'], 3)) == (0.675, 0.7)
+assert (round(plain_test['ndcg@10'], 3), round(hybrid_test['ndcg@10'], 3)) == (0.613, 0.632)
+assert hybrid['matched_queries'] == 39 and len(relevant) == 30 and single_answer == 19
+
+
+def num(value, digits=1):
+    return f'{value:.{digits}f}'.replace('.', ',')
+
+
+def pct(value, digits=1):
+    return num(value * 100, digits)
+
+
+# ---------------------------------------------------------------- document
+
+class Heading(Paragraph):
+    def __init__(self, text, level):
+        self.level, self.title = level, text
+        super().__init__(escape(text), [h1, h2, h3][level])
+
+
+class ReportTemplate(SimpleDocTemplate):
+    def afterFlowable(self, flowable):
+        if isinstance(flowable, Heading):
+            key = f'h{id(flowable)}'
+            self.canv.bookmarkPage(key)
+            self.notify('TOCEntry', (flowable.level, flowable.title, self.page, key))
+
+
 story = []
 
+
 def p(text, style=body):
-    story.append(Paragraph(escape(text).replace('\n', '<br/>'), style))
+    story.append(Paragraph(text, style))
 
-def h(text):
-    p(text, heading)
 
-def table(rows, widths):
+def heading(text, level):
+    story.append(Heading(text, level))
+
+
+table_count = [0]
+figure_count = [0]
+
+
+def table(title, rows, widths, align=None, bold_cells=(), notes=None, keep=True):
+    """Three-rule academic table: caption above, rules at top, under the header and at the bottom."""
+    table_count[0] += 1
+    align = align or ['L'] * len(widths)
     data = []
-    for index, row in enumerate(rows):
+    for r, row in enumerate(rows):
         cells = []
-        for value in row:
-            numeric = re.fullmatch(r'\d+(?:[,.]\d+)?', str(value)) is not None
-            style = ParagraphStyle('TableText', parent=cell, fontName='TNR-Bold' if index == 0 else 'TNR', alignment=2 if numeric and index else TA_LEFT)
-            cells.append(Paragraph(escape(str(value)).replace('\n', '<br/>'), style))
+        for c, value in enumerate(row):
+            style = ParagraphStyle(f'c{r}{c}', parent=cell_center if align[c] == 'C' else cell_left,
+                                   fontName='TNR-Bold' if r == 0 or (r, c) in bold_cells else 'TNR')
+            cells.append(Paragraph(escape(str(value)), style))
         data.append(cells)
-    t = Table(data, colWidths=widths, repeatRows=1, hAlign='LEFT')
+    t = Table(data, colWidths=widths, repeatRows=1, hAlign='CENTER')
     t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#eeeeee')),
-        ('GRID', (0, 0), (-1, -1), .5, colors.HexColor('#aaaaaa')),
+        ('LINEABOVE', (0, 0), (-1, 0), 1.0, colors.black),
+        ('LINEBELOW', (0, 0), (-1, 0), 0.5, colors.black),
+        ('LINEBELOW', (0, -1), (-1, -1), 1.0, colors.black),
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 6), ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+        ('LEFTPADDING', (0, 0), (-1, -1), 4), ('RIGHTPADDING', (0, 0), (-1, -1), 4),
+        ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('TOPPADDING', (0, 1), (-1, 1), 5),
     ]))
-    story.extend([t, Spacer(1, 8)])
+    parts = [Paragraph(f'<b>Tablo {table_count[0]}.</b> {title}', table_caption), t]
+    parts.append(Paragraph(notes, note) if notes else Spacer(1, 10))
+    if keep:
+        story.append(KeepTogether(parts))
+    else:  # long table: may continue on the next page with its header row repeated
+        story.extend(parts)
 
-def new_page():
-    story.append(PageBreak())
 
-def draw_text(d, x, y, lines, bold=False):
+def figure(drawing, title):
+    figure_count[0] += 1
+    scale = min(1.0, W / drawing.width)
+    group = Group(*drawing.contents)
+    group.scale(scale, scale)
+    scaled = Drawing(drawing.width * scale, drawing.height * scale)
+    scaled.add(group)
+    scaled.hAlign = 'CENTER'
+    story.append(KeepTogether([Spacer(1, 4), scaled, Paragraph(f'<b>Şekil {figure_count[0]}.</b> {title}', figure_caption)]))
+
+
+# ---------------------------------------------------------------- diagrams
+
+def draw_text(d, x, y, lines, bold=False, size=12):
     for i, line in enumerate(lines):
-        d.add(String(x, y - i * 13, line, textAnchor='middle', fontName='TNR-Bold' if bold else 'TNR', fontSize=12))
+        d.add(String(x, y - i * 13, line, textAnchor='middle', fontName='TNR-Bold' if bold else 'TNR', fontSize=size))
+
 
 def path(d, points, arrow=True, dashed=False):
     for a, b in zip(points, points[1:]):
-        d.add(Line(*a, *b, strokeWidth=.8, strokeDashArray=[3, 2] if dashed else None))
+        d.add(Line(*a, *b, strokeWidth=.7, strokeDashArray=[3, 2] if dashed else None))
     if arrow:
-        import math
         a, b = points[-2:]
         angle = math.atan2(b[1] - a[1], b[0] - a[0])
-        for offset in (-.45, .45):
-            d.add(Line(b[0], b[1], b[0] - 7 * math.cos(angle + offset), b[1] - 7 * math.sin(angle + offset), strokeWidth=.8))
+        for offset in (-.4, .4):
+            d.add(Line(b[0], b[1], b[0] - 7 * math.cos(angle + offset), b[1] - 7 * math.sin(angle + offset), strokeWidth=.7))
+
 
 def actor(d, x, y, label):
-    d.add(Ellipse(x, y + 24, 7, 7, fillColor=None, strokeWidth=.8))
+    d.add(Ellipse(x, y + 24, 7, 7, fillColor=None, strokeWidth=.7))
     for a, b in [((x, y + 17), (x, y - 5)), ((x - 12, y + 8), (x + 12, y + 8)), ((x, y - 5), (x - 10, y - 20)), ((x, y - 5), (x + 10, y - 20))]:
         path(d, [a, b], arrow=False)
     draw_text(d, x, y - 35, label)
 
+
 def use_cases():
-    d = Drawing(460, 410)
-    d.add(Rect(101, 7, 274, 374, fillColor=None, strokeWidth=.8))
-    draw_text(d, 238, 395, ['GaleriAra ve doğrulama araçları'], True)
-    actor(d, 40, 254, ['Kullanıcı'])
-    actor(d, 430, 77, ['Geliştirici', 've test', 'yürütücüsü'])
-    labels = ['Galeri iznini yönet', 'İndeksi başlat / güncelle', 'İndekslemeyi iptal et', 'Türkçe sorgu gönder', 'Sonuçları incele', 'Fotoğrafı önizle', 'Veri ve model bütünlüğünü doğrula', 'Kalite ve süre deneyini yürüt']
-    for index, label in enumerate(labels):
-        y = 345 - index * 45
-        d.add(Ellipse(238, y, 125, 17, fillColor=colors.white, strokeWidth=.8))
-        draw_text(d, 238, y - 4, [label])
-        path(d, [(53, 262), (113, y)] if index < 6 else [(417, 85), (363, y)], arrow=False)
+    d = Drawing(460, 380)
+    d.add(Rect(103, 4, 262, 352, fillColor=None, strokeWidth=.7))
+    draw_text(d, 234, 365, ['Galeride Ara'], True)
+    actor(d, 38, 255, ['Kullanıcı'])
+    actor(d, 38, 72, ['Android', 'sistemi'])
+    actor(d, 428, 80, ['Geliştirici', '(test)'])
+    cases = [
+        ('Galeri iznini yönet', 'user'), ('Türkçe sorgu gönder', 'user'), ('Tarih ifadesiyle süz', 'user'),
+        ('Etiket çipiyle göz at', 'user'), ('Sonuçları incele', 'user'),
+        ('Fotoğrafı önizle', 'user'), ('İndekslemeyi duraklat', 'user'),
+        ('Yeni fotoğrafları indeksle', 'system'), ('Modelleri hazırla', 'dev'),
+        ('Test deneylerini çalıştır', 'dev'),
+    ]
+    for index, (label, who) in enumerate(cases):
+        y = 336 - index * 35
+        d.add(Ellipse(234, y, 112, 12, fillColor=colors.white, strokeWidth=.7))
+        draw_text(d, 234, y - 4, [label])
+        start = {'user': (51, 263), 'system': (51, 80), 'dev': (415, 88)}[who]
+        path(d, [start, (122, y) if who != 'dev' else (346, y)], arrow=False)
+    path(d, [(234, 289), (234, 278)], dashed=True)
+    d.add(String(241, 280, '«include»', fontName='TNR-Italic', fontSize=12))
     return d
+
 
 def component_diagram():
-    d = Drawing(460, 370)
+    d = Drawing(460, 425)
+
     def box(x, y, w, height, title, lines):
-        d.add(Rect(x, y, w, height, fillColor=colors.white, strokeWidth=.8))
-        d.add(Rect(x + w - 15, y + height - 18, 10, 13, fillColor=colors.white, strokeWidth=.7))
-        d.add(Rect(x + w - 19, y + height - 12, 7, 3, fillColor=colors.white, strokeWidth=.7))
-        d.add(Rect(x + w - 19, y + height - 17, 7, 3, fillColor=colors.white, strokeWidth=.7))
-        draw_text(d, x + w / 2, y + height - 24, [title], True)
-        draw_text(d, x + w / 2, y + height - 39, lines)
-    box(155, 300, 150, 60, 'Kullanıcı arayüzü', ['Compose', 'ViewModel / StateFlow'])
-    box(0, 205, 145, 65, 'İndeksleme', ['WorkManager', 'Kotlin yürütücüler'])
-    box(157, 205, 145, 65, 'Arama çekirdeği', ['core / SearchPhotos', 'Kosinüs ve top-k'])
-    box(310, 205, 140, 65, 'Galeri erişimi', ['GalleryRepository', 'MediaStoreGallery'])
-    box(0, 95, 210, 80, 'Model kodlayıcıları', ['ClipImageEncoder', 'ClipQueryEncoder', 'ONNX Runtime CPU'])
-    box(250, 95, 200, 80, 'Vektör deposu', ['AccessibleSearchVectors', 'RoomVectorRepository', 'Float32 dönüştürme'])
-    box(0, 0, 210, 55, 'Android MediaStore', ['ContentResolver / URI'])
-    box(250, 0, 200, 55, 'SQLite / Room', ['photos ve embeddings'])
-    for dest in [72, 230, 380]:
-        path(d, [(230, 300), (dest, 270)])
-    path(d, [(72, 205), (72, 175)])
-    path(d, [(120, 205), (120, 190), (350, 190), (350, 175)])
-    path(d, [(230, 205), (230, 184), (180, 184), (180, 175)])
-    path(d, [(280, 205), (280, 175)])
-    path(d, [(105, 95), (105, 55)])
-    path(d, [(350, 95), (350, 55)])
-    path(d, [(450, 237), (458, 237), (458, 72), (105, 72), (105, 55)])
+        d.add(Rect(x, y, w, height, fillColor=colors.white, strokeWidth=.7))
+        d.add(Rect(x + w - 15, y + height - 18, 10, 13, fillColor=colors.white, strokeWidth=.6))
+        d.add(Rect(x + w - 19, y + height - 12, 7, 3, fillColor=colors.white, strokeWidth=.6))
+        d.add(Rect(x + w - 19, y + height - 17, 7, 3, fillColor=colors.white, strokeWidth=.6))
+        draw_text(d, x + w / 2 - 6, y + height - 22, [title], True)
+        draw_text(d, x + w / 2, y + height - 37, lines)
+
+    box(140, 365, 180, 58, 'Kullanıcı arayüzü', ['Jetpack Compose', 'ViewModel / StateFlow'])
+    box(0, 255, 145, 72, 'İndeksleme', ['GalleryIndexWorker', 'WorkManager', 'İçerik tetikleyicisi'])
+    box(157, 255, 146, 72, 'Arama motoru', ['SearchEngine', 'Bellek içi indeks', 'Metin oturumu'])
+    box(315, 255, 145, 72, 'Galeri erişimi', ['GalleryRepository', 'MediaStoreGallery', 'ContentObserver'])
+    box(0, 130, 145, 87, 'Model katmanı', ['ModelManager', 'ClipImageEncoder', 'ClipQueryEncoder', 'ONNX Runtime'])
+    box(157, 130, 146, 87, 'core (Kotlin)', ['Concepts', 'DateQueryParser', 'HybridRanker', 'RelevanceFilter'])
+    box(315, 130, 145, 87, 'Room', ['photos', 'embeddings', 'photo_tags'])
+    box(0, 15, 145, 60, 'APK varlıkları', ['ONNX modelleri', 'Kavram vektörleri'])
+    box(157, 15, 146, 60, 'MediaStore', ['ContentResolver'])
+    box(315, 15, 145, 60, 'SQLite', ['gallery.db'])
+    for dest in [72, 230, 387]:
+        path(d, [(230, 365), (dest, 327)])
+    path(d, [(72, 255), (72, 217)])
+    path(d, [(110, 255), (190, 217)])
+    path(d, [(135, 255), (135, 236), (420, 236), (420, 217)])
+    path(d, [(200, 255), (120, 217)])
+    path(d, [(240, 255), (240, 217)])
+    path(d, [(285, 255), (355, 217)])
+    path(d, [(303, 300), (315, 300)])
+    path(d, [(330, 255), (330, 244), (309, 244), (309, 100), (262, 100), (262, 75)])
+    path(d, [(72, 130), (72, 75)])
+    path(d, [(387, 130), (387, 75)])
     return d
 
-def percent(value):
-    return f'{value * 100:.2f}'.replace('.', ',')
 
-results = {name: json.loads((repo / f'evaluation/a15/{name}.json').read_text('utf8')) for name in ['B0', 'B1', 'B2']}
-remaining = json.loads((repo / 'evaluation/a15/redmi/remaining_summary.json').read_text('utf8'))
-assert remaining['ui_visible_ms']['n'] == 90
+# ---------------------------------------------------------------- cover (laid out as in the template) and contents
 
-# Cover.
-story.append(Spacer(1, 60))
-for line in ['KARADENİZ TEKNİK ÜNİVERSİTESİ', 'MÜHENDİSLİK FAKÜLTESİ', 'BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ']:
-    p(line, ParagraphStyle('CoverHeading', parent=center, fontName='TNR-Bold', spaceAfter=20))
-story.append(Spacer(1, 56))
-for line in ['TÜRKÇE İSTEM KULLANARAK GALERİDE', 'FOTOĞRAF ARAMA', 'GaleriAra']:
-    p(line, ParagraphStyle('CoverTitle', parent=center, fontName='TNR-Bold', spaceAfter=14))
-story.append(Spacer(1, 45))
-p('MOBİL PROGRAMLAMA DERSİ DÖNEM PROJESİ', center)
-p('ÖN RAPORU', center)
-story.append(Spacer(1, 45))
-for line in ['Özkan TEBER', '449823', '449823@ogr.ktu.edu.tr']:
-    p(line, center)
-story.append(Spacer(1, 35))
-p('Ders Sorumlusu', center)
-p('Prof. Dr. Bekir DİZDAROĞLU', center)
-story.append(Spacer(1, 30))
-p('Trabzon, Aralık 2026', center)
-new_page()
+cover = ParagraphStyle('Cover', parent=center, fontName='TNR-Bold')
+story.append(Spacer(1, 90))
+for gap, line in [(26, 'KTÜ'), (26, 'MÜHENDİSLİK FAKÜLTESİ'), (70, 'BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ'),
+                  (26, 'TÜRKÇE İSTEM KULLANARAK GALERİDE'), (70, 'FOTOĞRAF ARAMA'),
+                  (26, 'MOBİL PROGRAMLAMA DERSİ DÖNEM PROJESİ'), (70, 'ÖN RAPORU'),
+                  (26, '449823 – ÖZKAN TEBER'), (0, '449823@ogr.ktu.edu.tr')]:
+    p(line, cover)
+    story.append(Spacer(1, gap))
+story.append(PageBreak())
 
-# Contents, with links to verified planned pages.
-h('İçindekiler')
-toc = [
-    ('1. Kullanılması planlanan algoritmalar ve yazılım mimarileri', 3),
-    ('1.1. Önerilen yöntemin geliştirilmesi / yeniden kullanımı', 3),
-    ('1.1.1. Literatür ve aday yöntemlerin belirlenmesi', 3),
-    ('1.1.2. Veri setleri ve seçim gerekçeleri', 4),
-    ('1.1.3. Test, geçerleme ve performans ölçümleri', 5),
-    ('1.2. Yazılım çözümü', 7),
-    ('1.2.1. Kullanım senaryosu çizeneği', 7),
-    ('1.2.2. Yazılım bileşen çizeneği', 8),
-    ('2. Özgünlük', 9),
-    ('2.1. Geliştirilen yöntemlerin özgünlüğe katkısı', 9),
-    ('3. Proje takvimi', 10),
-    ('3.1. Kilometre taşları ve hedef tarihler', 10),
-    ('4. Referanslar', 11),
+p('İçindekiler', ParagraphStyle('TocTitle', parent=plain, fontName='TNR-Bold', spaceAfter=14))
+toc = TableOfContents(dotsMinLevel=0, rightColumnWidth=30)
+toc.levelStyles = [
+    ParagraphStyle('Toc0', parent=plain, alignment=TA_LEFT, fontName='TNR-Bold', leftIndent=0, firstLineIndent=0, spaceBefore=6, spaceAfter=2),
+    ParagraphStyle('Toc1', parent=plain, alignment=TA_LEFT, leftIndent=0.6 * cm, firstLineIndent=0, spaceBefore=1, spaceAfter=1),
+    ParagraphStyle('Toc2', parent=plain, alignment=TA_LEFT, leftIndent=1.2 * cm, firstLineIndent=0, spaceBefore=1, spaceAfter=1),
 ]
-toc_rows = [[Paragraph(f'<link href="#page{page}">{escape(title)}</link>', body), Paragraph(str(page), ParagraphStyle('TocNumber', parent=body, alignment=2))] for title, page in toc]
-t = Table(toc_rows, colWidths=[W - 55, 55]); t.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('BOTTOMPADDING', (0, 0), (-1, -1), 9)])); story.append(t)
-story.append(Spacer(1, 30))
+story.append(toc)
+story.append(PageBreak())
 
-new_page()
+# ---------------------------------------------------------------- 1. methods
 
-# Body page 1.
-h('1. Kullanılması planlanan algoritmalar ve yazılım mimarileri')
-h('1.1. Önerilen yöntemin geliştirilmesi / yeniden kullanımı')
-h('1.1.1. Literatür ve aday yöntemlerin belirlenmesi')
-p('Telefon galerilerinde fotoğrafları tarih, klasör veya dosya adıyla bulmak, kullanıcının hatırladığı içeriği doğrudan ifade etmesine izin vermez. GaleriAra, “sarı çiçek” veya “nehir üzerinde köprü” gibi Türkçe istemleri fotoğraflarla eşleştiren yerel bir Android prototipidir. Fotoğrafların vektörleri önceden üretilir; arama, sorgu vektörü ile kayıtlı vektörlerin benzerliğine dayanır [12].')
-p('CLIP, görsel ve metin temsilini ortak bir uzayda hizalama yaklaşımı sağlar [1]. Çok dilli bilgi damıtımı, farklı dillerdeki metinlerin uyumlu bir temsil uzayına taşınmasına dayanır [2]. Bu projede yeniden kullanılan hazır çok dilli metin kodlayıcısı, eşleşen CLIP ViT-B/32 görsel kodlayıcısıyla birlikte seçilmiştir [3, 4].')
-table([
-    ['Aday', 'Yarar', 'Seçim gerekçesi / sınırlama'],
-    ['Etiket ve sözcük eşleşmesi', 'Basit ve açıklanabilir bir başlangıç sağlar.', 'Önceden açıklama veya etiket ister. B0 karşılaştırması olarak kullanıldı.'],
-    ['Türkçe sorguyu çevirip kodlama', 'İngilizce metin kodlayıcılarını kullanabilir.', 'Ek model veya servis, yükleme maliyeti ve anlam kaybı olasılığı getirir.'],
-    ['Doğrudan çok dilli CLIP', 'Türkçe metni eşleşen görsel uzaya kodlar.', 'Seçilen yöntemdir. Mobil bellek ve kalite maliyeti cihazda ölçüldü.'],
-], [105, 151, W - 256])
-p('PicQuery, doğal dille yerel görsel aramaya yönelik uygulama referansı olarak incelendi [5]. GaleriAra’nın yöntemi Kotlin, Room, WorkManager ve seçilen çok dilli model çiftinin birlikte doğrulanmasıyla somutlaştırıldı. Hazır ağlar yeniden kullanıldı; bu çalışma kapsamında model eğitimi yapılmadı [12].')
-p('Görsel dal FP32 ONNX, metin gövdesi U8U8 INT8 biçimindedir. Metin tarafında cased WordPiece, en çok 128 token, maskeli ortalama ve 768 boyuttan 512 boyuta Dense projeksiyonu kullanılır. Her iki dalda L2 normalizasyonu uygulanır. Kaynak sürümleri ve SHA-256 özetleri sabitlenmiştir [12].')
-new_page()
+heading('1. Kullanılması planlanan algoritmalar ve yazılım mimarileri', 0)
+heading('1.1. Önerilen yöntemin geliştirilmesi/yeniden kullanımı', 1)
+heading('1.1.1. Literatür taraması ve aday yöntemler', 2)
+p('Akıllı telefonlarda fotoğraf sayısı arttıkça aranan fotoğrafı bulmak zorlaşmaktadır. Galeri uygulamaları '
+  'genellikle tarihe, klasöre ya da dosya adına göre arama yapar. Oysa kullanıcılar bir fotoğrafı çoğu zaman '
+  'içeriğiyle hatırlar. Bu projede geliştirilen Galeride Ara uygulaması Türkçe yazılan bir isteme uyan '
+  'fotoğrafları telefondaki galeride bulur. Uygulama internet bağlantısı gerektirmez. Fotoğraflar galeriye '
+  'eklendiğinde bir kez incelenir ve sonuç bir indekse kaydedilir. Arama sırasında yalnızca yazılan metin işlenir '
+  've bu indeksle karşılaştırılır.')
+p('Projenin kaynak kodu ve deney kayıtları [12]: '
+  '<link href="https://github.com/ozkanteberr/galeride-ara" color="black">https://github.com/ozkanteberr/galeride-ara</link>',
+  ParagraphStyle('Link', parent=body, alignment=TA_LEFT))
+p('Bu tür aramalarda yaygın yaklaşım fotoğrafı ve metni aynı türden sayı dizilerine dönüştürmektir. Bu sayı '
+  'dizisine <i>vektör</i>, dönüştürmeyi yapan modele ise <i>kodlayıcı</i> denir. Anlamca birbirine yakın bir '
+  'fotoğrafın ve metnin vektörleri de birbirine yakın olur. Bu yakınlık <i>kosinüs benzerliği</i> ile ölçülür. '
+  'Değer 1\'e yaklaştıkça fotoğraf ile metin birbirine daha çok benzer. Bu yaklaşımı yaygınlaştıran CLIP modeli '
+  '[1] çok sayıda fotoğraf ve açıklama çiftiyle eğitilmiştir. Böylece önceden belirlenmiş bir etiket listesine '
+  'bağlı kalmadan serbest metinle arama yapılabilir.')
+p('CLIP\'in metin kodlayıcısı yalnızca İngilizce metinlerle eğitildiği için Türkçe istemleri doğru anlayamaz. '
+  'Reimers ve Gurevych [2] İngilizce bir modelin öğrendiklerini başka dillere aktaran bir yöntem önermiştir. Bu '
+  'yöntemle eğitilen çok dilli kodlayıcı Türkçe bir cümleyi İngilizce karşılığına çok yakın bir vektöre '
+  'dönüştürür. Projede bu yöntemle hazırlanmış ve açık lisansla yayımlanmış hazır bir model çifti [3], [4] '
+  'kullanılmıştır. Yeni bir model eğitilmemiştir. Açık kaynaklı PicQuery uygulaması [5] ise CLIP ile galeri '
+  'aramasının Android üzerinde nasıl yapılabileceğini gösterdiği için incelenmiştir. Değerlendirilen aday '
+  'yöntemler Tablo 1\'de karşılaştırılmıştır.')
+table('İncelenen aday yöntemlerin karşılaştırılması', [
+    ['Yöntem', 'Avantajı', 'Sınırlılığı ve karar'],
+    ['Fotoğraf açıklamalarında sözcük arama', 'Basit ve açıklanabilir', 'Her fotoğraf için hazır açıklama gerekir. Yalnızca karşılaştırma için (B0) kullanıldı.'],
+    ['Nesne tanıma (ML Kit) ve Türkçe sözlük', 'Hazır kütüphane ve küçük model', 'Etiket listesi sabittir. Renk, eylem ve ilişkileri ifade edemez.'],
+    ['Türkçeden İngilizceye çeviri ve İngilizce CLIP', 'Daha küçük modeller kullanılabilir', 'Ek bir çeviri modeli gerekir. Gecikme ve anlam kaybı artar.'],
+    ['Çok dilli CLIP [2]–[4]', 'Türkçe metni doğrudan anlar', 'Temel yöntem olarak seçildi.'],
+    ['Çok dilli CLIP ve Türkçe kavram etiketleri', 'Türkçenin ek yapısından yararlanır', 'Bu projede geliştirildi (Bölüm 2).'],
+], [W * 0.32, W * 0.28, W * 0.40])
+p('Seçilen modelin görsel kodlayıcısı her fotoğraf için 512 sayıdan oluşan bir vektör üretir. Modelin telefonda '
+  'daha az yer kaplaması için içindeki sayılar daha düşük duyarlıkla (32 bit yerine 16 bit) saklanmıştır. Bu '
+  'işlem model dosyasını 351,6 MB\'tan 176,1 MB\'a indirmiş ve arama sonuçlarını değiştirmemiştir. Dosyayı daha '
+  'da küçültmek için 8 bitlik saklama da denenmiştir. Ancak bu seçenek arama kalitesini düşürdüğü için '
+  'kullanılmamıştır. Modeller telefonda ONNX Runtime [11] kütüphanesiyle çalıştırılır.')
+p('Türkçede sözcüklere art arda ekler gelir [13]. Bu nedenle "köpeğim" ya da "ağaçların" gibi sözcükler bir '
+  'sözlükte bu biçimleriyle bulunmaz. Bu sorunu çözmek için Türkçe ek kurallarını bilen bir kavram eşleyici '
+  'geliştirilmiştir. Eşleyici sözcüğün kökünü bulur ve gelen ekin o köke uyup uymadığını denetler. Böylece '
+  '"köpeğim" sözcüğü "köpek" kavramıyla eşleşir. Buna karşılık "kardeşim" sözcüğü yanlışlıkla "kar" kavramıyla '
+  'eşleşmez. Sorgudaki "dün", "geçen yaz" ya da "2023 yazı" gibi zaman ifadeleri de ayrıca tanınır. Bu ifadeler '
+  'sonuçları fotoğrafın çekildiği tarihe göre süzmek için kullanılır.')
 
-# Body page 2.
-h('1.1.2. Veri setleri ve seçim gerekçeleri')
-p('Ana değerlendirme kaynağı XM3600 seçildi. Kaynak 3.600 görseli 36 dilde, Türkçe dahil, insan açıklamalarıyla sunar. Açıklamalar CC BY 4.0 kapsamındadır; görsellerin kaynak ve atıf bilgileri ayrıca yayımlanır [6]. Bu özellikler, Türkçe istemlerle yeniden hazırlanabilir bir deney kurulmasını destekledi.')
-table([
-    ['Veri kaynağı', 'Projede kullanım / karar'],
-    ['XM3600', 'Sabit 200 görsellik ana galeri. Kaynak bağlantıları, lisanslar, boyutlar ve SHA-256 özetleri saklandı.'],
-    ['Kontrollü yerel görseller', 'PNG örüntüsü, EXIF yönleri, bozuk kayıt, ekleme/silme ve izin senaryolarında kullanıldı.'],
-    ['Flickr30k', 'Görsel açıklama araştırmaları için adaydır [7]. Türkçe sorgu ve etiket hazırlama yükü nedeniyle ikinci ana veri kaynağına alınmadı.'],
-], [125, W - 125])
-p('XM3600 kimlikleri sıralandı ve Random(42) ile 200 farklı kimlik seçildi. İndirilen görsellerde bayt düzeyinde kopya bulunmadı. Seçim ve dosya özetleri donduruldu; model sonuçlarına bakılarak galeri değiştirilmedi. Sistematik yakın kopya gruplaması yapılmadı [12].')
-table([
-    ['Sorgu türü', 'Geliştirme', 'Test', 'Toplam'],
-    ['Nesne', '2', '6', '8'], ['Sahne', '2', '6', '8'], ['Renk', '2', '6', '8'],
-    ['Eylem', '2', '6', '8'], ['İlişki', '2', '6', '8'],
-    ['Negatif kontrol', '-', '-', '5'],
-], [W - 210, 70, 70, 70])
-p('Toplam 45 sorgunun her biri 200 fotoğrafla eşleştirilerek 9.000 ilgililik derecesi üretildi. Derece 2 açık eşleşmeyi, 1 kısmi veya belirsiz eşleşmeyi, 0 ilgisizliği gösterir. Beş negatif sorguda inceleme sonucu derece 1 veya 2 atanmadı [12].')
-p('Etiketleri Codex, tek yapay zekâ görsel değerlendiricisi olarak küçük görsel sayfalarından hazırladı. İnsan hakem değerlendirmesi yapılmadı. Model sıralamaları gösterilmeden beş belirgin sorgunun 1.000 çifti yeniden incelendi. Bu tekrar rastgele örneklem veya bağımsız değerlendiriciler arası uyum olarak yorumlanamaz. Deney, AI etiketli bir keşif çalışmasıdır [12].')
-new_page()
+heading('1.1.2. Veri setleri ve seçilme nedenleri', 2)
+p('Değerlendirme için Crossmodal-3600 (XM3600) veri seti [6] seçilmiştir. Bu veri seti farklı ülkelerden '
+  'toplanmış 3.600 fotoğraf içerir. Her fotoğrafın Türkçe dâhil 36 dilde insanlar tarafından yazılmış '
+  'açıklamaları vardır. Açıklamalar CC BY 4.0 lisansıyla serbestçe kullanılabilir. Seçimde iki özellik '
+  'belirleyici olmuştur. Veri seti Türkçe açıklamalar içermektedir ve fotoğrafları gündelik yaşamdan alınmıştır. '
+  'Bu sayede bir telefon galerisine benzeyen ve başkalarınca tekrarlanabilen bir deney ortamı kurulmuştur. '
+  'Kullanılan veri kaynakları Tablo 2\'de verilmiştir.')
+table('Kullanılan ve değerlendirilen veri kaynakları', [
+    ['Veri kaynağı', 'Kullanım amacı'],
+    ['XM3600 [6]', 'Rastgele seçilen 200 fotoğraftan oluşan sabit test galerisi'],
+    ['Türkçe kavram sözlüğü', 'Bu proje için hazırlanan 260 gündelik kavram (köpek, deniz, bisiklet, doğum günü gibi) ve eş anlamlıları. Fotoğraflara Türkçe etiket vermek için kullanıldı.'],
+    ['Özel durum test fotoğrafları', 'Telefon yan tutularak çekilmiş fotoğraflar, açılamayan bozuk dosyalar ve galeriye fotoğraf ekleme ya da silme gibi durumlarda uygulamanın doğru çalıştığını sınamak için hazırlandı.'],
+    ['Flickr30k [7]', 'İncelendi. Türkçe açıklama içermediği için kullanılmadı.'],
+], [W * 0.30, W * 0.70])
+p('Test galerisi için beş türde Türkçe sorgu yazılmıştır. Bunlar nesne ("köpek"), sahne ("karlı dağ"), renk '
+  '("sarı çiçek"), eylem ("gitar çalan insan") ve ilişki ("nehir üzerinde köprü") sorgularıdır. Her türden sekiz '
+  'sorgu vardır. Bunların ikisi ayar yapmak için ayrılan <i>geliştirme kümesine</i> konmuştur. Altısı ise '
+  'sonuçların ölçüldüğü <i>test kümesine</i> konmuştur. Galeride hiç karşılığı olmayan beş kontrol sorgusu da '
+  'eklenmiştir ("uzayda yürüyen astronot" gibi). Böylece toplam 45 sorgu elde edilmiştir.')
+p('Bir aramanın başarısını ölçmek için her sorguda hangi fotoğrafların doğru cevap olduğunu önceden bilmek '
+  'gerekir. Bu amaçla 45 sorgu ile 200 fotoğrafın oluşturduğu 9.000 çiftin her biri puanlanmıştır. 0 puan '
+  'fotoğrafın sorguyla ilgisiz olduğunu gösterir. 1 puan kısmen ilgili, 2 puan ise açıkça ilgili anlamına gelir.')
 
-# Body page 3.
-h('1.1.3. Test, geçerleme ve performans ölçümleri')
-p('Deneyler aynı 200 görsel, aynı sorgu ayrımı ve dondurulmuş ilgililik kayıtlarıyla yürütüldü. B0, Türkçe açıklamalar üzerinde NFC ve Türkçe küçük harf dönüşümünden sonra token kümelerinin Jaccard benzerliğidir. B1, PyTorch FP32 model referansıdır. B2, Android/ONNX uygulamasıdır; metin gövdesinde seçilen INT8 nicemleme kullanılır [12].')
-p('B0 hazır açıklama metadatasından yararlanır. Bu metadata gereksinimi kişisel galerilerde kendiliğinden karşılanmayabilir. B1 ve B2, sorgu ve fotoğraf vektörleriyle çalışır. Aynı skordaki sonuçlar kalıcı görsel kimliği sırasıyla çözülür. On geliştirme sorgusu kalite ortalamasına katılmaz; son kalite tablosu 30 test sorgusunun makro ortalamasıdır [12].')
-p('Binary ölçütlerde yalnız derece 2 ilgili sayılır. Recall@K bulunan ilgili fotoğrafların tüm ilgili fotoğraflara oranıdır. Precision@5 paydası her sorguda 5 olarak kalır. Hit@K, ilk K sonuçta en az bir ilgili fotoğraf bulunmasını gösterir. nDCG@10 için kazanç 2^derece - 1, indirim log2(sıra + 1) ve ideal sıralama bütün galeri dereceleridir [12].')
-metric_rows = [['Yöntem', 'R@5 (%)', 'R@10 (%)', 'P@5 (%)', 'H@5 (%)', 'H@10 (%)', 'nDCG@10']]
-for name in ['B0', 'B1', 'B2']:
-    m = results[name]['aggregate']['test']
-    metric_rows.append([name] + [percent(m[key]) for key in ['recall@5', 'recall@10', 'precision@5', 'hit@5', 'hit@10']] + [f"{m['ndcg@10']:.4f}".replace('.', ',')])
-table(metric_rows, [55] + [(W - 55) / 6] * 6)
-p('Tablo 1. Test sorgularında arama kalitesi; R, P ve H sırasıyla Recall, Precision ve Hit ölçütlerini gösterir. Kaynak, GaleriAra A15 deney kayıtlarıdır [12].', caption)
-p('Android sürümü Recall@10 değerinde sözcük karşılaştırmasından yüksek, Recall@5 ve Hit@5 değerlerinde daha düşük sonuç verdi. nDCG@10 değerleri B1 ve B2 için birbirine yakındır. Bu tablo genel üstünlük veya istatistiksel anlamlılık kanıtı olarak sunulamaz. Küçük örneklem ve AI etiketleri sonuçların yorumunu sınırlar [12].')
-p('Negatif kontroller pozitif ortalamaya katılmadı. Sistem için semantik reddetme eşiği seçilmediğinden negatif sorgular da benzerliğe göre sıralanır. Boş sonuç ekranı, erişilebilir ve güncel indeks adayı kalmadığında gösterilir. Bu davranış, bir fotoğrafın sorguyla kesin olarak ilgisiz olduğunun saptanması anlamına gelmez [12].')
-p('Model uyumu ayrıca doğrulandı. A06’da 24 tokenizer örneği iki padding profiliyle sınandı; 48 karşılaştırmada seçilen INT8 akışının FP32 referansa en düşük kosinüs uyumu 0,993826 oldu. Bu değer kodlayıcı uyumunu ölçer; arama doğruluk yüzdesi değildir [12].')
-p('İşlevsel geçerlemede 9 çekirdek ve 2 uygulama JVM testi başarılıdır. Redmi’de 22 Room, artımlı indeksleme ve erişim regresyonu; bozuk vektör, model sürümü ayrımı, hata/iptal sonrası devam ve silinen fotoğrafın sonuçtan çıkarılması gibi davranışları sınamıştır [12].')
-new_page()
-
-# Body page 4.
-h('1.1.3. Test, geçerleme ve performans ölçümleri (devam)')
-p('Fiziksel cihaz Redmi Note 7, Android 10 / API 29 ve ARM64’tür. ONNX Runtime Android 1.23.2 CPU yürütücüsü, iki intra-op ve bir inter-op iş parçacığıyla çalıştırıldı. İlk indeksleme ve 90 sıcak çekirdek sorgusu, kişisel galeriyle karışmayan test URI’leri ve ayrı disk Room veritabanıyla ölçüldü [12].')
+heading('1.1.3. Test ve geçerleme deneyleri ile performans ölçümü', 2)
+p('Deneylerde dört yöntem karşılaştırılmıştır. B0 fotoğrafların hazır Türkçe açıklamalarında sorgu sözcüklerini '
+  'arayan basit bir yöntemdir. B1 modelin bilgisayarda tam duyarlıkla çalıştırılan referans hâlidir. B2 '
+  'uygulamanın önceki sürümünün telefonda ürettiği sonuçlardır. B3 ise bu sürümün arama yöntemidir. Tüm '
+  'yöntemler aynı 200 fotoğraf ve aynı sorgularla denenmiştir [12]. Yalnızca 2 puan alan fotoğraflar doğru '
+  'cevap kabul edilmiştir. Kullanılan ölçütler Tablo 3\'te açıklanmıştır.')
+table('Arama başarısını ölçmek için kullanılan ölçütler', [
+    ['Ölçüt', 'Ne ölçer?'],
+    ['Recall@5 (R@5)', 'Doğru fotoğrafların ne kadarının ilk 5 sonuç içinde bulunduğunu gösterir. Örneğin 4 doğru fotoğraftan 3\'ü ilk 5 sonuçtaysa değer %75\'tir.'],
+    ['Recall@10 (R@10)', 'Aynı oranın ilk 10 sonuç için hesaplanmış hâlidir.'],
+    ['Precision@5 (P@5)', 'İlk 5 sonucun yüzde kaçının doğru olduğunu gösterir. Örneğin 5 sonuçtan 2\'si doğruysa değer %40\'tır.'],
+    ['Hit@5 (H@5)', 'İlk 5 sonuçta en az bir doğru fotoğraf bulunan sorguların oranıdır.'],
+    ['nDCG@10', 'Doğru fotoğrafların ilk 10 sonuç içinde ne kadar üst sıralarda olduğunu gösterir. 0 ile 1 arasında değer alır ve 1 en iyi sıralamadır. Açıkça ilgili fotoğraflar kısmen ilgililerden daha değerli sayılır.'],
+], [W * 0.24, W * 0.76])
+p('Her ölçüt önce her sorgu için ayrı hesaplanmış, sonra 30 test sorgusunun ortalaması alınmıştır. Sonuçlar '
+  'Tablo 4\'te verilmiştir. Test sorgularının 19\'unda galeride yalnızca bir doğru fotoğraf vardır. Bu sorgularda '
+  'ilk 5 sonucun en fazla biri doğru olabilir. P@5 değerlerinin düşük görünmesinin nedeni budur.')
+metric_keys = ['recall@5', 'recall@10', 'precision@5', 'hit@5', 'ndcg@10']
+metric_rows = [('B0', results['B0']['aggregate']['test']), ('B1', results['B1']['aggregate']['test']),
+               ('B2', results['B2']['aggregate']['test']), ('B3 (λ = 0)', plain_test), ('B3 (λ = 0,1)', hybrid_test)]
+rows = [['Yöntem', 'R@5 (%)', 'R@10 (%)', 'P@5 (%)', 'H@5 (%)', 'nDCG@10']]
+for name, m in metric_rows:
+    rows.append([name] + [pct(m[k]) for k in metric_keys[:-1]] + [num(m['ndcg@10'], 3)])
+best = {(r + 1, c + 1) for c, k in enumerate(metric_keys)
+        for r, (_, m) in enumerate(metric_rows) if round(m[k], 4) == max(round(x[k], 4) for _, x in metric_rows)}
+table('Test sorgularında arama başarısı', rows, [W * 0.22] + [W * 0.15] * 4 + [W * 0.18], ['L'] + ['C'] * 5, best,
+      'Her sütundaki en iyi değer kalın yazılmıştır. λ katsayısı aşağıda açıklanmıştır.')
+p('B3\'ün etiket desteği kapalı hâli (λ = 0) B2 ile neredeyse aynı sonucu vermektedir. Bu sonuç modelin 16 '
+  'bitle saklanmasının arama kalitesini düşürmediğini gösterir.')
+p('B3\'te her fotoğrafın puanı iki parçanın toplamıdır. Birinci parça sorgu ile fotoğraf arasındaki kosinüs '
+  'benzerliğidir. İkinci parça fotoğrafın sorguda geçen Türkçe kavramı (örneğin "deniz") içerme olasılığıdır. '
+  'λ katsayısı bu ikinci parçanın ne kadar etkili olacağını belirler. λ = 0 iken yalnızca vektör benzerliği '
+  'kullanılır.')
+p('λ değeri geliştirme sorgularıyla seçilmiştir. Geliştirme kümesinde λ = 0,5 daha yüksek sonuç vermiştir. '
+  'Ancak yalnızca on sorguya dayanarak bu kadar büyük bir değer seçmek yanıltıcı olabilir. Bu nedenle etkisi '
+  'sınırlı kalan λ = 0,1 seçilmiştir. Bu değerle test kümesinde nDCG@10 0,613\'ten 0,632\'ye çıkmıştır. Recall@5 '
+  'ise %67,5\'ten %70\'e yükselmiştir.')
+p('Uygulama her aramada en benzer 30 fotoğrafı bulur. Puanı belirli bir eşiğin üzerinde olanlar "eşleşen '
+  'sonuçlar" olarak gösterilir. Kalanlar ise "daha az benzer sonuçlar" başlığı altında listelenir. Eşik değeri '
+  'geliştirme sorgularıyla seçilmiştir. Önceki ve yeni eşiğin test kümesindeki etkisi Tablo 5\'te verilmiştir.')
+o, n = filter_old['splits']['test']['filtered'], filter_new['splits']['test']['filtered']
+nc = filter_new['splits']['control']['filtered']
+table('Eşleşen sonuçları ayıran eşiğin etkisi', [
+    ['Sürüm', 'Gösterilen sonuçların doğruluk oranı (%)', 'Bulunan doğru fotoğraf oranı (%)', 'Ortalama sonuç sayısı', 'Hiç sonuç bulunamayan sorgu'],
+    ['Önceki sürüm', pct(o['precision']), pct(o['recall']), num(o['mean_results']), str(o['empty_queries'])],
+    ['Bu sürüm', pct(n['precision']), pct(n['recall']), num(n['mean_results']), str(n['empty_queries'])],
+], [W * 0.20] + [W * 0.20] * 4, ['L'] + ['C'] * 4)
+p(f'Galeride karşılığı olmayan kontrol sorgularında da ortalama {num(nc["mean_results"])} sonuç gösterilmiştir. '
+  'Bu durum uygulamanın "eşleşen fotoğraf yok" kararını henüz güvenilir biçimde veremediğini gösterir.')
+p('Önceki sürümün hız ve bellek ölçümleri Redmi Note 7 telefonda yapılmıştır. Bu sürümdeki iyileştirmeler ise '
+  'Android emülatöründe ölçülmüştür. Ölçümler Tablo 6\'da özetlenmiştir.')
 ui = remaining['ui_visible_ms']
-table([
-    ['Ölçüm', 'Kapsam', 'Sonuç'],
-    ['İlk indeksleme', '200 fotoğraf', '163,32 saniye'],
-    ['Sıcak arama çekirdeği', '30 sorgu x 3 tekrar', 'p50 124,56 ms; p95 174,74 ms'],
-    ['Ekranda ilk sonuç', '30 sorgu x 3 tekrar', f"p50 {ui['p50']/1000:.3f} s; p95 {ui['p95']/1000:.3f} s".replace('.', ',')],
-    ['Gözlenen en yüksek PSS', '500 ms örnekleme', '626,8 MiB'],
-], [128, 139, W - 267])
-p('Tablo 2. Cihaz maliyeti. Çekirdek ölçümünde tek metin oturumu yeniden kullanılır. Ekran ölçümü model açılışını, gerçek MediaStore taramasını ve UI gözlemini içerir [12].', caption)
-p('Görünür sonuç süresi, ilk sonuç öğesinin erişilebilirlik ağacında görünmesiyle sonlandırıldı; gözlem aralığı 25 ms’dir. Küçük resmin tamamen çözümlenmesi bu gözlemin kapsamı dışındadır. Ekran geçişinde beş ısınma sorgusu sonrasında 90 test örneği sabit tohumla karıştırıldı. Uygulama metin oturumunu her gönderimde açıp kapattığı için bu süre çekirdek süresinden ayrıdır [12].')
-phase_rows = [['Aşama', 'Ortalama ms', 'p50 ms', 'p95 ms']]
-for key, label in [('decode_exif_ms', 'Açma ve EXIF'), ('preprocessing_ms', 'Ön işleme ve Bitmap serbest bırakma'), ('inference_ms', 'ONNX çıkarımı'), ('normalization_ms', 'L2 normalizasyonu'), ('room_transaction_ms', 'Room metadata ve vektör yazma')]:
-    v = remaining['phase_ms'][key]
-    phase_rows.append([label] + [f'{v[k]:.3f}'.replace('.', ',') for k in ['mean', 'p50', 'p95']])
-table(phase_rows, [W - 225, 75, 75, 75])
-p('Tablo 3. Aynı 200 görselde ayrı aşama süreleri. Depolama, metadata ve vektörün tek transaction içinde yazılmasını kapsar. Aşama ve ekran ölçümleri ayrı geçişlerde yürütüldü [12].', caption)
-p('Üç ayrı süreçte metin modeli açılışı 0,97-1,09 saniye, görsel model açılışı 1,74-1,84 saniye aralığındadır. PSS gözlemi test yükünü ve birlikte açık görsel/metin oturumlarını içerir. Cihaz şarjdaydı. Enerji tüketimi yüzdesi hesaplanmadı. Süre yüzdelikleri sıralı örneklerde ceil(p x n) konumuyla elde edildi [12].')
-p('Görsel ONNX dosyası 351,6 MB, metin ONNX gövdesi 135,4 MB büyüklüğündedir; Dense projeksiyonu ve sözlük ek dosyalardır. Deneyde ölçülen ana SQLite indeks dosyası 904 KiB’dir. WAL/SHM ek yükü çalışma durumuna bağlıdır [12].')
-new_page()
+table('Uygulamanın hız ve bellek ölçümleri', [
+    ['Ölçüm', 'Önceki sürüm (Redmi Note 7)', 'Bu sürüm (emülatör)'],
+    ['İlk indeksleme süresi', '200 fotoğraf için 163,3 s', 'Fotoğraf başına yaklaşık 1,2 s'],
+    ['Arama sonucunun ekrana gelmesi', f'Yaklaşık {num(ui["p50"] / 1000, 1)} s', 'İlk aramada 0,5–1,0 s, sonrakilerde 0,14–0,29 s'],
+    ['Modellerin kurulumu', 'Telefona elle kopyalanıyordu', 'Uygulamanın içinde geliyor'],
+    ['En yüksek bellek kullanımı', '626,8 MiB', '595 MiB'],
+], [W * 0.34, W * 0.30, W * 0.36])
+p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri ve '
+  'sıralama için 21 birim testi yazılmıştır. Emülatörde çalıştırılan 31 cihaz testinden 30\'u başarılı olmuştur. '
+  'Başarısız olan test cihazda bulunmayan bir veri dosyasına ihtiyaç duymaktadır. Veritabanı yeni sürüme geçerken '
+  'kayıtlı verilerin korunduğu da ayrı bir testle doğrulanmıştır.')
+p('Deney sonuçlarının güvenilirliğini etkileyebilecek iki durum vardır. Birincisi doğru cevapları belirleyen '
+  'puanların bir yapay zekâ aracı tarafından verilmiş olmasıdır. Bu puanlar henüz insanlar tarafından kontrol '
+  'edilmemiştir ve bazı hatalar içerebilir. İkincisi Türkçe kavram sözlüğü ile test sorgularının aynı kişi '
+  'tarafından hazırlanmış olmasıdır. Sözlük 45 sorgunun 39\'unda en az bir kavramı tanımaktadır. Gerçek '
+  'kullanıcıların sorgularında bu oran daha düşük olabilir. Bu yüzden B3\'ün kazancı gerçekte olduğundan biraz '
+  'yüksek görünebilir. Bu nedenle sonuçlar ön bulgu olarak değerlendirilmelidir.')
 
-# Body page 5.
-h('1.2. Yazılım çözümü')
-h('1.2.1. Kullanım senaryosu çizeneği')
-p('Kullanıcı, Android’in verdiği erişim kapsamında indeks oluşturur ve Türkçe sorgu gönderir. İndeksleme arka planda sürerken iptal edilebilir. Sonuç seçimi fotoğraf önizlemesini açar. Test yürütücüsü ise kontrollü girdilerle veri/model bütünlüğünü ve kalite/süre deneylerini çalıştırır [12].')
-story.append(use_cases())
-p('Şekil 1. GaleriAra’nın kullanım ve doğrulama senaryoları. Çizim bu çalışmada mevcut uygulama ve test araçları esas alınarak oluşturuldu [12].', caption)
-p('Galeri erişimi reddedildiğinde liste temizlenir. Uygulama ayarlardan dönüşte erişim kapsamını yeniden değerlendirir. Her aramada erişilebilir galeri yeniden listelenir; yalnız bu kapsamdaki, model sürümü ve içerik metadatası güncel fotoğraflar sıralamaya girer [8, 12].')
-p('A13 fiziksel ekran testinde yazmanın tek başına aramayı başlatmadığı, Ara düğmesiyle gerçek model sonucunun geldiği, önizlemenin açılıp kapandığı, eksik model ve boş indeks mesajlarının gösterildiği doğrulandı. Klavyenin arama tuşu aynı gönderim işlevine bağlıdır; cihaz otomasyonu Ara düğmesini kullanmıştır [12].')
-new_page()
+heading('1.2. Yazılım çözümü', 1)
+heading('1.2.1. Kullanım (use case) çizeneği', 2)
+p('Uygulamanın kullanım ve test süreçleri Şekil 1\'de gösterilmiştir. Kullanıcı önce galeri erişim izni verir. '
+  'Ardından Türkçe bir sorgu yazarak ya da galerisinde sık geçen etiketlerden birini seçerek arama yapar. '
+  'Sorgudaki zaman ifadeleri sonuçları tarihe göre süzer. Kullanıcı bulunan fotoğrafı büyütüp tarih ve etiket '
+  'bilgilerini görebilir. Fotoğrafların indekslenmesi kendiliğinden başlar ve bildirimden izlenebilir. Kullanıcı '
+  'isterse bu işlemi duraklatabilir. Galeriye yeni fotoğraf eklendiğinde Android sistemi uygulama kapalı olsa '
+  'bile indekslemeyi başlatır [8], [10]. Geliştirici ise modelleri hazırlar ve test deneylerini çalıştırır.')
+p('Kullanıcı yalnızca bazı fotoğraflara izin verdiğinde arama bu fotoğraflarla sınırlı kalır. İzin geri '
+  'alındığında ekrandaki sonuçlar temizlenir [8].')
+figure(use_cases(), 'Galeride Ara kullanım çizeneği')
 
-# Body page 6.
-h('1.2.2. Yazılım bileşen çizeneği')
-p('Uygulama, Android arayüz ve veri erişimini içeren app modülü ile platformdan bağımsız core modülünden oluşur. Compose ve ViewModel ekran durumunu yönetir. MediaStore dosya yolu yerine URI üzerinden erişim sağlar [8]. Room, SQLite üzerinde fotoğraf metadatasını ve vektörleri kalıcı tutar [9]. ONNX Runtime, yerel model çalıştırma katmanıdır [11, 12].')
-story.append(component_diagram())
-p('Şekil 2. Kullanılan teknolojiler ve başlıca bileşen bağımlılıkları. Oklar çağıran bileşenden bağımlı olunan bileşene yönelir. UML bileşen simgeleriyle gösterilen kutular uygulama, model, veri ve Android hizmetlerini ayırır [12].', caption)
-p('İndeksleme yolu WorkManager’dan artımlı yürütücüye, görsel kodlayıcıya ve Room deposuna uzanır. Arama yolu SearchPhotos üzerinden metin kodlayıcısını ve erişilebilir vektör deposunu kullanır. Model kimliği, ön işleme revision’ı ve 512 boyut bilgisi ortak sözleşmeyle denetlenir [12].')
-p('WorkManager işi benzersiz adla KEEP politikası kullanır; iş sürerken yinelenen istek mevcut işi korur [10]. Bekleyen fotoğraflar her taramada katalog ve vektörlerden yeniden hesaplanır. İptal veya hata öncesinde tamamlanan fotoğraf transaction’ları saklanır. Sonraki çalıştırma kalan fotoğrafları belirler [12].')
-p('Her görsel veya metin adaptörü kendi ONNX oturumunun sahibidir. Dosya yükleme ve çıkarım ana iş parçacığı dışında yürütülür. Ekranın mevcut sorgu yolu adaptörü gönderim başına açıp kapatır; model kurulumu geliştirme aracıyla cihazın özel dosya alanına yapılır [12].')
-new_page()
+heading('1.2.2. Yazılım bileşen (component) çizeneği', 2)
+p('Uygulama iki modülden oluşur. app modülü Android\'e özgü kodları içerir. core modülü ise arama mantığını '
+  'içerir ve Android\'den bağımsız olarak test edilebilir. Bileşenler ve kullanılan teknolojiler Şekil 2\'de '
+  'gösterilmiştir. Arayüz Jetpack Compose ile yazılmıştır. Fotoğraflara Android\'in MediaStore servisi üzerinden '
+  'erişilir [8]. Vektörler, etiketler ve tarih bilgileri Room kütüphanesiyle SQLite veritabanında saklanır [9]. '
+  'İndeksleme arka planda WorkManager ile yürütülür [10]. Modeller ONNX Runtime ile çalıştırılır [11].')
+figure(component_diagram(), 'Yazılım bileşen çizeneği (oklar kullanan bileşenden kullanılan bileşene yöneliktir)')
+p('İndeksleme sırasında galeri taranır ve yeni ya da değişmiş fotoğraflar bulunur. Her fotoğrafın vektörü ve en '
+  'olası beş Türkçe etiketi veritabanına yazılır. Arama sırasında önce sorgudaki zaman ifadesi ayrılır. Ardından '
+  'metin kodlayıcısı sorgunun vektörünü üretir. Bellekte tutulan indeks bu vektöre göre sıralanır. Modeller '
+  'uygulama paketinin içindedir ve kopyalanmadan doğrudan okunur.')
 
-# Body page 7.
-h('2. Özgünlük')
-h('2.1. Geliştirilen yöntemlerin özgünlüğe katkısı')
-p('Çalışmanın katkısı, hazır görsel-metin modellerinin Türkçe istem, kalıcı mobil indeks ve erişim yönetimiyle birleştirilmesi ve bu davranışların ölçülmesidir. Model mimarisine yeni bir öğrenme yöntemi eklenmedi. Özgünlük, ödevde tanımlanan ön analiz ve arama sırasında fotoğrafları yeniden analiz etmeme koşulları üzerinden değerlendirildi [1-5, 12].')
-p('Ön indeksleme aşamasında görsel bir kez açılır, EXIF yönü düzeltilir, RGB ön işleme ve CLIP projeksiyonuyla 512 boyutlu temsil üretilir. Normalize Float32 vektör 2.048 bayt ham veri oluşturur. Room kaydı fotoğraf URI’si, model kimliği ve revision ile ilişkilendirilir. Katalog ve vektör yazımı tek transaction içinde tamamlanır [12].')
-p('Artımlı planda yeni fotoğraf, boyut/zaman değişimi veya güncel model vektörünün eksikliği kodlama işi üretir. Ad değişikliği tek başına yeniden analiz sebebi sayılmaz. Fotoğraf kodlanmadan önce ve sonra metadata karşılaştırılır; işlem sırasında değişen kaynak için kayıt tamamlanmaz. Bozuk seçili model vektöründe okuma veri bütünlüğü hatasıyla durur ve kayıt korunur [12].')
-table([
-    ['Ödev ölçütü', 'Çalışan davranış', 'Ölçülen kanıt'],
-    ['Fotoğrafları önceden analiz etme', 'Kalıcı 512 boyutlu görsel indeks', '200 fotoğrafın ilk indeksi oluşturuldu.'],
-    ['Değişmeyeni yeniden kodlamama', 'Üç artımlı yenileme', 'Her yenilemede 0 kodlama.'],
-    ['Aramada görsel analizini tekrarlamama', 'Metin çıkarımı ve kayıtlı vektör sıralaması', '45 sorgu ve 90 çekirdek örneğinde 0 ek görsel encoder çağrısı.'],
-    ['Tek değişikliği işleme', 'Değişmiş kaynak için artımlı iş', 'Yalnız 1 fotoğraf yeniden kodlandı.'],
-], [131, 166, W - 297])
-p('Tablo 4. Özgünlük koşullarının uygulama ve deneyle ilişkilendirilmesi [12].', caption)
-p('Arama sırasında ML Kit veya çeviri servisi çağrısı kullanılmaz. Sorgu anında yerel metin çıkarımı yapılır; galeri yeniden listelenirken görüntü pikselleri kodlanmaz. Model dosyaları cihazda hazır olduğunda çıkarım ve sıralama yereldir. İlk model edinimi, bu çalışma zamanı davranışından ayrı bir kurulum adımıdır [12].')
-p('Benzerlik, L2 normalize vektörlerin iç çarpımıyla hesaplanır. Kesin top-k için öncelik kuyruğu kullanılır. N fotoğraf ve D boyut için zaman maliyeti O(ND + N log K), yüklü vektör belleği O(ND)’dir. D burada 512’dir. Bu prototipin büyük galeri sınırları ayrıca ölçülmelidir [12].')
-new_page()
+# ---------------------------------------------------------------- 2. originality
 
-# Body page 8.
-h('3. Proje takvimi')
-h('3.1. Kilometre taşları ve hedef tarihler')
-p('Aşağıdaki aralıklar başlangıç planındaki hedefleri gösterir. Durum sütunu rapor hazırlanırken gözlenen tamamlanmayı belirtir; hedef aralıkları gerçekleşmiş çalışma tarihleri olarak yorumlanmamalıdır. 27 Aralık 2026, kullanıcı tarafından belirlenen planlama hedefidir. Resmî ders teslim tarihi olarak doğrulanmamıştır [12].')
-table([
-    ['Hedef aralık', 'Kilometre taşı', 'Durum'],
-    ['23-26 Kasım 2026', 'Türkçe model yaklaşımı ve deney protokolü', 'Tamamlandı'],
-    ['27 Kasım-3 Aralık 2026', 'Görsel/metin kodlayıcı doğrulaması', 'Tamamlandı'],
-    ['4-10 Aralık 2026', 'Kalıcı indeks ve WorkManager', 'Tamamlandı'],
-    ['11-16 Aralık 2026', 'Erişilebilir Türkçe arama ekranı', 'Tamamlandı'],
-    ['17-21 Aralık 2026', 'Değerlendirme verisi ve cihaz ölçümleri', 'Tamamlandı'],
-    ['22-25 Aralık 2026', 'Rapor yazımı ve çizimler', 'Bu raporla hazırlandı'],
-    ['26 Aralık 2026', 'Son içerik ve teslim kontrolü', 'Planlandı'],
-    ['27 Aralık 2026', 'Planlama hedefi / teslim payı', 'Planlandı'],
-], [128, 222, W - 350])
-p('Geliştirme, atomik görevler üzerinden ilerledi. Sürüm sabitleme, kodlayıcı uyumu, Room round-trip, tek fotoğraf kaydı, artımlı iş listesi, WorkManager ve arama ekranı ayrı doğrulandı. Deney girdileri dondurulduktan sonra kalite ve fiziksel cihaz ölçümleri gerçekleştirildi. Kaynak kodu ve makine tarafından okunabilir sonuçlar Git deposunda tutulur [12].')
-h('Kalan sınırlamalar ve geliştirme yönleri')
-p('AI etiketlerinin bağımsız insan değerlendiricilerce yeniden incelenmesi, farklı telefonlarda ölçüm ve daha büyük galeri deneyi çalışmanın geçerliğini güçlendirecektir. XM3600 doğal fotoğraflarından elde edilen sonuçlar ekran görüntüsü, belge, bulanık fotoğraf veya yoğun tekrar içeren kişisel galerilere doğrudan genellenemez [6, 12].')
-p('Aynı dosya boyutu ve değişiklik zamanı korunarak yapılan içerik değişimleri mevcut parmak iziyle saptanamaz. Ön işleme, doğrulanan sRGB PNG/JPEG ve boyut sınırlarıyla çalışır. Genel kullanıcıya yönelik model edinme/kurulum ekranı ve dağıtım paketi olgunlaştırılmalıdır. Mevcut model dosyaları Git’e ve APK’ya gömülmeden geliştirme aracıyla kurulmaktadır [12].')
-p('Son değerlendirmede kalite, gecikme, bellek ve veri bütünlüğü birlikte ele alınmalıdır. B2’nin Recall@10 sonucu olumlu bir kullanım göstergesidir; ilk beş sonuçta B0’ın daha yüksek Hit değeri vermesi ve etiket sınırlaması da raporun bulgularının parçasıdır. Bu nedenle sonuç, belirli veri ve cihaz koşullarında doğrulanmış bir prototip olarak sunulmaktadır [12].')
-new_page()
+heading('2. Özgünlük', 0)
+heading('2.1. Çözüm için geliştirilen yöntemler ve özgünlüğe katkısı', 1)
+p('Projenin özgün yönü hazır modellerin Türkçeye uyarlanmış bir indeks ve tamamen çevrimdışı çalışan bir arama '
+  'ile birleştirilmesidir. Ödevde belirtilen iki özgünlük ölçütü aşağıda açıklanmıştır.')
+p('<i>(a) Fotoğrafların önceden analiz edilerek Türkçe istemlerle eşleştirilebilen bir indeks '
+  'oluşturulması.</i> Her fotoğraf yalnızca bir kez incelenir. İnceleme sonunda veritabanına üç bilgi yazılır. '
+  'Bunlar fotoğrafın 512 sayılık vektörü, 260 Türkçe kavram arasından en olası beş etiket ve çekim tarihidir. '
+  'Etiketler Türkçe ek kuralları sayesinde sorgudaki sözcüklerle eşleşir. Vektör ise sözlükte bulunmayan serbest '
+  'anlatımları karşılar. Değişmeyen fotoğraflar tekrar incelenmez.')
+p('<i>(b) Arama sırasında ML Kit gibi araçların dinamik kullanımına ihtiyaç duyulmaması.</i> Arama sırasında '
+  'fotoğraflar yeniden incelenmez ve görsel model hiç yüklenmez. ML Kit gibi bir araç ya da internet servisi de '
+  'kullanılmaz. Yalnızca yazılan Türkçe sorgu telefonda vektöre dönüştürülür. Önceki sürümle yapılan telefon '
+  'deneyinde 45 sorgu boyunca görsel modelin hiç çalışmadığı ölçülmüştür [12]. "Dün" ya da "geçen ay" gibi '
+  'yalnızca tarih içeren sorgular ise hiçbir model çalıştırılmadan yanıtlanır. Bu ölçütlerin uygulamadaki '
+  'karşılıkları Tablo 7\'de özetlenmiştir.')
+table('Özgünlük ölçütlerinin uygulamadaki karşılıkları', [
+    ['Ölçüt', 'Uygulamadaki karşılığı', 'Doğrulama'],
+    ['Önceden oluşturulan indeks', 'Vektör, Türkçe etiketler ve çekim tarihi', '200 fotoğraf indekslendi'],
+    ['Yalnızca yeni fotoğrafların işlenmesi', 'Değişmeyen fotoğraf tekrar incelenmez', 'Tekrarlanan taramada yeniden inceleme yapılmadı'],
+    ['Aramada fotoğraf analizi yapılmaması', 'Yalnızca sorgu metni işlenir', 'Görsel model hiç çalışmadı'],
+    ['Türkçe ek yapısına uyum', 'Kök bulma ve ek kuralları', 'Birim testleri'],
+    ['Türkçe etiket desteği', 'Vektör benzerliği ve etiket olasılığı birlikte', 'nDCG@10 0,613\'ten 0,632\'ye çıktı'],
+], [W * 0.31, W * 0.36, W * 0.33])
+p('Arama süresi galerideki fotoğraf sayısıyla doğru orantılı olarak artar. 200 fotoğraflık indeks yaklaşık '
+  '0,4 MB yer kaplar. On binlerce fotoğraf içeren galeriler için daha hızlı arama yöntemlerinin ayrıca denenmesi '
+  'gerekecektir.')
 
-# Body page 9.
-h('4. Referanslar')
+# ---------------------------------------------------------------- 3. calendar
+
+heading('3. Proje takvimi', 0)
+heading('3.1. Kilometre taşları ve tarihleri', 1)
+p('Projenin kilometre taşları Tablo 8\'de verilmiştir. Tamamlanan adımların tarihleri proje kayıtlarından '
+  'alınmıştır [12]. Proje 22 Aralık 2026 tarihinde raporuyla birlikte teslim edilmiştir.')
+table('Proje kilometre taşları', [
+    ['Tarih', 'Kilometre taşı', 'Durum'],
+    ['23 Ekim 2026', 'Proje konusunun incelenmesi ve literatür taraması', 'Tamamlandı'],
+    ['26 Ekim 2026', 'Uygulama iskeleti, galeri izinleri ve arayüz', 'Tamamlandı'],
+    ['23 Kasım 2026', 'Model seçimi ve kodlayıcıların telefonda doğrulanması', 'Tamamlandı'],
+    ['4–5 Aralık 2026', 'Fotoğrafların arka planda indekslenmesi ve erişim izinleri', 'Tamamlandı'],
+    ['7–8 Aralık 2026', 'Test verisinin hazırlanması, Türkçe arama ekranı ve telefon ölçümleri', 'Tamamlandı'],
+    ['18 Aralık 2026', 'Türkçe etiket desteği, tarih sorguları ve hız iyileştirmeleri', 'Tamamlandı'],
+    ['19–21 Aralık 2026', 'Raporun hazırlanması', 'Tamamlandı'],
+    ['22 Aralık 2026', 'Proje ve raporun teslimi', 'Tamamlandı'],
+], [W * 0.22, W * 0.60, W * 0.18], keep=False)
+
+# ---------------------------------------------------------------- 4. references
+
+heading('4. Referanslar', 0)
+access = 'Erişim: 18 Aralık 2026.'
 references = [
-    ('Radford, A. ve diğerleri (2021). Learning Transferable Visual Models From Natural Language Supervision.', 'https://arxiv.org/abs/2103.00020', 'arXiv:2103.00020'),
-    ('Reimers, N. ve Gurevych, I. (2020). Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation.', 'https://arxiv.org/abs/2004.09813', 'arXiv:2004.09813'),
-    ('Sentence Transformers. clip-ViT-B-32-multilingual-v1 model kartı. Projede sabit revision 58edf8ca kullanılmıştır.', 'https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1', 'Hugging Face model kaydı'),
-    ('Sentence Transformers. clip-ViT-B-32 görsel model kaydı. Projede sabit revision 327ab672 kullanılmıştır.', 'https://huggingface.co/sentence-transformers/clip-ViT-B-32', 'Hugging Face model kaydı'),
-    ('greyovo. PicQuery kaynak deposu. İncelenen commit ba83267b06d48b11fc991d9d37a5dd186fa1c477.', 'https://github.com/greyovo/PicQuery/tree/ba83267b06d48b11fc991d9d37a5dd186fa1c477', 'GitHub / PicQuery'),
-    ('Thapliyal, A., Pont-Tuset, J., Chen, X. ve Soricut, R. (2022). Crossmodal-3600: A Massively Multilingual Multimodal Evaluation Dataset. EMNLP. Veri ve atıf dosyaları.', 'https://google.github.io/crossmodal-3600/', 'XM3600 proje sayfası'),
-    ('Young, P., Lai, A., Hodosh, M. ve Hockenmaier, J. (2014). From Image Descriptions to Visual Denotations: New Similarity Metrics for Semantic Inference over Event Descriptions. Flickr30k veri kaydı.', 'https://shannon.cs.illinois.edu/DenotationGraph/', 'Flickr30k kaynak projesi'),
-    ('Android Developers. Access media files from shared storage. MediaStore ve ContentResolver belgeleri.', 'https://developer.android.com/training/data-storage/shared/media', 'Android / MediaStore'),
-    ('Android Developers. Save data in a local database using Room. Projede kullanılan Room sürümü 2.8.5’tir.', 'https://developer.android.com/training/data-storage/room', 'Android / Room'),
-    ('Android Developers. Managing work. Benzersiz iş ve çakışma politikaları; projede WorkManager 2.10.1.', 'https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work', 'Android / WorkManager'),
-    ('ONNX Runtime. Mobile image recognition on Android. Projede kullanılan Android runtime sürümü 1.23.2.', 'https://onnxruntime.ai/docs/tutorials/mobile/deploy-android.html', 'ONNX Runtime / Android'),
-    ('Teber, Ö. GaleriAra kaynak kodu ve deney kayıtları. Commit 22a46d0. A05-A15 doğrulamaları, evaluation/a14 ve evaluation/a15 veri/sonuç kayıtları.', 'https://github.com/ozkanteberr/galeride-ara/tree/22a46d0', 'GitHub / GaleriAra'),
+    'A. Radford vd., "Learning transferable visual models from natural language supervision," <i>Proc. 38th Int. Conf. on Machine Learning (ICML)</i>, 2021, ss. 8748–8763.',
+    'N. Reimers ve I. Gurevych, "Making monolingual sentence embeddings multilingual using knowledge distillation," <i>Proc. Conf. on Empirical Methods in Natural Language Processing (EMNLP)</i>, 2020, ss. 4512–4525.',
+    f'Sentence Transformers, "clip-ViT-B-32-multilingual-v1," Hugging Face model kartı. [Çevrimiçi]. https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1. {access}',
+    f'Sentence Transformers, "clip-ViT-B-32," Hugging Face model kartı. [Çevrimiçi]. https://huggingface.co/sentence-transformers/clip-ViT-B-32. {access}',
+    f'greyovo, "PicQuery: Search your local pictures with natural language," GitHub deposu. [Çevrimiçi]. https://github.com/greyovo/PicQuery. {access}',
+    'A. V. Thapliyal, J. Pont-Tuset, X. Chen ve R. Soricut, "Crossmodal-3600: A massively multilingual multimodal evaluation dataset," <i>Proc. Conf. on Empirical Methods in Natural Language Processing (EMNLP)</i>, 2022.',
+    'P. Young, A. Lai, M. Hodosh ve J. Hockenmaier, "From image descriptions to visual denotations: New similarity metrics for semantic inference over event descriptions," <i>Transactions of the Association for Computational Linguistics</i>, c. 2, ss. 67–78, 2014.',
+    f'Android Developers, "Access media files from shared storage." [Çevrimiçi]. https://developer.android.com/training/data-storage/shared/media. {access}',
+    f'Android Developers, "Save data in a local database using Room." [Çevrimiçi]. https://developer.android.com/training/data-storage/room. {access}',
+    f'Android Developers, "Support for long-running workers." [Çevrimiçi]. https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running. {access}',
+    f'ONNX Runtime, "Mobile tutorials: Android." [Çevrimiçi]. https://onnxruntime.ai/docs/tutorials/mobile/. {access}',
+    'Ö. Teber, "Galeride Ara: Kaynak kod ve deney kayıtları," GitHub deposu, 2026. [Çevrimiçi]. https://github.com/ozkanteberr/galeride-ara.',
+    'K. Oflazer, "Two-level description of Turkish morphology," <i>Literary and Linguistic Computing</i>, c. 9, sy. 2, ss. 137–148, 1994.',
 ]
-for index, (text, url, label) in enumerate(references, 1):
-    story.append(Paragraph(f'[{index}] {escape(text)}<br/><link href="{escape(url)}" color="black">{escape(url)}</link>.', refs))
+for index, text in enumerate(references, 1):
+    story.append(Paragraph(f'[{index}]&nbsp;&nbsp;{text}', reference))
+
 
 def page(canvas, document):
+    # The template numbers every page, the cover included.
     canvas.saveState()
-    number = document.page
-    canvas.bookmarkPage(f'page{number}')
-    if number > 2:
-        canvas.setFont('TNR-Italic', 12)
-        canvas.drawString(64, A4[1] - 36, 'GaleriAra - Ön Rapor')
     canvas.setFont('TNR', 12)
-    canvas.drawCentredString(A4[0] / 2, 30, str(number))
+    canvas.drawCentredString(A4[0] / 2, 1.3 * cm, str(document.page))
     canvas.restoreState()
 
+
 args.output.parent.mkdir(parents=True, exist_ok=True)
-document = SimpleDocTemplate(str(args.output), pagesize=A4, leftMargin=64, rightMargin=64,
-    topMargin=64, bottomMargin=54, title='GaleriAra - Türkçe İstem Kullanarak Galeride Fotoğraf Arama',
-    author='Özkan TEBER', subject='Mobil Programlama Dersi Dönem Projesi Ön Raporu')
-document.build(story, onFirstPage=page, onLaterPages=page)
-print(args.output)
+document = ReportTemplate(str(args.output), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=MARGIN,
+                          bottomMargin=MARGIN, title='Türkçe İstem Kullanarak Galeride Fotoğraf Arama - Ön Rapor',
+                          author='Özkan TEBER', subject='Mobil Programlama Dersi Dönem Projesi Ön Raporu')
+document.multiBuild(story, onFirstPage=page, onLaterPages=page)
+print(args.output, 'pages:', document.page)
