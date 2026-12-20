@@ -433,7 +433,7 @@ p('Sonucun ekrana gelme süresindeki büyük fark metin modelinin aramalar aras�
   'gerektiğinde boşaltıp dosyadan yeniden okuyabilir. Telefonda üretilen sıralamalar da aynı kaliteyi vermiştir '
   f'(nDCG@10 {num(cur["test_quality"]["ndcg@10"], 3)}).')
 p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri, '
-  'sıralama ve benzer fotoğraf araması için 27 birim testi yazılmıştır. Ek dosya gerektirmeyen 45 cihaz testi '
+  'sıralama ve benzer fotoğraf araması için 28 birim testi yazılmıştır. Ek dosya gerektirmeyen 45 cihaz testi '
   'emülatörde başarılı olmuştur. Telefon ölçümleri ise ayrı ölçüm testleriyle yapılmıştır. Veritabanı yeni sürüme geçerken '
   'kayıtlı verilerin korunduğu da ayrı bir testle doğrulanmıştır.')
 p('Deney sonuçlarının güvenilirliğini etkileyebilecek üç durum vardır. Birincisi doğru cevapları belirleyen '
