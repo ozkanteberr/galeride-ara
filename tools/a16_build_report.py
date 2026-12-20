@@ -310,8 +310,8 @@ p('CLIP\'in metin kodlayıcısı yalnızca İngilizce metinlerle eğitildiği i�
   'dönüştürür. Projede bu yöntemle hazırlanmış ve açık lisansla yayımlanmış hazır bir model çifti [3], [4] '
   'kullanılmıştır. Yeni bir model eğitilmemiştir. Açık kaynaklı PicQuery uygulaması [5] ise CLIP ile galeri '
   'aramasının Android üzerinde nasıl yapılabileceğini gösterdiği için incelenmiştir.')
-p('Literatürde ve hazır araçlarda başka yollar da vardır. Google ML Kit [6] fotoğraflara sabit bir listeden '
-  'İngilizce etiketler verir. BLIP [7] gibi modeller fotoğraf için bir açıklama cümlesi üretir ve arama bu '
+p('Literatürde ve hazır araçlarda başka yollar da vardır. Google ML Kit [6] fotoğraflara 400\'den fazla '
+  'etiketlik sabit bir listeden İngilizce etiketler verir. BLIP [7] gibi modeller fotoğraf için bir açıklama cümlesi üretir ve arama bu '
   'cümlelerde yapılabilir. MobileCLIP [8] ise CLIP\'in telefonlar için küçültülmüş bir hâlidir. Adaylar dört '
   'ölçüte göre karşılaştırılmıştır: Türkçe serbest metni anlama, renk, eylem ve ilişki gibi ayrıntıları '
   'yakalama, telefonda internetsiz çalışma ve aramanın fotoğrafları yeniden incelemeden yapılabilmesi. Son '
@@ -320,7 +320,7 @@ p('Literatürde ve hazır araçlarda başka yollar da vardır. Google ML Kit [6]
 table('İncelenen aday yöntemlerin aynı ölçütlerle karşılaştırılması', [
     ['Yöntem', 'Türkçe serbest metin', 'Renk, eylem, ilişki', 'Telefonda, internetsiz', 'Karar'],
     ['Dosya adı, klasör ve tarihe göre arama', 'Hayır', 'Hayır', 'Evet', 'Yalnızca tarih süzgeci olarak kullanıldı'],
-    ['Nesne etiketleme (ML Kit) [6] ve Türkçe sözlük', 'Kısmen, sabit etiket listesi', 'Hayır', 'Evet', 'Elendi'],
+    ['Nesne etiketleme (ML Kit) [6] ve Türkçe sözlük', 'Kısmen, sabit etiket listesi', 'Az sayıda eylem; renk ve ilişki yok', 'Evet', 'Elendi'],
     ['Açıklama üretme (BLIP) [7] ve metin araması', 'Çeviri gerekir', 'Evet', 'Zor, model büyük', 'Elendi'],
     ['Türkçeden İngilizceye çeviri ve CLIP [1]', 'Çeviri gerekir', 'Evet', 'Ek çeviri modeli gerekir', 'Elendi'],
     ['Küçük CLIP (MobileCLIP) [8]', 'Hayır, yalnızca İngilizce', 'Evet', 'Evet, hızlı', 'Türkçe desteği yok, ileriye bırakıldı'],
@@ -572,11 +572,11 @@ references = [
     f'greyovo, "PicQuery: Search your local pictures with natural language," GitHub deposu. [Çevrimiçi]. https://github.com/greyovo/PicQuery. {access}',
     f'Google, "Image labeling," ML Kit belgeleri. [Çevrimiçi]. https://developers.google.com/ml-kit/vision/image-labeling. {access2}',
     'J. Li, D. Li, C. Xiong ve S. Hoi, "BLIP: Bootstrapping language-image pre-training for unified vision-language understanding and generation," <i>Proc. 39th Int. Conf. on Machine Learning (ICML)</i>, 2022, ss. 12888–12900.',
-    'P. K. A. Vasu, H. Pouransari, F. Faghri, R. Vemulapalli ve O. Tuzel, "MobileCLIP: Fast image-text models through multi-modal reinforced training," <i>Proc. IEEE/CVF Conf. on Computer Vision and Pattern Recognition (CVPR)</i>, 2024.',
+    'P. K. A. Vasu, H. Pouransari, F. Faghri, R. Vemulapalli ve O. Tuzel, "MobileCLIP: Fast image-text models through multi-modal reinforced training," <i>Proc. IEEE/CVF Conf. on Computer Vision and Pattern Recognition (CVPR)</i>, 2024, ss. 15963–15974.',
     f'ONNX Runtime, "Mobile tutorials: Android." [Çevrimiçi]. https://onnxruntime.ai/docs/tutorials/mobile/. {access}',
     'K. Oflazer, "Two-level description of Turkish morphology," <i>Literary and Linguistic Computing</i>, c. 9, sy. 2, ss. 137–148, 1994.',
     'A. V. Thapliyal, J. Pont-Tuset, X. Chen ve R. Soricut, "Crossmodal-3600: A massively multilingual multimodal evaluation dataset," <i>Proc. Conf. on Empirical Methods in Natural Language Processing (EMNLP)</i>, 2022.',
-    'M. E. Ünal, B. Çıtamak, S. Yağcıoğlu, A. Erdem, E. Erdem, N. İkizler Cinbiş ve R. Çakıcı, "TasvirEt: Görüntülerden otomatik Türkçe açıklama oluşturma için bir denektaşı veri kümesi," <i>24. Sinyal İşleme ve İletişim Uygulamaları Kurultayı (SIU)</i>, 2016.',
+    'M. E. Ünal, B. Çıtamak, S. Yağcıoğlu, A. Erdem, E. Erdem, N. İkizler Cinbiş ve R. Çakıcı, "TasvirEt: Görüntülerden otomatik Türkçe açıklama oluşturma için bir denektaşı veri kümesi," <i>24. Sinyal İşleme ve İletişim Uygulamaları Kurultayı (SIU)</i>, Zonguldak, 2016, ss. 1977–1980.',
     f'Ö. Teber, "Galeride Ara: Kaynak kod ve deney kayıtları," GitHub deposu, 2026. [Çevrimiçi]. https://github.com/ozkanteberr/galeride-ara. {access2}',
     'K. Järvelin ve J. Kekäläinen, "Cumulated gain-based evaluation of IR techniques," <i>ACM Transactions on Information Systems</i>, c. 20, sy. 4, ss. 422–446, 2002.',
     f'Android Developers, "Access media files from shared storage." [Çevrimiçi]. https://developer.android.com/training/data-storage/shared/media. {access}',
