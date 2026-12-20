@@ -546,7 +546,7 @@ p('Arama süresi fotoğraf sayısıyla doğru orantılı artar. 200 fotoğraflı
 heading('3. Proje takvimi', 0)
 heading('3.1. Kilometre taşları ve tarihleri', 1)
 p('Projenin kilometre taşları Tablo 8\'de verilmiştir. Tamamlanan adımların tarihleri proje deposundaki '
-  'kayıtlardan alınmıştır [13]. Proje 22 Aralık 2026 tarihinde raporuyla birlikte teslim edilecektir.')
+  'kayıtlardan alınmıştır [13]. Proje 20 Aralık 2026 tarihinde raporuyla birlikte teslim edilmiştir.')
 table('Proje kilometre taşları', [
     ['Tarih', 'Kilometre taşı', 'Durum'],
     ['23 Ekim 2026', 'Proje konusunun incelenmesi ve literatür taraması', 'Tamamlandı'],
@@ -556,7 +556,7 @@ table('Proje kilometre taşları', [
     ['7–8 Aralık 2026', 'Test verisinin hazırlanması, Türkçe arama ekranı ve telefon ölçümleri', 'Tamamlandı'],
     ['18 Aralık 2026', 'Türkçe etiket desteği, tarih sorguları ve hız iyileştirmeleri', 'Tamamlandı'],
     ['19–20 Aralık 2026', 'Benzer fotoğraf araması, kısa sorgu iyileştirmesi, kalıcı duraklatma, telefon ölçümleri ve rapor', 'Tamamlandı'],
-    ['22 Aralık 2026', 'Proje ve raporun teslimi', 'Planlandı'],
+    ['20 Aralık 2026', 'Proje ve raporun teslimi', 'Tamamlandı'],
 ], [W * 0.22, W * 0.60, W * 0.18], keep=False)
 
 # ---------------------------------------------------------------- 4. references
