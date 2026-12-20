@@ -10,6 +10,8 @@ data class GalleryUiState(
     val photos: List<PhotoEntity> = emptyList(),
     val loading: Boolean = false,
     val query: String = "",
+    /** Set while the shown results are "photos similar to this one" instead of a text search. */
+    val similarTo: PhotoEntity? = null,
     val searching: Boolean = false,
     val outcome: SearchOutcome? = null,
     val showMore: Boolean = false,

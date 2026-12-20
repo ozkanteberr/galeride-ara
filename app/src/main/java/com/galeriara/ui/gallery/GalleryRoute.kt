@@ -34,7 +34,7 @@ fun GalleryRoute() {
     val viewModel: GalleryViewModel = viewModel(factory = viewModelFactory {
         initializer {
             GalleryViewModel(application.gallery::refresh, { application.search.search(it) }, { application.search.topTags() },
-                application.gallery.photos)
+                application.gallery.photos, { application.search.similarTo(it) })
         }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -103,5 +103,6 @@ fun GalleryRoute() {
         onSearchFor = viewModel::searchFor,
         onToggleMore = viewModel::toggleMore,
         photoTags = { application.search.tagsFor(it) },
+        onFindSimilar = viewModel::searchSimilar,
     )
 }

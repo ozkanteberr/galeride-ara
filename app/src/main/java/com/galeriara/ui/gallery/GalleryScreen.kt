@@ -11,11 +11,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.galeriara.data.GalleryAccess
+import com.galeriara.data.PhotoEntity
 import com.galeriara.data.models.ModelState
 import com.galeriara.data.search.SearchOutcome
 import com.galeriara.ui.gallery.components.*
@@ -42,6 +45,7 @@ fun GalleryScreen(
     onSearchFor: (String) -> Unit = { onQueryChange(it); onSearch() },
     onToggleMore: () -> Unit = {},
     photoTags: suspend (String) -> List<String> = { emptyList() },
+    onFindSimilar: ((PhotoEntity) -> Unit)? = null,
 ) {
     var selectedUri by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -157,12 +161,23 @@ fun GalleryScreen(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             Surface(color = colors.primaryContainer, shape = RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp),
                                 modifier = Modifier.widthIn(max = 310.dp)) {
-                                Text(state.query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp))
+                                val source = state.similarTo
+                                if (source != null) {
+                                    Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        coil.compose.AsyncImage(model = source.uri, contentDescription = "Kaynak fotoğraf",
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)))
+                                        Text("Bu fotoğrafa benzeyenler", style = MaterialTheme.typography.bodyLarge,
+                                            modifier = Modifier.padding(horizontal = 12.dp))
+                                    }
+                                } else {
+                                    Text(state.query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp))
+                                }
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(GalleryIcons.Photo, null, Modifier.size(21.dp), tint = colors.primary)
-                            Text("Arama sonuçları", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 9.dp))
+                            Text(if (state.similarTo != null) "Benzer fotoğraflar" else "Arama sonuçları", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 9.dp))
                             TextButton(onClick = { onQueryChange("") }) { Text("Galeriye dön") }
                         }
                         if (outcome != null) SearchSummary(outcome)
@@ -266,6 +281,7 @@ fun GalleryScreen(
     }
     selectedUri?.takeIf { uri -> previewPhotos.any { it.uri == uri } }?.let { uri ->
         PhotoPreviewDialog(previewPhotos, uri, onPhotoChange = { selectedUri = it }, onDismiss = { selectedUri = null },
+            onFindSimilar = onFindSimilar?.let { find -> { photo: PhotoEntity -> selectedUri = null; find(photo) } },
             details = { photo ->
                 val tags = runCatching { photoTags(photo.uri) }.getOrDefault(emptyList())
                 listOfNotNull(

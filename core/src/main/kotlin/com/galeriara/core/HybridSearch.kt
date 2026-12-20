@@ -44,6 +44,21 @@ object HybridRanker {
     }
 }
 
+/**
+ * "Find similar photos": the stored vector of the chosen photo is the query, so nothing is analysed again
+ * and no model is loaded. Tags the two photos share are reported for display; they do not change the order.
+ */
+object SimilarPhotos {
+    /**
+     * Shows photos within 0.08 of the closest one. Measured on A14 with "both clearly match the same query"
+     * as similarity: never empty, 6.9 photos on average (tools/similar_photos.py, evaluation/similar_photos.json).
+     */
+    val FILTER = RelevanceFilter(minimumSimilarity = -1f, maximumDropFromBest = 0.08f)
+
+    fun rank(target: TaggedPhoto, photos: List<TaggedPhoto>, limit: Int): List<RankedPhoto> =
+        HybridRanker.rank(target.embedding, photos.filter { it.uri != target.uri }, target.tags.keys.toList(), limit, tagWeight = 0f)
+}
+
 /** Splits ranked candidates into confident matches and the remaining, less similar candidates. */
 data class SearchSplit(val best: List<RankedPhoto>, val more: List<RankedPhoto>)
 

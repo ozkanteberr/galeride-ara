@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.galeriara.data.GalleryAccess
 import com.galeriara.data.LabelCount
 import com.galeriara.data.PhotoEntity
+import com.galeriara.data.search.PhotoNotIndexedException
 import com.galeriara.data.search.SearchOutcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -23,6 +24,8 @@ class GalleryViewModel(
     private val loadTopTags: suspend () -> List<LabelCount> = { emptyList() },
     /** Scans made elsewhere (MediaStore observer, indexing worker) also update the grid. */
     photoUpdates: Flow<List<PhotoEntity>?> = emptyFlow(),
+    /** "Find similar photos" with the stored vector of a photo. */
+    private val findSimilar: suspend (PhotoEntity) -> SearchOutcome = { throw UnsupportedOperationException() },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(GalleryUiState())
     val state = mutableState.asStateFlow()
@@ -38,9 +41,11 @@ class GalleryViewModel(
     }
 
     fun editQuery(query: String) {
-        if (query == state.value.query) return
+        if (query == state.value.query && state.value.similarTo == null) return
         searchJob?.cancel()
-        mutableState.update { it.copy(query = query, outcome = null, showMore = false, searchError = null, searching = false) }
+        mutableState.update {
+            it.copy(query = query, similarTo = null, outcome = null, showMore = false, searchError = null, searching = false)
+        }
     }
 
     /** Fills the field and searches at once (suggestion and tag chips). */
@@ -54,10 +59,24 @@ class GalleryViewModel(
     fun submit() {
         val current = state.value
         if (current.query.isBlank() || current.searching || current.access == GalleryAccess.DENIED) return
-        mutableState.update { it.copy(searching = true, outcome = null, showMore = false, searchError = null) }
+        mutableState.update { it.copy(similarTo = null, searching = true, outcome = null, showMore = false, searchError = null) }
+        launchSearch { search(current.query.trim()) }
+    }
+
+    /** Shows the photos that look like [photo] (button in the photo preview). */
+    fun searchSimilar(photo: PhotoEntity) {
+        if (state.value.access == GalleryAccess.DENIED) return
+        searchJob?.cancel()
+        mutableState.update {
+            it.copy(query = "", similarTo = photo, searching = true, outcome = null, showMore = false, searchError = null)
+        }
+        launchSearch { findSimilar(photo) }
+    }
+
+    private fun launchSearch(block: suspend () -> SearchOutcome) {
         searchJob = viewModelScope.launch {
             try {
-                val outcome = search(current.query.trim())
+                val outcome = block()
                 ensureActive()
                 // No confident match: show the nearest candidates directly instead of an empty page.
                 mutableState.update { it.copy(searching = false, outcome = outcome, showMore = outcome.best.isEmpty()) }
@@ -66,6 +85,7 @@ class GalleryViewModel(
             } catch (failure: Exception) {
                 ensureActive()
                 val message = when (failure) {
+                    is PhotoNotIndexedException -> "Bu fotoğraf henüz aramaya hazırlanmadı. Hazırlık bitince yeniden deneyin."
                     is java.io.FileNotFoundException -> "Metin modeli hazır değil. Model kurulumu bitince yeniden deneyin."
                     is SecurityException -> "Galeri izni değişti. Erişim ayarlarını kontrol edin."
                     else -> "Arama tamamlanamadı. Lütfen yeniden deneyin."
@@ -108,8 +128,11 @@ class GalleryViewModel(
             reloadTags()
             val current = state.value
             if (current.outcome != null && !current.searching) {
-                runCatching { search(current.query.trim()) }.getOrNull()?.let { outcome ->
-                    mutableState.update { if (it.query == current.query) it.copy(outcome = outcome) else it }
+                val similar = current.similarTo
+                runCatching { if (similar != null) findSimilar(similar) else search(current.query.trim()) }.getOrNull()?.let { outcome ->
+                    mutableState.update {
+                        if (it.query == current.query && it.similarTo == similar) it.copy(outcome = outcome) else it
+                    }
                 }
             }
         }

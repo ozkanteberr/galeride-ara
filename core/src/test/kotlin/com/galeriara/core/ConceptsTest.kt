@@ -47,6 +47,20 @@ class ConceptsTest {
             HybridRanker.rank(query, listOf(far, best, close), emptyList(), limit = 3).map { it.uri })
     }
 
+    @Test fun similarPhotosUseTheStoredVectorAndSkipThePhotoItself() {
+        val source = TaggedPhoto("source", Embedding(model, floatArrayOf(1f, 0f, 0f)), mapOf("köpek" to 0.8f, "ağaç" to 0.2f))
+        val twin = TaggedPhoto("twin", Embedding(model, floatArrayOf(0.98f, 0.2f, 0f)), mapOf("köpek" to 0.9f))
+        val near = TaggedPhoto("near", Embedding(model, floatArrayOf(0.85f, 0.53f, 0f)), mapOf("kitap" to 0.5f))
+        val far = TaggedPhoto("far", Embedding(model, floatArrayOf(0f, 0f, 1f)), mapOf("köpek" to 1f))
+        val ranked = SimilarPhotos.rank(source, listOf(far, source, near, twin), limit = 10)
+        assertEquals(listOf("twin", "near", "far"), ranked.map { it.uri })
+        assertEquals("Shared tags are reported but do not add to the score", listOf("köpek"), ranked.first().matchedTags)
+        assertEquals(ranked.first().similarity, ranked.first().score, 0f)
+        val split = SimilarPhotos.FILTER.split(ranked)
+        assertEquals(listOf("twin"), split.best.map { it.uri })
+        assertEquals(listOf("near", "far"), split.more.map { it.uri })
+    }
+
     @Test fun filterSplitKeepsEveryCandidate() {
         val ranked = listOf(RankedPhoto("a", .5f, .5f, emptyList()), RankedPhoto("b", .47f, .47f, emptyList()),
             RankedPhoto("c", .3f, .3f, emptyList()))

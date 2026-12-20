@@ -61,6 +61,8 @@ remaining = json.loads((repo / 'evaluation/a15/redmi/remaining_summary.json').re
 hybrid = json.loads((repo / 'evaluation/concepts_hybrid.json').read_text('utf8'))
 filter_old = json.loads((repo / 'docs/validation/SEARCH_FILTER.json').read_text('utf8'))
 filter_new = json.loads((repo / 'evaluation/search_filter_hybrid.json').read_text('utf8'))
+similar = json.loads((repo / 'evaluation/similar_photos.json').read_text('utf8'))
+assert similar['sources'] == 76 and similar['chosen_drop'] == 0.08 and similar['cutoffs']['0.08']['empty'] == 0
 queries = {q['query_id']: q for q in map(json.loads, (repo / 'evaluation/a14/queries.jsonl').read_text('utf8').splitlines())}
 relevant = {k: 0 for k, q in queries.items() if q['split'] == 'test' and q['kind'] == 'positive'}
 with open(repo / 'evaluation/a14/qrels.tsv', encoding='utf8') as f:
@@ -183,27 +185,27 @@ def actor(d, x, y, label):
 
 
 def use_cases():
-    d = Drawing(460, 380)
-    d.add(Rect(103, 4, 262, 352, fillColor=None, strokeWidth=.7))
-    draw_text(d, 234, 365, ['Galeride Ara'], True)
-    actor(d, 38, 255, ['Kullanıcı'])
+    d = Drawing(460, 412)
+    d.add(Rect(103, 4, 262, 384, fillColor=None, strokeWidth=.7))
+    draw_text(d, 234, 397, ['Galeride Ara'], True)
+    actor(d, 38, 285, ['Kullanıcı'])
     actor(d, 38, 72, ['Android', 'sistemi'])
     actor(d, 428, 80, ['Geliştirici', '(test)'])
     cases = [
         ('Galeri iznini yönet', 'user'), ('Türkçe sorgu gönder', 'user'), ('Tarih ifadesiyle süz', 'user'),
         ('Etiket çipiyle göz at', 'user'), ('Sonuçları incele', 'user'),
-        ('Fotoğrafı önizle', 'user'), ('İndekslemeyi duraklat', 'user'),
+        ('Fotoğrafı önizle', 'user'), ('Benzer fotoğrafları bul', 'user'), ('İndekslemeyi duraklat', 'user'),
         ('Yeni fotoğrafları indeksle', 'system'), ('Modelleri hazırla', 'dev'),
         ('Test deneylerini çalıştır', 'dev'),
     ]
     for index, (label, who) in enumerate(cases):
-        y = 336 - index * 35
+        y = 370 - index * 33 - (8 if index >= 2 else 0)  # room for the «include» label
         d.add(Ellipse(234, y, 112, 12, fillColor=colors.white, strokeWidth=.7))
         draw_text(d, 234, y - 4, [label])
-        start = {'user': (51, 263), 'system': (51, 80), 'dev': (415, 88)}[who]
+        start = {'user': (51, 293), 'system': (51, 80), 'dev': (415, 88)}[who]
         path(d, [start, (122, y) if who != 'dev' else (346, y)], arrow=False)
-    path(d, [(234, 289), (234, 278)], dashed=True)
-    d.add(String(241, 280, '«include»', fontName='TNR-Italic', fontSize=12))
+    path(d, [(234, 325), (234, 308)], dashed=True)
+    d.add(String(241, 312, '«include»', fontName='TNR-Italic', fontSize=12))
     return d
 
 
@@ -394,9 +396,9 @@ table('Uygulamanın hız ve bellek ölçümleri', [
     ['Modellerin kurulumu', 'Telefona elle kopyalanıyordu', 'Uygulamanın içinde geliyor'],
     ['En yüksek bellek kullanımı', '626,8 MiB', '595 MiB'],
 ], [W * 0.34, W * 0.30, W * 0.36])
-p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri ve '
-  'sıralama için 21 birim testi yazılmıştır. Emülatörde çalıştırılan 31 cihaz testinden 30\'u başarılı olmuştur. '
-  'Başarısız olan test cihazda bulunmayan bir veri dosyasına ihtiyaç duymaktadır. Veritabanı yeni sürüme geçerken '
+p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri, '
+  'sıralama ve benzer fotoğraf araması için 24 birim testi yazılmıştır. Emülatörde 54 cihaz testinden 45\'i başarılı '
+  'olmuştur. Kalan dokuz test telefona ayrıca kopyalanan model ve ölçüm dosyalarıyla çalışan ölçüm testleridir. Veritabanı yeni sürüme geçerken '
   'kayıtlı verilerin korunduğu da ayrı bir testle doğrulanmıştır.')
 p('Deney sonuçlarının güvenilirliğini etkileyebilecek iki durum vardır. Birincisi doğru cevapları belirleyen '
   'puanların bir yapay zekâ aracı tarafından verilmiş olmasıdır. Bu puanlar henüz insanlar tarafından kontrol '
@@ -410,7 +412,7 @@ heading('1.2.1. Kullanım (use case) çizeneği', 2)
 p('Uygulamanın kullanım ve test süreçleri Şekil 1\'de gösterilmiştir. Kullanıcı önce galeri erişim izni verir. '
   'Ardından Türkçe bir sorgu yazarak ya da galerisinde sık geçen etiketlerden birini seçerek arama yapar. '
   'Sorgudaki zaman ifadeleri sonuçları tarihe göre süzer. Kullanıcı bulunan fotoğrafı büyütüp tarih ve etiket '
-  'bilgilerini görebilir. Fotoğrafların indekslenmesi kendiliğinden başlar ve bildirimden izlenebilir. Kullanıcı '
+  'bilgilerini görebilir. Önizlemedeki bir fotoğrafa benzeyen fotoğrafları da listeleyebilir. Fotoğrafların indekslenmesi kendiliğinden başlar ve bildirimden izlenebilir. Kullanıcı '
   'isterse bu işlemi duraklatabilir. Galeriye yeni fotoğraf eklendiğinde Android sistemi uygulama kapalı olsa '
   'bile indekslemeyi başlatır [8], [10]. Geliştirici ise modelleri hazırlar ve test deneylerini çalıştırır.')
 p('Kullanıcı yalnızca bazı fotoğraflara izin verdiğinde arama bu fotoğraflarla sınırlı kalır. İzin geri '
@@ -444,15 +446,37 @@ p('<i>(b) Arama sırasında ML Kit gibi araçların dinamik kullanımına ihtiya
   'fotoğraflar yeniden incelenmez ve görsel model hiç yüklenmez. ML Kit gibi bir araç ya da internet servisi de '
   'kullanılmaz. Yalnızca yazılan Türkçe sorgu telefonda vektöre dönüştürülür. Önceki sürümle yapılan telefon '
   'deneyinde 45 sorgu boyunca görsel modelin hiç çalışmadığı ölçülmüştür [12]. "Dün" ya da "geçen ay" gibi '
-  'yalnızca tarih içeren sorgular ise hiçbir model çalıştırılmadan yanıtlanır. Bu ölçütlerin uygulamadaki '
-  'karşılıkları Tablo 7\'de özetlenmiştir.')
-table('Özgünlük ölçütlerinin uygulamadaki karşılıkları', [
+  'yalnızca tarih içeren sorgular ise hiçbir model çalıştırılmadan yanıtlanır. Benzer fotoğraf araması da '
+  'aşağıda açıklandığı gibi hiçbir model çalıştırmaz.')
+p('Bu iki ölçütün yanında projeye özgünlük katan başka yöntemler de geliştirilmiştir. Bunların başında '
+  '<i>benzer fotoğrafları bulma</i> özelliği gelir. Kullanıcı önizlemede açtığı fotoğraf için "Benzerlerini bul" '
+  'düğmesine basar. Bu aramada sorgu olarak o fotoğrafın veritabanında kayıtlı vektörü kullanılır. Bu nedenle '
+  'fotoğraf yeniden incelenmez ve hiçbir model çalışmaz. 200 fotoğraflık galeride sonuçlar emülatörde çoğunlukla '
+  '0,1 saniyeden kısa sürede gelmiştir. Özelliği ölçmek için aynı sorguda açıkça ilgili (2 puan) sayılan iki '
+  'fotoğraf birbirine benzer kabul edilmiştir. Bu ölçüyle 76 fotoğrafın %' + pct(similar['top5']['hit'], 0) + '\'inde ilk 5 sonuç '
+  'arasında en az bir benzer fotoğraf bulunmuştur. Rastgele seçimde bu oran %' + pct(similar['random_hit5'], 0) + '\'dir. Ekranda '
+  'en benzer fotoğrafa yakın puan alan sonuçlar gösterilir. Bu kural her fotoğraf için ortalama ' + num(similar['cutoffs']['0.08']['mean_shown']) + ' sonuç '
+  'vermiş ve hiçbir fotoğrafta sonuç listesini boş bırakmamıştır.')
+p('Sorgu tarih ve içeriği birlikte taşıyabilir. Örneğin "geçen yaz deniz" sorgusunda "geçen yaz" tarih '
+  'süzgecine, "deniz" ise içerik aramasına ayrılır. Fotoğraflar ve vektörleri telefondan dışarı çıkmaz. Kullanıcı '
+  'yalnızca bazı fotoğraflara izin verdiğinde arama bu fotoğraflarla sınırlı kalır. Seçimden çıkarılan '
+  'fotoğrafların vektörleri silinmez ve bu fotoğraflar yeniden seçildiğinde tekrar incelenmez. Modelin 16 bitle '
+  'saklanması ve uygulama paketinden kopyalanmadan okunması Bölüm 1.1.1\'de, eşleşen sonuçları ayıran eşik ise '
+  'Tablo 5\'te açıklanmıştır. Son olarak hazırlanan Türkçe değerlendirme verisi (45 sorgu ve 9.000 puanlı çift) '
+  'proje deposunda paylaşılmıştır [12]. Böylece başka yöntemler de aynı veriyle karşılaştırılabilir. Tüm '
+  'yöntemlerin uygulamadaki karşılıkları Tablo 7\'de özetlenmiştir.')
+table('Geliştirilen yöntemlerin uygulamadaki karşılıkları', [
     ['Ölçüt', 'Uygulamadaki karşılığı', 'Doğrulama'],
     ['Önceden oluşturulan indeks', 'Vektör, Türkçe etiketler ve çekim tarihi', '200 fotoğraf indekslendi'],
     ['Yalnızca yeni fotoğrafların işlenmesi', 'Değişmeyen fotoğraf tekrar incelenmez', 'Tekrarlanan taramada yeniden inceleme yapılmadı'],
     ['Aramada fotoğraf analizi yapılmaması', 'Yalnızca sorgu metni işlenir', 'Görsel model hiç çalışmadı'],
     ['Türkçe ek yapısına uyum', 'Kök bulma ve ek kuralları', 'Birim testleri'],
     ['Türkçe etiket desteği', 'Vektör benzerliği ve etiket olasılığı birlikte', 'nDCG@10 0,613\'ten 0,632\'ye çıktı'],
+    ['Benzer fotoğrafları bulma', 'Kayıtlı vektör sorgu olarak kullanılır', 'İlk 5 sonuçta benzer fotoğraf: %' + pct(similar['top5']['hit'], 0) + ' (rastgele %' + pct(similar['random_hit5'], 0) + ')'],
+    ['Tarih ve içerik birlikte', 'Tarih ifadesi ayrılır, kalan sözcükler aranır', 'Birim testleri'],
+    ['Mahremiyet ve kısmi erişim', 'Fotoğraflar cihazdan çıkmaz, izinli fotoğraflar aranır', 'Cihaz testleri'],
+    ['Sonuç eşiği', 'Zayıf sonuçlar ayrı listelenir', 'Sonuçsuz test sorgusu 4\'ten 2\'ye indi'],
+    ['Açık değerlendirme verisi', '45 Türkçe sorgu ve 9.000 puanlı çift', 'Proje deposunda paylaşıldı [12]'],
 ], [W * 0.31, W * 0.36, W * 0.33])
 p('Arama süresi galerideki fotoğraf sayısıyla doğru orantılı olarak artar. 200 fotoğraflık indeks yaklaşık '
   '0,4 MB yer kaplar. On binlerce fotoğraf içeren galeriler için daha hızlı arama yöntemlerinin ayrıca denenmesi '
@@ -472,7 +496,7 @@ table('Proje kilometre taşları', [
     ['4–5 Aralık 2026', 'Fotoğrafların arka planda indekslenmesi ve erişim izinleri', 'Tamamlandı'],
     ['7–8 Aralık 2026', 'Test verisinin hazırlanması, Türkçe arama ekranı ve telefon ölçümleri', 'Tamamlandı'],
     ['18 Aralık 2026', 'Türkçe etiket desteği, tarih sorguları ve hız iyileştirmeleri', 'Tamamlandı'],
-    ['19–21 Aralık 2026', 'Raporun hazırlanması', 'Tamamlandı'],
+    ['19–21 Aralık 2026', 'Benzer fotoğraf araması ve raporun hazırlanması', 'Tamamlandı'],
     ['22 Aralık 2026', 'Proje ve raporun teslimi', 'Tamamlandı'],
 ], [W * 0.22, W * 0.60, W * 0.18], keep=False)
 

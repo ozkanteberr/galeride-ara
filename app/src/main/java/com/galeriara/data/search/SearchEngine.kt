@@ -5,6 +5,7 @@ import androidx.room.InvalidationTracker
 import com.galeriara.core.DateQueryParser
 import com.galeriara.core.HybridRanker
 import com.galeriara.core.RelevanceFilter
+import com.galeriara.core.SimilarPhotos
 import com.galeriara.core.TaggedPhoto
 import com.galeriara.core.split
 import com.galeriara.data.GalleryDatabase
@@ -23,6 +24,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+/** The chosen photo has no stored vector yet (indexing has not reached it). */
+class PhotoNotIndexedException : IllegalStateException("Photo is not indexed yet")
 
 data class SearchResult(val photo: PhotoEntity, val score: Float?, val matchedTags: List<String> = emptyList())
 
@@ -98,6 +102,25 @@ class SearchEngine(
             list.mapNotNull { hit -> visible[hit.uri]?.let { SearchResult(it, hit.similarity, hit.matchedTags) } }
         return SearchOutcome(query, results(split.best), results(split.more), matched, parsed.label,
             candidates.size, (eligible.size - candidates.size).coerceAtLeast(0), SystemClock.elapsedRealtime() - started)
+    }
+
+    /**
+     * Photos that look like [photo], found with its stored vector: no model runs and nothing is analysed
+     * again. Only accessible, indexed photos take part.
+     */
+    suspend fun similarTo(photo: PhotoEntity, candidateLimit: Int = CANDIDATES): SearchOutcome {
+        val started = SystemClock.elapsedRealtime()
+        val visible = gallery.snapshot()
+        val indexed = loadIndex()
+        val target = indexed.firstOrNull { it.uri == photo.uri } ?: throw PhotoNotIndexedException()
+        val candidates = indexed.filter { it.uri in visible && it.uri != photo.uri }
+        val ranked = withContext(Dispatchers.Default) { SimilarPhotos.rank(target, candidates, candidateLimit) }
+        val split = SimilarPhotos.FILTER.split(ranked)
+        fun results(list: List<com.galeriara.core.RankedPhoto>) =
+            list.mapNotNull { hit -> visible[hit.uri]?.let { SearchResult(it, hit.similarity, hit.matchedTags) } }
+        val others = (visible.size - 1).coerceAtLeast(0)
+        return SearchOutcome(photo.name, results(split.best), results(split.more), emptyList(), null, candidates.size,
+            (others - candidates.size).coerceAtLeast(0), SystemClock.elapsedRealtime() - started)
     }
 
     /** Plain list API kept for the A13/A15 device measurements: confident matches only. */

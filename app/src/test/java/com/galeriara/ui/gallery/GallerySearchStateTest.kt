@@ -79,4 +79,47 @@ class GallerySearchStateTest {
             Dispatchers.resetMain()
         }
     }
+
+    @Test fun similarPhotosReplaceTheTextSearchUntilTheUserGoesBack() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val texts = mutableListOf<String>()
+            val sources = mutableListOf<PhotoEntity>()
+            val vm = GalleryViewModel({ listOf(photo, other) }, { query -> texts.add(query); outcome(query, listOf(photo)) },
+                findSimilar = { source ->
+                    sources.add(source)
+                    if (source == other) throw com.galeriara.data.search.PhotoNotIndexedException()
+                    outcome(source.name, listOf(other))
+                })
+            vm.refresh(GalleryAccess.FULL)
+            vm.searchFor("kedi")
+            runCurrent()
+            vm.searchSimilar(photo)
+            runCurrent()
+            assertEquals(photo, vm.state.value.similarTo)
+            assertEquals("", vm.state.value.query)
+            assertEquals(listOf(other), vm.state.value.results)
+
+            // A finished indexing run refreshes the similar-photo results, not a text search.
+            vm.onIndexChanged()
+            runCurrent()
+            assertEquals(listOf(photo, photo), sources)
+            assertEquals(listOf("kedi"), texts)
+
+            // "Galeriye dön" sends an empty query: it must leave the similar-photo view.
+            vm.editQuery("")
+            assertNull(vm.state.value.similarTo)
+            assertNull(vm.state.value.results)
+
+            vm.searchSimilar(other)
+            runCurrent()
+            assertTrue(vm.state.value.searchError.orEmpty().contains("henüz aramaya hazırlanmadı"))
+            vm.refresh(GalleryAccess.DENIED)
+            vm.searchSimilar(photo)
+            runCurrent()
+            assertEquals(3, sources.size)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
 }

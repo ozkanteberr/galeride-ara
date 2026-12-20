@@ -88,7 +88,7 @@ class GalleryDesignDeviceTest {
             capture("preview")
             screen.click("Kapat")
             screen.click("Galeri seçenekleri")
-            screen.waitNode { it.text?.toString() == "Arama için hazırla" }
+            screen.waitNode { it.text?.toString() == "Yeni fotoğrafları hazırla" }
             instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             File(output, "report.json").writeText(JSONObject().put("status", "passed")
                 .put("keyboard_send_visible", true).put("light_and_dark_rendered", true)

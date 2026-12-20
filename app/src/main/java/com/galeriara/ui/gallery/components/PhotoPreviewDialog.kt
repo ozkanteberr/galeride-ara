@@ -29,6 +29,8 @@ fun PhotoPreviewDialog(
     onDismiss: () -> Unit,
     /** Optional one-line description (date, similarity, tags) loaded for the current photo. */
     details: (suspend (PhotoEntity) -> String)? = null,
+    /** Shows a "find similar" action for the current photo when set. */
+    onFindSimilar: ((PhotoEntity) -> Unit)? = null,
 ) {
     if (photos.isEmpty()) return
     val pager = rememberPagerState(initialPage = photos.indexOfFirst { it.uri == selectedUri }.coerceAtLeast(0),
@@ -73,6 +75,11 @@ fun PhotoPreviewDialog(
                 Text(photos.getOrNull(pager.currentPage)?.name ?: "Fotoğraf", color = Color.White,
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (onFindSimilar != null) {
+                    TextButton(onClick = { photos.getOrNull(pager.settledPage)?.let(onFindSimilar) }) {
+                        Text("Benzerlerini bul", color = Color.White)
+                    }
+                }
                 TextButton(onClick = onDismiss) { Text("Kapat", color = Color.White) }
             }
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),

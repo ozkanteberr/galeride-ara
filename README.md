@@ -15,6 +15,8 @@ galeride bulur. İnternet bağlantısı gerekmez ve fotoğraflar cihazdan çıkm
 - Galeride sık geçen Türkçe etiketlerle (çiplerle) göz atma
 - Sonuçların "eşleşmeler" ve "daha az benzer sonuçlar" olarak ayrılması
 - Fotoğraf önizlemesinde çekim tarihi, etiketler ve benzerlik bilgisi
+- **Benzerlerini bul:** Önizlemedeki fotoğrafa benzeyen fotoğrafları listeleme. Fotoğrafın kayıtlı vektörü
+  kullanılır, hiçbir model çalışmaz.
 - Yeni fotoğrafların uygulama kapalıyken bile arka planda indekslenmesi
 - Yalnızca seçili fotoğraflara izin verildiğinde aramanın bu fotoğraflarla sınırlanması
 
@@ -28,6 +30,8 @@ Arama:       Türkçe sorgu ─► tarih ifadesi ayrılır
              ─► çok dilli metin modeli ─► sorgu vektörü
              ─► kayıtlı indeksle karşılaştırma (vektör benzerliği + Türkçe etiket desteği)
              ─► eşleşen sonuçlar ve daha az benzer sonuçlar
+
+Benzer:      seçilen fotoğrafın kayıtlı vektörü ─► kayıtlı indeksle karşılaştırma (model çalışmaz)
 ```
 
 - **Önceden oluşturulan indeks:** Her fotoğraf yalnızca bir kez, galeriye eklendiğinde incelenir. Değişmeyen
@@ -49,6 +53,10 @@ XM3600 veri setinden rastgele seçilen 200 fotoğraf ve 30 Türkçe test sorgusu
 | Precision@5 | %24,7 | **%26,7** |
 
 Emülatörde arama sonuçları ilk aramada 0,5–1,0 saniyede, sonraki aramalarda 0,14–0,29 saniyede gelir.
+
+Benzer fotoğraf araması aynı galeride, aynı sorguda açıkça ilgili sayılan fotoğraflar benzer kabul edilerek
+ölçülmüştür. 76 fotoğrafın %80'inde ilk 5 sonuçta en az bir benzer fotoğraf vardır (rastgele seçimde %21).
+Ölçüm `tools/similar_photos.py` ile tekrarlanabilir.
 Ölçütlerin açıklaması ve tüm deneyler raporda, ham sonuçlar `evaluation/` klasöründedir.
 
 ## Kullanılan teknolojiler
