@@ -6,8 +6,6 @@ Mobil Programlama dersi dönem projesidir.
 "karlı dağ", "sarı çiçek", "geçen yaz sahilde köpek" gibi serbest Türkçe istemlere uyan fotoğrafları telefondaki
 galeride bulur. İnternet bağlantısı gerekmez ve fotoğraflar cihazdan çıkmaz.
 
-**Proje raporu:** [output/pdf/GaleriAra_Rapor.pdf](output/pdf/GaleriAra_Rapor.pdf)
-
 ## Özellikler
 
 - Türkçe serbest metinle fotoğraf arama
@@ -129,7 +127,6 @@ Gereksinimler: JDK 17, Android SDK 36, Python 3.11+ (yalnızca model hazırlığ
 - `app/`: Android uygulaması. Arayüz (`ui/`), galeri erişimi, veritabanı, model çalıştırma ve indeksleme (`data/`).
 - `tools/`: Model hazırlama, değerlendirme ve rapor üretme betikleri.
 - `evaluation/`: Test verisi ve ölçüm sonuçları.
-- `output/pdf/`: Proje raporu.
 
 ## Sınırlamalar
 
