@@ -1,0 +1,542 @@
+[
+  {
+    "query_id": "q38",
+    "encoding_ms": 38.249948,
+    "ranking_ms": 4.223542,
+    "duration_ms": 42.473490000000005
+  },
+  {
+    "query_id": "q14",
+    "encoding_ms": 35.00651,
+    "ranking_ms": 3.697969,
+    "duration_ms": 38.704479
+  },
+  {
+    "query_id": "q19",
+    "encoding_ms": 37.39625,
+    "ranking_ms": 3.675782,
+    "duration_ms": 41.072032
+  },
+  {
+    "query_id": "q21",
+    "encoding_ms": 38.999688,
+    "ranking_ms": 3.746094,
+    "duration_ms": 42.745782
+  },
+  {
+    "query_id": "q27",
+    "encoding_ms": 39.617552,
+    "ranking_ms": 4.053021,
+    "duration_ms": 43.670573000000005
+  },
+  {
+    "query_id": "q22",
+    "encoding_ms": 42.392291,
+    "ranking_ms": 3.814531,
+    "duration_ms": 46.206822
+  },
+  {
+    "query_id": "q38",
+    "encoding_ms": 50.115313,
+    "ranking_ms": 3.905052,
+    "duration_ms": 54.020365
+  },
+  {
+    "query_id": "q07",
+    "encoding_ms": 28.718906,
+    "ranking_ms": 3.698958,
+    "duration_ms": 32.417864
+  },
+  {
+    "query_id": "q35",
+    "encoding_ms": 37.677656,
+    "ranking_ms": 3.675208,
+    "duration_ms": 41.352864
+  },
+  {
+    "query_id": "q32",
+    "encoding_ms": 35.395469,
+    "ranking_ms": 3.877031,
+    "duration_ms": 39.2725
+  },
+  {
+    "query_id": "q29",
+    "encoding_ms": 52.649219,
+    "ranking_ms": 5.969583,
+    "duration_ms": 58.618802
+  },
+  {
+    "query_id": "q31",
+    "encoding_ms": 40.191198,
+    "ranking_ms": 4.202969,
+    "duration_ms": 44.394167
+  },
+  {
+    "query_id": "q03",
+    "encoding_ms": 29.608489,
+    "ranking_ms": 3.47026,
+    "duration_ms": 33.078749
+  },
+  {
+    "query_id": "q36",
+    "encoding_ms": 45.511666,
+    "ranking_ms": 4.097812,
+    "duration_ms": 49.609477999999996
+  },
+  {
+    "query_id": "q23",
+    "encoding_ms": 50.364948,
+    "ranking_ms": 6.063281,
+    "duration_ms": 56.428229
+  },
+  {
+    "query_id": "q23",
+    "encoding_ms": 35.756614,
+    "ranking_ms": 3.693854,
+    "duration_ms": 39.450468
+  },
+  {
+    "query_id": "q12",
+    "encoding_ms": 38.107761,
+    "ranking_ms": 3.611979,
+    "duration_ms": 41.71974
+  },
+  {
+    "query_id": "q40",
+    "encoding_ms": 91.68625,
+    "ranking_ms": 3.808803,
+    "duration_ms": 95.495053
+  },
+  {
+    "query_id": "q13",
+    "encoding_ms": 42.950833,
+    "ranking_ms": 3.621823,
+    "duration_ms": 46.572656
+  },
+  {
+    "query_id": "q30",
+    "encoding_ms": 37.790573,
+    "ranking_ms": 7.669636,
+    "duration_ms": 45.460209
+  },
+  {
+    "query_id": "q08",
+    "encoding_ms": 35.731354,
+    "ranking_ms": 3.240157,
+    "duration_ms": 38.97151100000001
+  },
+  {
+    "query_id": "q23",
+    "encoding_ms": 38.335886,
+    "ranking_ms": 3.843854,
+    "duration_ms": 42.17974
+  },
+  {
+    "query_id": "q30",
+    "encoding_ms": 31.632083,
+    "ranking_ms": 3.539792,
+    "duration_ms": 35.171875
+  },
+  {
+    "query_id": "q24",
+    "encoding_ms": 44.320573,
+    "ranking_ms": 3.546042,
+    "duration_ms": 47.866615
+  },
+  {
+    "query_id": "q11",
+    "encoding_ms": 30.476666,
+    "ranking_ms": 3.493541,
+    "duration_ms": 33.970207
+  },
+  {
+    "query_id": "q39",
+    "encoding_ms": 36.823177,
+    "ranking_ms": 3.503958,
+    "duration_ms": 40.327135
+  },
+  {
+    "query_id": "q15",
+    "encoding_ms": 65.038229,
+    "ranking_ms": 3.56776,
+    "duration_ms": 68.605989
+  },
+  {
+    "query_id": "q08",
+    "encoding_ms": 32.317761,
+    "ranking_ms": 3.617187,
+    "duration_ms": 35.934948
+  },
+  {
+    "query_id": "q37",
+    "encoding_ms": 46.877552,
+    "ranking_ms": 3.755729,
+    "duration_ms": 50.633281000000004
+  },
+  {
+    "query_id": "q03",
+    "encoding_ms": 24.604843,
+    "ranking_ms": 3.50625,
+    "duration_ms": 28.111093
+  },
+  {
+    "query_id": "q20",
+    "encoding_ms": 40.476823,
+    "ranking_ms": 3.600521,
+    "duration_ms": 44.077344000000004
+  },
+  {
+    "query_id": "q35",
+    "encoding_ms": 37.630885,
+    "ranking_ms": 3.625,
+    "duration_ms": 41.255885
+  },
+  {
+    "query_id": "q20",
+    "encoding_ms": 29.852084,
+    "ranking_ms": 3.484063,
+    "duration_ms": 33.336147000000004
+  },
+  {
+    "query_id": "q32",
+    "encoding_ms": 36.460625,
+    "ranking_ms": 3.629375,
+    "duration_ms": 40.09
+  },
+  {
+    "query_id": "q05",
+    "encoding_ms": 72.251197,
+    "ranking_ms": 3.722552,
+    "duration_ms": 75.973749
+  },
+  {
+    "query_id": "q05",
+    "encoding_ms": 43.839114,
+    "ranking_ms": 3.288021,
+    "duration_ms": 47.127135
+  },
+  {
+    "query_id": "q22",
+    "encoding_ms": 37.842552,
+    "ranking_ms": 3.510677,
+    "duration_ms": 41.353229
+  },
+  {
+    "query_id": "q04",
+    "encoding_ms": 71.96375,
+    "ranking_ms": 5.060625,
+    "duration_ms": 77.024375
+  },
+  {
+    "query_id": "q13",
+    "encoding_ms": 32.145781,
+    "ranking_ms": 3.665156,
+    "duration_ms": 35.810937
+  },
+  {
+    "query_id": "q08",
+    "encoding_ms": 32.475937,
+    "ranking_ms": 3.882343,
+    "duration_ms": 36.35828
+  },
+  {
+    "query_id": "q29",
+    "encoding_ms": 37.652448,
+    "ranking_ms": 3.633958,
+    "duration_ms": 41.286406
+  },
+  {
+    "query_id": "q16",
+    "encoding_ms": 20.725573,
+    "ranking_ms": 3.522448,
+    "duration_ms": 24.248021
+  },
+  {
+    "query_id": "q14",
+    "encoding_ms": 27.335105,
+    "ranking_ms": 3.928385,
+    "duration_ms": 31.263489999999997
+  },
+  {
+    "query_id": "q35",
+    "encoding_ms": 32.882396,
+    "ranking_ms": 4.637656,
+    "duration_ms": 37.520052
+  },
+  {
+    "query_id": "q21",
+    "encoding_ms": 36.346198,
+    "ranking_ms": 3.534948,
+    "duration_ms": 39.881146
+  },
+  {
+    "query_id": "q15",
+    "encoding_ms": 25.044947,
+    "ranking_ms": 3.636094,
+    "duration_ms": 28.681041
+  },
+  {
+    "query_id": "q36",
+    "encoding_ms": 37.26625,
+    "ranking_ms": 4.132605,
+    "duration_ms": 41.398855
+  },
+  {
+    "query_id": "q12",
+    "encoding_ms": 36.833594,
+    "ranking_ms": 3.384062,
+    "duration_ms": 40.217656
+  },
+  {
+    "query_id": "q28",
+    "encoding_ms": 35.846094,
+    "ranking_ms": 3.688906,
+    "duration_ms": 39.535000000000004
+  },
+  {
+    "query_id": "q32",
+    "encoding_ms": 37.784739,
+    "ranking_ms": 3.850469,
+    "duration_ms": 41.635208
+  },
+  {
+    "query_id": "q07",
+    "encoding_ms": 29.526823,
+    "ranking_ms": 3.941979,
+    "duration_ms": 33.468802
+  },
+  {
+    "query_id": "q05",
+    "encoding_ms": 41.279583,
+    "ranking_ms": 33.755469,
+    "duration_ms": 75.03505200000001
+  },
+  {
+    "query_id": "q31",
+    "encoding_ms": 42.914844,
+    "ranking_ms": 3.310052,
+    "duration_ms": 46.224896
+  },
+  {
+    "query_id": "q27",
+    "encoding_ms": 34.586719,
+    "ranking_ms": 3.823125,
+    "duration_ms": 38.409844
+  },
+  {
+    "query_id": "q37",
+    "encoding_ms": 47.27125,
+    "ranking_ms": 3.710313,
+    "duration_ms": 50.981563
+  },
+  {
+    "query_id": "q36",
+    "encoding_ms": 53.605469,
+    "ranking_ms": 3.633541,
+    "duration_ms": 57.23901
+  },
+  {
+    "query_id": "q04",
+    "encoding_ms": 35.747239,
+    "ranking_ms": 3.698073,
+    "duration_ms": 39.445312
+  },
+  {
+    "query_id": "q22",
+    "encoding_ms": 37.648802,
+    "ranking_ms": 4.245156,
+    "duration_ms": 41.893958000000005
+  },
+  {
+    "query_id": "q16",
+    "encoding_ms": 26.917708,
+    "ranking_ms": 3.685261,
+    "duration_ms": 30.602969
+  },
+  {
+    "query_id": "q19",
+    "encoding_ms": 35.980573,
+    "ranking_ms": 3.836563,
+    "duration_ms": 39.817136
+  },
+  {
+    "query_id": "q15",
+    "encoding_ms": 27.357448,
+    "ranking_ms": 3.794583,
+    "duration_ms": 31.152031
+  },
+  {
+    "query_id": "q12",
+    "encoding_ms": 79.298125,
+    "ranking_ms": 3.56625,
+    "duration_ms": 82.864375
+  },
+  {
+    "query_id": "q38",
+    "encoding_ms": 118.868177,
+    "ranking_ms": 9.10198,
+    "duration_ms": 127.970157
+  },
+  {
+    "query_id": "q11",
+    "encoding_ms": 34.580833,
+    "ranking_ms": 9.19,
+    "duration_ms": 43.770832999999996
+  },
+  {
+    "query_id": "q37",
+    "encoding_ms": 40.806094,
+    "ranking_ms": 11.104947,
+    "duration_ms": 51.911041
+  },
+  {
+    "query_id": "q21",
+    "encoding_ms": 47.108125,
+    "ranking_ms": 4.032395,
+    "duration_ms": 51.14052
+  },
+  {
+    "query_id": "q20",
+    "encoding_ms": 35.994271,
+    "ranking_ms": 3.418489,
+    "duration_ms": 39.41276
+  },
+  {
+    "query_id": "q11",
+    "encoding_ms": 37.62974,
+    "ranking_ms": 3.417344,
+    "duration_ms": 41.047084
+  },
+  {
+    "query_id": "q29",
+    "encoding_ms": 37.169635,
+    "ranking_ms": 3.576823,
+    "duration_ms": 40.746458
+  },
+  {
+    "query_id": "q39",
+    "encoding_ms": 41.324271,
+    "ranking_ms": 3.403125,
+    "duration_ms": 44.727396000000006
+  },
+  {
+    "query_id": "q27",
+    "encoding_ms": 33.734739,
+    "ranking_ms": 3.712187,
+    "duration_ms": 37.446926
+  },
+  {
+    "query_id": "q06",
+    "encoding_ms": 32.806614,
+    "ranking_ms": 3.496667,
+    "duration_ms": 36.303281000000005
+  },
+  {
+    "query_id": "q14",
+    "encoding_ms": 27.559844,
+    "ranking_ms": 3.542136,
+    "duration_ms": 31.101979999999998
+  },
+  {
+    "query_id": "q31",
+    "encoding_ms": 45.958073,
+    "ranking_ms": 3.627708,
+    "duration_ms": 49.585781
+  },
+  {
+    "query_id": "q28",
+    "encoding_ms": 71.147292,
+    "ranking_ms": 3.486979,
+    "duration_ms": 74.634271
+  },
+  {
+    "query_id": "q16",
+    "encoding_ms": 23.66823,
+    "ranking_ms": 3.360417,
+    "duration_ms": 27.028647
+  },
+  {
+    "query_id": "q30",
+    "encoding_ms": 34.23099,
+    "ranking_ms": 3.444479,
+    "duration_ms": 37.675469
+  },
+  {
+    "query_id": "q13",
+    "encoding_ms": 25.774323,
+    "ranking_ms": 3.46099,
+    "duration_ms": 29.235312999999998
+  },
+  {
+    "query_id": "q06",
+    "encoding_ms": 36.853385,
+    "ranking_ms": 3.623386,
+    "duration_ms": 40.476771
+  },
+  {
+    "query_id": "q07",
+    "encoding_ms": 33.354062,
+    "ranking_ms": 4.119375,
+    "duration_ms": 37.473437
+  },
+  {
+    "query_id": "q40",
+    "encoding_ms": 49.04,
+    "ranking_ms": 5.811146,
+    "duration_ms": 54.851146
+  },
+  {
+    "query_id": "q06",
+    "encoding_ms": 37.40724,
+    "ranking_ms": 3.607917,
+    "duration_ms": 41.015157
+  },
+  {
+    "query_id": "q24",
+    "encoding_ms": 70.147604,
+    "ranking_ms": 7.650312,
+    "duration_ms": 77.797916
+  },
+  {
+    "query_id": "q19",
+    "encoding_ms": 38.452396,
+    "ranking_ms": 3.846302,
+    "duration_ms": 42.298698
+  },
+  {
+    "query_id": "q03",
+    "encoding_ms": 25.336198,
+    "ranking_ms": 3.738177,
+    "duration_ms": 29.074375
+  },
+  {
+    "query_id": "q40",
+    "encoding_ms": 51.787187,
+    "ranking_ms": 3.95974,
+    "duration_ms": 55.746927
+  },
+  {
+    "query_id": "q28",
+    "encoding_ms": 50.747448,
+    "ranking_ms": 25.867864,
+    "duration_ms": 76.615312
+  },
+  {
+    "query_id": "q39",
+    "encoding_ms": 53.848073,
+    "ranking_ms": 3.434688,
+    "duration_ms": 57.282761
+  },
+  {
+    "query_id": "q04",
+    "encoding_ms": 34.779531,
+    "ranking_ms": 3.448594,
+    "duration_ms": 38.228125
+  },
+  {
+    "query_id": "q24",
+    "encoding_ms": 37.548489,
+    "ranking_ms": 3.443906,
+    "duration_ms": 40.992394999999995
+  }
+]

@@ -49,6 +49,8 @@ h1 = ParagraphStyle('H1', parent=plain, fontName='TNR-Bold', alignment=TA_LEFT, 
 h2 = ParagraphStyle('H2', parent=h1, spaceBefore=12, spaceAfter=6)
 h3 = ParagraphStyle('H3', parent=h1, fontName='TNR-BoldItalic', spaceBefore=10, spaceAfter=6)
 table_caption = ParagraphStyle('TableCaption', parent=center, spaceBefore=6, spaceAfter=4, keepWithNext=True)
+# A long table may split: its caption must then not be glued to the whole table (that moves both to the next page).
+split_caption = ParagraphStyle('SplitTableCaption', parent=table_caption, keepWithNext=False)
 figure_caption = ParagraphStyle('FigureCaption', parent=center, spaceBefore=4, spaceAfter=10)
 note = ParagraphStyle('Note', parent=plain, spaceBefore=3, spaceAfter=10)
 cell_left = ParagraphStyle('CellLeft', parent=plain, alignment=TA_LEFT, spaceAfter=0)
@@ -58,6 +60,11 @@ reference = ParagraphStyle('Reference', parent=plain, alignment=TA_LEFT, leftInd
 # Frozen inputs.
 results = {name: json.loads((repo / f'evaluation/a15/{name}.json').read_text('utf8')) for name in ['B0', 'B1', 'B2']}
 remaining = json.loads((repo / 'evaluation/a15/redmi/remaining_summary.json').read_text('utf8'))
+redmi = json.loads((repo / 'evaluation/current_device/Redmi_Note_7/summary.json').read_text('utf8'))
+cur, prev = redmi['current'], redmi['previous_a15']
+assert cur['device'] == 'Redmi Note 7' and cur['query_image_encoder_calls'] == 0 and cur['search_ms']['n'] == 90
+assert cur['ui_visible_ms']['n'] == 90 and cur['similar_ui_visible_ms']['n'] == 20
+assert round(cur['test_quality']['ndcg@10'], 3) == 0.631 and cur['test_quality']['recall@5'] == 0.7
 hybrid = json.loads((repo / 'evaluation/concepts_hybrid.json').read_text('utf8'))
 filter_old = json.loads((repo / 'docs/validation/SEARCH_FILTER.json').read_text('utf8'))
 filter_new = json.loads((repo / 'evaluation/search_filter_hybrid.json').read_text('utf8'))
@@ -141,7 +148,7 @@ def table(title, rows, widths, align=None, bold_cells=(), notes=None, keep=True)
         ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
         ('TOPPADDING', (0, 1), (-1, 1), 5),
     ]))
-    parts = [Paragraph(f'<b>Tablo {table_count[0]}.</b> {title}', table_caption), t]
+    parts = [Paragraph(f'<b>Tablo {table_count[0]}.</b> {title}', table_caption if keep else split_caption), t]
     parts.append(Paragraph(notes, note) if notes else Spacer(1, 10))
     if keep:
         story.append(KeepTogether(parts))
@@ -338,6 +345,13 @@ p('Bir aramanın başarısını ölçmek için her sorguda hangi fotoğrafların
   'fotoğrafın sorguyla ilgisiz olduğunu gösterir. 1 puan kısmen ilgili, 2 puan ise açıkça ilgili anlamına gelir.')
 
 heading('1.1.3. Test ve geçerleme deneyleri ile performans ölçümü', 2)
+p('Raporda uygulamanın iki sürümü karşılaştırılmaktadır. <i>Önceki sürüm</i> uygulamanın 7 Aralık 2026 tarihli '
+  'hâlidir. Bu sürümde arama yalnızca vektör benzerliğiyle yapılıyordu. 32 bitlik görsel model telefona ayrıca '
+  'kopyalanıyordu. Metin modeli ve fotoğraf vektörleri her aramada yeniden yükleniyordu. <i>Bu sürüm</i> ise '
+  '20 Aralık 2026 tarihli hâldir. Bu sürümde model 16 bitle saklanır ve uygulamanın içinde gelir. Türkçe '
+  'etiketler ve tarih ifadeleri aramaya katılır. Metin modeli ve indeks aramalar arasında bellekte tutulur. '
+  'Ayrıca benzer fotoğraf araması eklenmiştir. İki sürüm arama kalitesi, hız ve bellek kullanımı bakımından '
+  'karşılaştırılmıştır.')
 p('Deneylerde dört yöntem karşılaştırılmıştır. B0 fotoğrafların hazır Türkçe açıklamalarında sorgu sözcüklerini '
   'arayan basit bir yöntemdir. B1 modelin bilgisayarda tam duyarlıkla çalıştırılan referans hâlidir. B2 '
   'uygulamanın önceki sürümünün telefonda ürettiği sonuçlardır. B3 ise bu sürümün arama yöntemidir. Tüm '
@@ -386,19 +400,28 @@ table('Eşleşen sonuçları ayıran eşiğin etkisi', [
 ], [W * 0.20] + [W * 0.20] * 4, ['L'] + ['C'] * 4)
 p(f'Galeride karşılığı olmayan kontrol sorgularında da ortalama {num(nc["mean_results"])} sonuç gösterilmiştir. '
   'Bu durum uygulamanın "eşleşen fotoğraf yok" kararını henüz güvenilir biçimde veremediğini gösterir.')
-p('Önceki sürümün hız ve bellek ölçümleri Redmi Note 7 telefonda yapılmıştır. Bu sürümdeki iyileştirmeler ise '
-  'Android emülatöründe ölçülmüştür. Ölçümler Tablo 6\'da özetlenmiştir.')
+p('İki sürümün hızı ve bellek kullanımı aynı Redmi Note 7 telefonda, aynı 200 fotoğraf ve aynı sorgularla '
+  'ölçülmüştür. Her test sorgusu üçer kez, toplam 90 kez çalıştırılmış ve ortanca değerler alınmıştır [12]. '
+  'Sonuçlar Tablo 6\'da verilmiştir.')
 ui = remaining['ui_visible_ms']
-table('Uygulamanın hız ve bellek ölçümleri', [
-    ['Ölçüm', 'Önceki sürüm (Redmi Note 7)', 'Bu sürüm (emülatör)'],
-    ['İlk indeksleme süresi', '200 fotoğraf için 163,3 s', 'Fotoğraf başına yaklaşık 1,2 s'],
-    ['Arama sonucunun ekrana gelmesi', f'Yaklaşık {num(ui["p50"] / 1000, 1)} s', 'İlk aramada 0,5–1,0 s, sonrakilerde 0,14–0,29 s'],
-    ['Modellerin kurulumu', 'Telefona elle kopyalanıyordu', 'Uygulamanın içinde geliyor'],
-    ['En yüksek bellek kullanımı', '626,8 MiB', '595 MiB'],
-], [W * 0.34, W * 0.30, W * 0.36])
+ms = lambda value: f'{value:,.0f}'.replace(',', '.') + ' ms'  # Turkish thousands separator
+table('Redmi Note 7 telefonda hız ve bellek ölçümleri', [
+    ['Ölçüm', 'Önceki sürüm', 'Bu sürüm'],
+    ['200 fotoğrafın ilk indekslenmesi', num(prev['initial_index_seconds']) + ' s', num(cur['initial_index_seconds']) + ' s'],
+    ['Arama süresi (ekrana çizim hariç)', ms(prev['search_ms']['p50']), ms(cur['search_ms']['p50'])],
+    ['Sonucun ekrana gelmesi', ms(ui['p50']), ms(cur['ui_visible_ms']['p50'])],
+    ['En yüksek bellek kullanımı', num(prev['max_sampled_pss_mib']) + ' MiB', num(cur['max_sampled_pss_mib']) + ' MiB'],
+    ['Modellerin kurulumu', 'Telefona ayrıca kopyalanıyordu', 'Uygulamanın içinde geliyor'],
+], [W * 0.40, W * 0.30, W * 0.30], ['L', 'C', 'C'])
+p('Sonucun ekrana gelme süresindeki büyük fark metin modelinin aramalar arasında açık tutulmasından gelir. '
+  'Önceki sürüm bu modeli her aramada yeniden açıyordu. En yüksek bellek kullanımı ise artmıştır. Bu sürümde '
+  'modeller uygulama paketinden kopyalanmadan okunduğu için okunan model sayfaları da uygulamanın belleğine '
+  'sayılır. Android\'in bellek dökümünde bu payın yaklaşık 300 MiB olduğu görülmüştür. Sistem bu sayfaları '
+  'gerektiğinde boşaltıp dosyadan yeniden okuyabilir. Telefonda üretilen sıralamalar da aynı kaliteyi vermiştir '
+  f'(nDCG@10 {num(cur["test_quality"]["ndcg@10"], 3)}).')
 p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri, '
-  'sıralama ve benzer fotoğraf araması için 24 birim testi yazılmıştır. Emülatörde 54 cihaz testinden 45\'i başarılı '
-  'olmuştur. Kalan dokuz test telefona ayrıca kopyalanan model ve ölçüm dosyalarıyla çalışan ölçüm testleridir. Veritabanı yeni sürüme geçerken '
+  'sıralama ve benzer fotoğraf araması için 24 birim testi yazılmıştır. Ek dosya gerektirmeyen 45 cihaz testi '
+  'emülatörde başarılı olmuştur. Telefon ölçümleri ise ayrı ölçüm testleriyle yapılmıştır. Veritabanı yeni sürüme geçerken '
   'kayıtlı verilerin korunduğu da ayrı bir testle doğrulanmıştır.')
 p('Deney sonuçlarının güvenilirliğini etkileyebilecek iki durum vardır. Birincisi doğru cevapları belirleyen '
   'puanların bir yapay zekâ aracı tarafından verilmiş olmasıdır. Bu puanlar henüz insanlar tarafından kontrol '
@@ -444,15 +467,15 @@ p('<i>(a) Fotoğrafların önceden analiz edilerek Türkçe istemlerle eşleşti
   'anlatımları karşılar. Değişmeyen fotoğraflar tekrar incelenmez.')
 p('<i>(b) Arama sırasında ML Kit gibi araçların dinamik kullanımına ihtiyaç duyulmaması.</i> Arama sırasında '
   'fotoğraflar yeniden incelenmez ve görsel model hiç yüklenmez. ML Kit gibi bir araç ya da internet servisi de '
-  'kullanılmaz. Yalnızca yazılan Türkçe sorgu telefonda vektöre dönüştürülür. Önceki sürümle yapılan telefon '
-  'deneyinde 45 sorgu boyunca görsel modelin hiç çalışmadığı ölçülmüştür [12]. "Dün" ya da "geçen ay" gibi '
+  'kullanılmaz. Yalnızca yazılan Türkçe sorgu telefonda vektöre dönüştürülür. Redmi Note 7 telefonda yapılan '
+  'deneyde 45 sorgu boyunca görsel modelin hiç çalışmadığı ölçülmüştür [12]. "Dün" ya da "geçen ay" gibi '
   'yalnızca tarih içeren sorgular ise hiçbir model çalıştırılmadan yanıtlanır. Benzer fotoğraf araması da '
   'aşağıda açıklandığı gibi hiçbir model çalıştırmaz.')
 p('Bu iki ölçütün yanında projeye özgünlük katan başka yöntemler de geliştirilmiştir. Bunların başında '
   '<i>benzer fotoğrafları bulma</i> özelliği gelir. Kullanıcı önizlemede açtığı fotoğraf için "Benzerlerini bul" '
   'düğmesine basar. Bu aramada sorgu olarak o fotoğrafın veritabanında kayıtlı vektörü kullanılır. Bu nedenle '
-  'fotoğraf yeniden incelenmez ve hiçbir model çalışmaz. 200 fotoğraflık galeride sonuçlar emülatörde çoğunlukla '
-  '0,1 saniyeden kısa sürede gelmiştir. Özelliği ölçmek için aynı sorguda açıkça ilgili (2 puan) sayılan iki '
+  'fotoğraf yeniden incelenmez ve hiçbir model çalışmaz. 200 fotoğraflık galeride sonuçlar Redmi Note 7 telefonda '
+  'ortanca ' + ms(cur['similar_ui_visible_ms']['p50']) + ' içinde ekrana gelmiştir. Özelliği ölçmek için aynı sorguda açıkça ilgili (2 puan) sayılan iki '
   'fotoğraf birbirine benzer kabul edilmiştir. Bu ölçüyle 76 fotoğrafın %' + pct(similar['top5']['hit'], 0) + '\'inde ilk 5 sonuç '
   'arasında en az bir benzer fotoğraf bulunmuştur. Rastgele seçimde bu oran %' + pct(similar['random_hit5'], 0) + '\'dir. Ekranda '
   'en benzer fotoğrafa yakın puan alan sonuçlar gösterilir. Bu kural her fotoğraf için ortalama ' + num(similar['cutoffs']['0.08']['mean_shown']) + ' sonuç '
@@ -477,7 +500,7 @@ table('Geliştirilen yöntemlerin uygulamadaki karşılıkları', [
     ['Mahremiyet ve kısmi erişim', 'Fotoğraflar cihazdan çıkmaz, izinli fotoğraflar aranır', 'Cihaz testleri'],
     ['Sonuç eşiği', 'Zayıf sonuçlar ayrı listelenir', 'Sonuçsuz test sorgusu 4\'ten 2\'ye indi'],
     ['Açık değerlendirme verisi', '45 Türkçe sorgu ve 9.000 puanlı çift', 'Proje deposunda paylaşıldı [12]'],
-], [W * 0.31, W * 0.36, W * 0.33])
+], [W * 0.31, W * 0.36, W * 0.33], keep=False)
 p('Arama süresi galerideki fotoğraf sayısıyla doğru orantılı olarak artar. 200 fotoğraflık indeks yaklaşık '
   '0,4 MB yer kaplar. On binlerce fotoğraf içeren galeriler için daha hızlı arama yöntemlerinin ayrıca denenmesi '
   'gerekecektir.')
@@ -496,7 +519,7 @@ table('Proje kilometre taşları', [
     ['4–5 Aralık 2026', 'Fotoğrafların arka planda indekslenmesi ve erişim izinleri', 'Tamamlandı'],
     ['7–8 Aralık 2026', 'Test verisinin hazırlanması, Türkçe arama ekranı ve telefon ölçümleri', 'Tamamlandı'],
     ['18 Aralık 2026', 'Türkçe etiket desteği, tarih sorguları ve hız iyileştirmeleri', 'Tamamlandı'],
-    ['19–21 Aralık 2026', 'Benzer fotoğraf araması ve raporun hazırlanması', 'Tamamlandı'],
+    ['19–21 Aralık 2026', 'Benzer fotoğraf araması, telefon ölçümleri ve raporun hazırlanması', 'Tamamlandı'],
     ['22 Aralık 2026', 'Proje ve raporun teslimi', 'Tamamlandı'],
 ], [W * 0.22, W * 0.60, W * 0.18], keep=False)
 

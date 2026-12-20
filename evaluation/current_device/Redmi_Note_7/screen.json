@@ -1,0 +1,548 @@
+{
+  "api": 29,
+  "device": "Redmi Note 7",
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "poll_interval_ms": 25,
+  "ui_observation": "First visible result item in accessibility tree; image decode completion is not observed",
+  "ui_times": [
+    {
+      "query_id": "q38",
+      "order": 0,
+      "duration_ms": 261.422291
+    },
+    {
+      "query_id": "q14",
+      "order": 1,
+      "duration_ms": 232.940937
+    },
+    {
+      "query_id": "q19",
+      "order": 2,
+      "duration_ms": 238.104323
+    },
+    {
+      "query_id": "q21",
+      "order": 3,
+      "duration_ms": 178.805104
+    },
+    {
+      "query_id": "q27",
+      "order": 4,
+      "duration_ms": 274.042969
+    },
+    {
+      "query_id": "q22",
+      "order": 5,
+      "duration_ms": 205.389687
+    },
+    {
+      "query_id": "q38",
+      "order": 6,
+      "duration_ms": 204.531406
+    },
+    {
+      "query_id": "q07",
+      "order": 7,
+      "duration_ms": 202.644635
+    },
+    {
+      "query_id": "q35",
+      "order": 8,
+      "duration_ms": 231.452292
+    },
+    {
+      "query_id": "q32",
+      "order": 9,
+      "duration_ms": 184.714948
+    },
+    {
+      "query_id": "q29",
+      "order": 10,
+      "duration_ms": 165.306146
+    },
+    {
+      "query_id": "q31",
+      "order": 11,
+      "duration_ms": 173.92599
+    },
+    {
+      "query_id": "q03",
+      "order": 12,
+      "duration_ms": 163.719375
+    },
+    {
+      "query_id": "q36",
+      "order": 13,
+      "duration_ms": 209.381093
+    },
+    {
+      "query_id": "q23",
+      "order": 14,
+      "duration_ms": 139.156875
+    },
+    {
+      "query_id": "q23",
+      "order": 15,
+      "duration_ms": 138.924896
+    },
+    {
+      "query_id": "q12",
+      "order": 16,
+      "duration_ms": 165.191562
+    },
+    {
+      "query_id": "q40",
+      "order": 17,
+      "duration_ms": 196.699531
+    },
+    {
+      "query_id": "q13",
+      "order": 18,
+      "duration_ms": 172.517916
+    },
+    {
+      "query_id": "q30",
+      "order": 19,
+      "duration_ms": 131.488646
+    },
+    {
+      "query_id": "q08",
+      "order": 20,
+      "duration_ms": 155.343958
+    },
+    {
+      "query_id": "q23",
+      "order": 21,
+      "duration_ms": 152.474895
+    },
+    {
+      "query_id": "q30",
+      "order": 22,
+      "duration_ms": 125.07625
+    },
+    {
+      "query_id": "q24",
+      "order": 23,
+      "duration_ms": 179.444323
+    },
+    {
+      "query_id": "q11",
+      "order": 24,
+      "duration_ms": 201.595625
+    },
+    {
+      "query_id": "q39",
+      "order": 25,
+      "duration_ms": 158.047135
+    },
+    {
+      "query_id": "q15",
+      "order": 26,
+      "duration_ms": 152.52177
+    },
+    {
+      "query_id": "q08",
+      "order": 27,
+      "duration_ms": 137.917969
+    },
+    {
+      "query_id": "q37",
+      "order": 28,
+      "duration_ms": 135.857604
+    },
+    {
+      "query_id": "q03",
+      "order": 29,
+      "duration_ms": 140.122291
+    },
+    {
+      "query_id": "q20",
+      "order": 30,
+      "duration_ms": 141.796614
+    },
+    {
+      "query_id": "q35",
+      "order": 31,
+      "duration_ms": 185.637656
+    },
+    {
+      "query_id": "q20",
+      "order": 32,
+      "duration_ms": 155.380573
+    },
+    {
+      "query_id": "q32",
+      "order": 33,
+      "duration_ms": 127.547448
+    },
+    {
+      "query_id": "q05",
+      "order": 34,
+      "duration_ms": 149.844583
+    },
+    {
+      "query_id": "q05",
+      "order": 35,
+      "duration_ms": 150.02599
+    },
+    {
+      "query_id": "q22",
+      "order": 36,
+      "duration_ms": 129.597135
+    },
+    {
+      "query_id": "q04",
+      "order": 37,
+      "duration_ms": 139.828229
+    },
+    {
+      "query_id": "q13",
+      "order": 38,
+      "duration_ms": 147.428333
+    },
+    {
+      "query_id": "q08",
+      "order": 39,
+      "duration_ms": 135.863698
+    },
+    {
+      "query_id": "q29",
+      "order": 40,
+      "duration_ms": 133.897344
+    },
+    {
+      "query_id": "q16",
+      "order": 41,
+      "duration_ms": 142.824739
+    },
+    {
+      "query_id": "q14",
+      "order": 42,
+      "duration_ms": 128.9525
+    },
+    {
+      "query_id": "q35",
+      "order": 43,
+      "duration_ms": 154.090938
+    },
+    {
+      "query_id": "q21",
+      "order": 44,
+      "duration_ms": 137.305416
+    },
+    {
+      "query_id": "q15",
+      "order": 45,
+      "duration_ms": 150.832499
+    },
+    {
+      "query_id": "q36",
+      "order": 46,
+      "duration_ms": 165.850052
+    },
+    {
+      "query_id": "q12",
+      "order": 47,
+      "duration_ms": 155.620781
+    },
+    {
+      "query_id": "q28",
+      "order": 48,
+      "duration_ms": 136.619167
+    },
+    {
+      "query_id": "q32",
+      "order": 49,
+      "duration_ms": 131.306667
+    },
+    {
+      "query_id": "q07",
+      "order": 50,
+      "duration_ms": 147.223854
+    },
+    {
+      "query_id": "q05",
+      "order": 51,
+      "duration_ms": 125.754843
+    },
+    {
+      "query_id": "q31",
+      "order": 52,
+      "duration_ms": 122.077969
+    },
+    {
+      "query_id": "q27",
+      "order": 53,
+      "duration_ms": 189.928958
+    },
+    {
+      "query_id": "q37",
+      "order": 54,
+      "duration_ms": 126.450364
+    },
+    {
+      "query_id": "q36",
+      "order": 55,
+      "duration_ms": 160.565781
+    },
+    {
+      "query_id": "q04",
+      "order": 56,
+      "duration_ms": 129.581355
+    },
+    {
+      "query_id": "q22",
+      "order": 57,
+      "duration_ms": 137.557552
+    },
+    {
+      "query_id": "q16",
+      "order": 58,
+      "duration_ms": 124.650208
+    },
+    {
+      "query_id": "q19",
+      "order": 59,
+      "duration_ms": 145.015312
+    },
+    {
+      "query_id": "q15",
+      "order": 60,
+      "duration_ms": 130.261146
+    },
+    {
+      "query_id": "q12",
+      "order": 61,
+      "duration_ms": 144.35625
+    },
+    {
+      "query_id": "q38",
+      "order": 62,
+      "duration_ms": 148.733906
+    },
+    {
+      "query_id": "q11",
+      "order": 63,
+      "duration_ms": 165.996197
+    },
+    {
+      "query_id": "q37",
+      "order": 64,
+      "duration_ms": 125.941093
+    },
+    {
+      "query_id": "q21",
+      "order": 65,
+      "duration_ms": 123.788802
+    },
+    {
+      "query_id": "q20",
+      "order": 66,
+      "duration_ms": 120.388177
+    },
+    {
+      "query_id": "q11",
+      "order": 67,
+      "duration_ms": 139.376927
+    },
+    {
+      "query_id": "q29",
+      "order": 68,
+      "duration_ms": 129.386094
+    },
+    {
+      "query_id": "q39",
+      "order": 69,
+      "duration_ms": 149.986979
+    },
+    {
+      "query_id": "q27",
+      "order": 70,
+      "duration_ms": 170.598854
+    },
+    {
+      "query_id": "q06",
+      "order": 71,
+      "duration_ms": 139.722657
+    },
+    {
+      "query_id": "q14",
+      "order": 72,
+      "duration_ms": 129.005886
+    },
+    {
+      "query_id": "q31",
+      "order": 73,
+      "duration_ms": 144.431145
+    },
+    {
+      "query_id": "q28",
+      "order": 74,
+      "duration_ms": 125.342761
+    },
+    {
+      "query_id": "q16",
+      "order": 75,
+      "duration_ms": 130.235104
+    },
+    {
+      "query_id": "q30",
+      "order": 76,
+      "duration_ms": 130.413125
+    },
+    {
+      "query_id": "q13",
+      "order": 77,
+      "duration_ms": 169.581771
+    },
+    {
+      "query_id": "q06",
+      "order": 78,
+      "duration_ms": 130.161823
+    },
+    {
+      "query_id": "q07",
+      "order": 79,
+      "duration_ms": 133.815104
+    },
+    {
+      "query_id": "q40",
+      "order": 80,
+      "duration_ms": 185.607188
+    },
+    {
+      "query_id": "q06",
+      "order": 81,
+      "duration_ms": 125.089271
+    },
+    {
+      "query_id": "q24",
+      "order": 82,
+      "duration_ms": 169.924427
+    },
+    {
+      "query_id": "q19",
+      "order": 83,
+      "duration_ms": 147.431302
+    },
+    {
+      "query_id": "q03",
+      "order": 84,
+      "duration_ms": 129.800312
+    },
+    {
+      "query_id": "q40",
+      "order": 85,
+      "duration_ms": 140.483802
+    },
+    {
+      "query_id": "q28",
+      "order": 86,
+      "duration_ms": 123.224687
+    },
+    {
+      "query_id": "q39",
+      "order": 87,
+      "duration_ms": 136.39651
+    },
+    {
+      "query_id": "q04",
+      "order": 88,
+      "duration_ms": 128.261979
+    },
+    {
+      "query_id": "q24",
+      "order": 89,
+      "duration_ms": 162.020417
+    }
+  ],
+  "similar_ui_times": [
+    {
+      "source": "a15-c7fa0a5cc7e48100.jpg",
+      "duration_ms": 78.870625
+    },
+    {
+      "source": "a15-335eb45678a545cc.jpg",
+      "duration_ms": 120.274063
+    },
+    {
+      "source": "a15-0c1be464d6a90b72.jpg",
+      "duration_ms": 90.375989
+    },
+    {
+      "source": "a15-e0e85564556bb784.jpg",
+      "duration_ms": 57.544323
+    },
+    {
+      "source": "a15-68c58aa112768186.jpg",
+      "duration_ms": 71.544687
+    },
+    {
+      "source": "a15-5fe17a11648c0a55.jpg",
+      "duration_ms": 119.124948
+    },
+    {
+      "source": "a15-594a2f6d73511c55.jpg",
+      "duration_ms": 88.306459
+    },
+    {
+      "source": "a15-3d9fbba086653aa5.jpg",
+      "duration_ms": 83.274166
+    },
+    {
+      "source": "a15-dfd34ea4e473fcf3.jpg",
+      "duration_ms": 68.474584
+    },
+    {
+      "source": "a15-30099db6e67293a6.jpg",
+      "duration_ms": 105.026667
+    },
+    {
+      "source": "a15-d0aa41a455960e24.jpg",
+      "duration_ms": 101.772396
+    },
+    {
+      "source": "a15-e0b76648584ef8ea.jpg",
+      "duration_ms": 98.061302
+    },
+    {
+      "source": "a15-b035d36e41cb01d9.jpg",
+      "duration_ms": 85.191355
+    },
+    {
+      "source": "a15-2a7862c5c20bf762.jpg",
+      "duration_ms": 88.746354
+    },
+    {
+      "source": "a15-bc4d1150fa99f58b.jpg",
+      "duration_ms": 80.548854
+    },
+    {
+      "source": "a15-91bc68d14572eaf5.jpg",
+      "duration_ms": 84.92349
+    },
+    {
+      "source": "a15-0f12ce1c9c84bf8d.jpg",
+      "duration_ms": 82.292396
+    },
+    {
+      "source": "a15-0e2878aa394cb0f2.jpg",
+      "duration_ms": 121.436302
+    },
+    {
+      "source": "a15-2d463c6c92a49946.jpg",
+      "duration_ms": 89.294114
+    },
+    {
+      "source": "a15-585c224819a7f826.jpg",
+      "duration_ms": 62.79724
+    }
+  ],
+  "personal_index_work_after_measurement": [
+    "SUCCEEDED"
+  ],
+  "status": "passed",
+  "warmup_queries": 5,
+  "ui_samples": 90,
+  "similar_samples": 20
+}

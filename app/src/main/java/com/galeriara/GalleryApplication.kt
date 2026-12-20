@@ -36,7 +36,7 @@ class GalleryApplication : Application() {
     val gallery by lazy { GalleryRepository(media, database) }
     val models by lazy { ModelManager(this) }
     val concepts by lazy { ConceptRepository(assets) }
-    val search by lazy { SearchEngine(database, gallery, models, concepts, scope) }
+    val search by lazy { SearchEngine(database, gallery::snapshot, models, concepts, scope) }
     private var pendingRefresh: Job? = null
 
     override fun onCreate() {

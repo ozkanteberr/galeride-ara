@@ -52,11 +52,28 @@ XM3600 veri setinden rastgele seçilen 200 fotoğraf ve 30 Türkçe test sorgusu
 | Recall@10 | %76,3 | **%77,5** |
 | Precision@5 | %24,7 | **%26,7** |
 
-Emülatörde arama sonuçları ilk aramada 0,5–1,0 saniyede, sonraki aramalarda 0,14–0,29 saniyede gelir.
+### Redmi Note 7'de önceki sürümle karşılaştırma
+
+Önceki sürüm uygulamanın 7 Aralık 2026 tarihli hâlidir: arama yalnızca vektör benzerliğiyle yapılıyor, 32 bitlik
+görsel model telefona ayrıca kopyalanıyor, metin modeli ve vektörler her aramada yeniden yükleniyordu. İki sürüm
+aynı telefonda, aynı 200 fotoğraf ve aynı sorgularla ölçülmüştür (90 arama, ortanca değerler).
+
+| Ölçüm | Önceki sürüm | Bu sürüm |
+|---|---|---|
+| 200 fotoğrafın ilk indekslenmesi | 163,3 s | **111,3 s** |
+| Arama süresi (ekrana çizim hariç) | 125 ms | **41 ms** |
+| Sonucun ekrana gelmesi | 1.099 ms | **145 ms** |
+| Benzer fotoğraf sonuçlarının ekrana gelmesi | – | 87 ms |
+| En yüksek bellek kullanımı | **626,8 MiB** | 940,4 MiB |
+
+Bellek artışının büyük kısmı, APK'dan kopyalanmadan okunan model dosyalarının sayfalarıdır (yaklaşık 300 MiB).
+Ölçümler `python tools/current_device_check.py --serial <seri> --phase backend|screen` ile tekrarlanabilir,
+sonuçlar `evaluation/current_device/` klasöründedir.
 
 Benzer fotoğraf araması aynı galeride, aynı sorguda açıkça ilgili sayılan fotoğraflar benzer kabul edilerek
 ölçülmüştür. 76 fotoğrafın %80'inde ilk 5 sonuçta en az bir benzer fotoğraf vardır (rastgele seçimde %21).
 Ölçüm `tools/similar_photos.py` ile tekrarlanabilir.
+
 Ölçütlerin açıklaması ve tüm deneyler raporda, ham sonuçlar `evaluation/` klasöründedir.
 
 ## Kullanılan teknolojiler

@@ -9,7 +9,6 @@ import com.galeriara.core.SimilarPhotos
 import com.galeriara.core.TaggedPhoto
 import com.galeriara.core.split
 import com.galeriara.data.GalleryDatabase
-import com.galeriara.data.GalleryRepository
 import com.galeriara.data.LabelCount
 import com.galeriara.data.PhotoEntity
 import com.galeriara.data.encoding.ClipQueryEncoder
@@ -52,7 +51,8 @@ data class SearchOutcome(
  */
 class SearchEngine(
     private val db: GalleryDatabase,
-    private val gallery: GalleryRepository,
+    /** Accessible photos by URI (GalleryRepository.snapshot; a fixed set in device measurements). */
+    private val visiblePhotos: suspend () -> Map<String, PhotoEntity>,
     private val models: ModelManager,
     private val concepts: ConceptRepository,
     private val scope: CoroutineScope,
@@ -78,7 +78,7 @@ class SearchEngine(
         val query = rawQuery.trim()
         require(query.isNotEmpty())
         val parsed = DateQueryParser.parse(query, today())
-        val visible = gallery.snapshot()
+        val visible = visiblePhotos()
         val inRange = parsed.range?.let { range -> visible.values.filter { it.effectiveDateMillis in range } }
             ?: visible.values.toList()
 
@@ -110,7 +110,7 @@ class SearchEngine(
      */
     suspend fun similarTo(photo: PhotoEntity, candidateLimit: Int = CANDIDATES): SearchOutcome {
         val started = SystemClock.elapsedRealtime()
-        val visible = gallery.snapshot()
+        val visible = visiblePhotos()
         val indexed = loadIndex()
         val target = indexed.firstOrNull { it.uri == photo.uri } ?: throw PhotoNotIndexedException()
         val candidates = indexed.filter { it.uri in visible && it.uri != photo.uri }

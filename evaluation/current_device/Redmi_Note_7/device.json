@@ -1,0 +1,28 @@
+{
+  "api": 29,
+  "abi": "arm64-v8a",
+  "device": "Redmi Note 7",
+  "pid": 11873,
+  "runtime": "onnxruntime-android 1.23.2",
+  "model_revision": "b01d72b7de9160a38730f6a8102bbbcbc799bb5a153caf9df6e21eec302a310d",
+  "pss_sample_interval_ms": 500,
+  "visual_open_ms": 1895.266509,
+  "initial_index_ms": 111285.355895,
+  "unchanged_refresh_ms": [
+    47.346042,
+    26.794739,
+    33.422396
+  ],
+  "text_open_ms": 1233.445729,
+  "index_load_ms": 109.329531,
+  "tagged_photos": 200,
+  "query_image_encoder_calls": 0,
+  "single_change_ms": 832.704792,
+  "index_db_bytes": 1212416,
+  "status": "passed",
+  "images": 200,
+  "queries": 45,
+  "warm_samples": 90,
+  "first_launch_model_check_ms": 925.490938,
+  "max_sampled_pss_kib": 962949
+}

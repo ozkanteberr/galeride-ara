@@ -1,0 +1,74 @@
+[
+  {
+    "step": "start",
+    "summary.code": 209032,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 17784,
+    "summary.native-heap": 154508,
+    "summary.system": 3471,
+    "summary.total-pss": 388115,
+    "summary.private-other": 3268,
+    "summary.total-swap": 15664
+  },
+  {
+    "step": "visual_session_open",
+    "summary.code": 381216,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 17736,
+    "summary.native-heap": 542232,
+    "summary.system": 3507,
+    "summary.total-pss": 947955,
+    "summary.private-other": 3212,
+    "summary.total-swap": 15632
+  },
+  {
+    "step": "after_one_image",
+    "summary.code": 381780,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 17744,
+    "summary.native-heap": 522636,
+    "summary.system": 3630,
+    "summary.total-pss": 929390,
+    "summary.private-other": 3548,
+    "summary.total-swap": 15592
+  },
+  {
+    "step": "text_session_open",
+    "summary.code": 381780,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 28144,
+    "summary.native-heap": 747412,
+    "summary.system": 3629,
+    "summary.total-pss": 1164717,
+    "summary.private-other": 3700,
+    "summary.total-swap": 15588
+  },
+  {
+    "step": "after_one_query",
+    "summary.code": 381920,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 28148,
+    "summary.native-heap": 663556,
+    "summary.system": 3667,
+    "summary.total-pss": 1080995,
+    "summary.private-other": 3652,
+    "summary.total-swap": 15584
+  },
+  {
+    "step": "sessions_closed",
+    "summary.code": 381952,
+    "summary.stack": 52,
+    "summary.graphics": 0,
+    "summary.java-heap": 28148,
+    "summary.native-heap": 573844,
+    "summary.system": 3667,
+    "summary.total-pss": 991031,
+    "summary.private-other": 3368,
+    "summary.total-swap": 15584
+  }
+]
