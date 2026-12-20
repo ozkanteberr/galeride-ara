@@ -48,6 +48,14 @@ class GalleryViewModel(
         }
     }
 
+    /** Leaves text or similar-photo results and shows the whole gallery again (back key and back arrow). */
+    fun backToGallery() {
+        searchJob?.cancel()
+        mutableState.update {
+            it.copy(query = "", similarTo = null, outcome = null, showMore = false, searchError = null, searching = false)
+        }
+    }
+
     /** Fills the field and searches at once (suggestion and tag chips). */
     fun searchFor(query: String) {
         editQuery(query)

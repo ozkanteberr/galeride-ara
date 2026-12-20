@@ -3,11 +3,14 @@ package com.galeriara.data.search
 import android.os.SystemClock
 import androidx.room.InvalidationTracker
 import com.galeriara.core.DateQueryParser
+import com.galeriara.core.GroupMembership
 import com.galeriara.core.HybridRanker
+import com.galeriara.core.QueryPrompt
 import com.galeriara.core.RelevanceFilter
 import com.galeriara.core.SimilarPhotos
 import com.galeriara.core.TaggedPhoto
 import com.galeriara.core.split
+import com.galeriara.core.withMembers
 import com.galeriara.data.GalleryDatabase
 import com.galeriara.data.LabelCount
 import com.galeriara.data.PhotoEntity
@@ -90,14 +93,16 @@ class SearchEngine(
 
         models.requireReady()
         val vocabulary = concepts.vocabulary()
-        val queryVector = encode(parsed.text)
+        val queryVector = encode(QueryPrompt.wrap(parsed.text))
         val eligible = inRange.mapTo(HashSet()) { it.uri }
         val candidates = loadIndex().filter { it.uri in eligible }
         val matched = vocabulary.match(parsed.text)
         val ranked = withContext(Dispatchers.Default) {
             HybridRanker.rank(queryVector, candidates, matched, candidateLimit)
         }
-        val split = FILTER.split(ranked)
+        val members = vocabulary.groupMembers(parsed.text)
+        val tagsByUri = if (members.isEmpty()) emptyMap() else candidates.associate { it.uri to it.tags }
+        val split = FILTER.split(ranked).withMembers { GroupMembership.belongs(tagsByUri[it.uri].orEmpty(), members) }
         fun results(list: List<com.galeriara.core.RankedPhoto>) =
             list.mapNotNull { hit -> visible[hit.uri]?.let { SearchResult(it, hit.similarity, hit.matchedTags) } }
         return SearchOutcome(query, results(split.best), results(split.more), matched, parsed.label,
@@ -186,8 +191,11 @@ class SearchEngine(
     }
 
     companion object {
-        /** Calibrated on hybrid scores of the A14 development queries (evaluation/search_filter_hybrid.json). */
-        val FILTER = RelevanceFilter(minimumSimilarity = 0.25f, maximumDropFromBest = 0.04f)
+        /**
+         * F0.5 on 159 single-concept queries over held-out XM3600 photos (evaluation/short_queries.json). Queries
+         * with no confident match still show their closest photos.
+         */
+        val FILTER = RelevanceFilter(minimumSimilarity = 0.31f, maximumDropFromBest = 0.13f)
         const val CANDIDATES = 30
         const val TAG_DISPLAY_SCORE = 0.15f
     }

@@ -128,7 +128,7 @@ class CurrentVersionDeviceTest {
                     suspend fun search(query: String, limit: Int): Triple<List<RankedPhoto>, Double, Double> {
                         val begin = now()
                         val parsed = DateQueryParser.parse(query, today)
-                        val vector = text.encodeTurkish(parsed.text)
+                        val vector = text.encodeTurkish(QueryPrompt.wrap(parsed.text))
                         val encodedMs = elapsed(begin)
                         val rankStart = now()
                         val ranked = HybridRanker.rank(vector, index, vocabulary.match(parsed.text), limit)

@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import coil.compose.AsyncImage
 import com.galeriara.data.PhotoEntity
 
@@ -29,10 +31,12 @@ fun PhotoGrid(
     /** Optional second section, e.g. less similar search candidates. URIs must differ from [photos]. */
     secondaryHeader: (@Composable () -> Unit)? = null,
     secondaryPhotos: List<PhotoEntity> = emptyList(),
+    state: LazyGridState = rememberLazyGridState(),
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(110.dp),
         modifier = modifier,
+        state = state,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),

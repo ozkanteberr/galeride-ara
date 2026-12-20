@@ -262,3 +262,15 @@ el yazısı
 logo
 araç içi
 sürücü koltuğu
+
+# Query-side groups: "= name|aliases: member, member". A query naming the group also boosts photos tagged
+# with any member ("hayvan" -> köpek, kedi, ...). Groups are never tagged, so photos keep their own tags.
+= yemek|yemekler|yiyecek|yiyecekler: yemek, kahvaltı, pizza, hamburger, sandviç, kebap, salata, çorba, makarna, pilav, ekmek, pasta, tatlı, dondurma, çikolata
+= hayvan|hayvanlar: köpek, kedi, kuş, at, inek, koyun, keçi, tavuk, ördek, kaz, güvercin, martı, papağan, balık, kaplumbağa, tavşan, fil, zürafa, zebra, ayı, aslan, kaplan, maymun, geyik, deve, yılan, kelebek, arı, böcek
+= taşıt|taşıtlar|araç|araçlar|vasıta: araba, kamyon, otobüs, minibüs, taksi, motosiklet, tren, tramvay, metro, uçak, helikopter, gemi, tekne, yelkenli, bisiklet
+= meyve|meyveler: meyve, elma, portakal, muz, çilek, karpuz, üzüm
+= sebze|sebzeler: sebze, domates, brokoli, havuç
+= tatlı|tatlılar: tatlı, pasta, dondurma, çikolata
+= içecek|içecekler: içecek, kahve, çay, şarap, bira
+= çiçek|çiçekler: çiçek, gül, lale, ayçiçeği
+= kuş|kuşlar: kuş, ördek, kaz, güvercin, martı, papağan, tavuk

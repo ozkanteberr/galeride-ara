@@ -67,6 +67,29 @@ data class Concept(val label: String, val aliases: List<String>) {
 data class ConceptTag(val label: String, val score: Float)
 
 /**
+ * A query-side group ("hayvan" -> köpek, kedi, ...): naming the group in a query also matches its member
+ * concepts. Groups are never tagged, so they do not change any photo's tags.
+ */
+data class ConceptGroup(val label: String, val aliases: List<String>, val members: List<String>) {
+    init { require(label.isNotBlank() && aliases.isNotEmpty() && members.isNotEmpty()) }
+    internal val aliasTokens: List<List<String>> = aliases.map(TurkishText::tokens).filter { it.isNotEmpty() }
+}
+
+/**
+ * Short queries are wrapped in a sentence before encoding. The multilingual text model was distilled on
+ * sentences, so a bare word ("çorba") lands far from its photos while "bir çorba resmi" does not
+ * (measured on held-out XM3600 photos: tools/short_queries.py). Mirrors concept_index.query_prompt.
+ */
+object QueryPrompt {
+    const val MAX_WORDS = 2
+
+    fun wrap(query: String): String {
+        val text = query.trim()
+        return if (TurkishText.tokens(text).size in 1..MAX_WORDS) "bir $text resmi" else text
+    }
+}
+
+/**
  * Turkish concept vocabulary encoded once with the text model (vectors are L2-normalized rows).
  * Photos are tagged by a softmax over all concepts, so a tag score is comparable across photos.
  */
@@ -77,6 +100,7 @@ class ConceptVocabulary(
     val version: String,
     private val logitScale: Float = 100f,
     private val topTags: Int = 5,
+    val groups: List<ConceptGroup> = emptyList(),
 ) {
     private val matrix = vectors.copyOf()
     private val byLabel = concepts.withIndex().associate { it.value.label to it.index }
@@ -85,15 +109,28 @@ class ConceptVocabulary(
         require(concepts.isNotEmpty() && byLabel.size == concepts.size) { "Concept labels must be unique" }
         require(matrix.size == concepts.size * model.dimensions) { "Concept vector size mismatch" }
         require(matrix.all { it.isFinite() } && logitScale > 0f && topTags > 0 && version.isNotBlank())
+        require(groups.all { group -> group.members.all { it in byLabel } }) { "Group member is not a concept" }
     }
 
-    /** Concepts named in the query, allowing Turkish inflections ("köpeğim", "plajda", "ağaçların"). */
+    /**
+     * Concepts named in the query, allowing Turkish inflections ("köpeğim", "plajda", "ağaçların"), followed by
+     * the members of any group the query names ("hayvanlar" -> köpek, kedi, ...).
+     */
     fun match(query: String): List<String> {
         val words = TurkishText.tokens(query)
         if (words.isEmpty()) return emptyList()
-        return concepts.filter { concept ->
-            concept.aliasTokens.any { alias -> alias.all { part -> words.any { TurkishText.inflects(part, it) } } }
-        }.map { it.label }
+        fun named(aliases: List<List<String>>) =
+            aliases.any { alias -> alias.all { part -> words.any { TurkishText.inflects(part, it) } } }
+        val direct = concepts.filter { named(it.aliasTokens) }.map { it.label }
+        val grouped = groups.filter { named(it.aliasTokens) }.flatMap { it.members }
+        return (direct + grouped).distinct()
+    }
+
+    /** Members of the groups the query names ("hayvanlar" -> köpek, kedi, ...); empty when it names none. */
+    fun groupMembers(query: String): Set<String> {
+        val words = TurkishText.tokens(query)
+        return groups.filter { group -> group.aliasTokens.any { alias -> alias.all { part -> words.any { TurkishText.inflects(part, it) } } } }
+            .flatMapTo(LinkedHashSet()) { it.members }
     }
 
     fun tag(embedding: Embedding): List<ConceptTag> {

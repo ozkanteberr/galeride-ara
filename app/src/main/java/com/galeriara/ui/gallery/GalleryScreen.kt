@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -46,6 +48,7 @@ fun GalleryScreen(
     onToggleMore: () -> Unit = {},
     photoTags: suspend (String) -> List<String> = { emptyList() },
     onFindSimilar: ((PhotoEntity) -> Unit)? = null,
+    onBackToGallery: () -> Unit = { onQueryChange("") },
 ) {
     var selectedUri by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -66,6 +69,18 @@ fun GalleryScreen(
     LaunchedEffect(previewPhotos) {
         if (previewPhotos.none { it.uri == selectedUri }) selectedUri = null
     }
+    // Results and the gallery keep separate scroll positions: going back returns to where the gallery was,
+    // and every new search starts at its first result.
+    val galleryGrid = rememberLazyGridState()
+    val resultGrid = rememberLazyGridState()
+    LaunchedEffect(state.query.takeIf { searching }, state.similarTo, outcome == null) { resultGrid.scrollToItem(0) }
+    val backToGallery = {
+        keyboard?.hide()
+        onBackToGallery()
+    }
+    // The system back key leaves the results first; only the gallery itself closes the app.
+    // An open photo preview handles back itself (its dialog closes).
+    BackHandler(enabled = searching) { backToGallery() }
 
     Scaffold(
         containerColor = colors.background,
@@ -73,10 +88,24 @@ fun GalleryScreen(
         topBar = {
             Surface(color = colors.background) {
                 Column(Modifier.statusBarsPadding()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Galeride Ara", style = MaterialTheme.typography.titleLarge)
-                            Text("Türkçe tarif et, cihazında bul", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth().padding(start = if (searching) 6.dp else 22.dp, end = 22.dp, top = 14.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        if (searching) {
+                            IconButton(onClick = backToGallery) {
+                                Icon(GalleryIcons.Back, "Galeriye dön", tint = colors.onSurface)
+                            }
+                            Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                                Text(if (state.similarTo != null) "Benzer fotoğraflar" else "Arama sonuçları",
+                                    style = MaterialTheme.typography.titleLarge)
+                                Text(if (state.similarTo != null) "Seçtiğin fotoğrafa göre" else state.query,
+                                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        } else {
+                            Column(Modifier.weight(1f)) {
+                                Text("Galeride Ara", style = MaterialTheme.typography.titleLarge)
+                                Text("Türkçe tarif et, cihazında bul", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
                         }
                         Box {
                             IconButton(onClick = { menu = true }) {
@@ -143,6 +172,7 @@ fun GalleryScreen(
             photos = photos,
             onPhotoClick = { selectedUri = it },
             modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding),
+            state = if (searching) resultGrid else galleryGrid,
             secondaryHeader = outcome?.more?.takeIf { it.isNotEmpty() }?.let { candidates ->
                 {
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -174,11 +204,6 @@ fun GalleryScreen(
                                     Text(state.query, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 18.dp, vertical = 13.dp))
                                 }
                             }
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(GalleryIcons.Photo, null, Modifier.size(21.dp), tint = colors.primary)
-                            Text(if (state.similarTo != null) "Benzer fotoğraflar" else "Arama sonuçları", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 9.dp))
-                            TextButton(onClick = { onQueryChange("") }) { Text("Galeriye dön") }
                         }
                         if (outcome != null) SearchSummary(outcome)
                     } else {

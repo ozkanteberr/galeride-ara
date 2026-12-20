@@ -32,4 +32,9 @@ object GalleryIcons {
             moveTo(17f, 14f); lineTo(17f, 20f)
         }
     }.build()
+    val Back = ImageVector.Builder("Back", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(19f, 12f); lineTo(5f, 12f); moveTo(11f, 6f); lineTo(5f, 12f); lineTo(11f, 18f)
+        }
+    }.build()
 }

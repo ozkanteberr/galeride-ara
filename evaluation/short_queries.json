@@ -1,0 +1,274 @@
+{
+  "description": "Short-query search: compare the previous search (v1) with the current one (v2) and calibrate the result filter.\n\nv1  the query text as typed, concept tags from the prompts \"{}\" / \"{} fotoğrafı\", tag weight 0.1\nv2  queries of at most two words are wrapped as \"bir {} resmi\", tags from sentence prompts\n    (\"bir {} fotoğrafı\", \"bir {} resmi\", \"{} görüntüsü\"), tag weight 0.2, query-side groups\n    (\"hayvan\" -> köpek, kedi, ...): a named group boosts its members' tags and also shows every photo whose two\n    strongest tags include a member (score >= 0.1)\n\nData:\n  A14       the frozen 200-photo set and its 40 queries (dev 10, test 30) plus 5 negative controls\n  XM held   the other 3,400 Crossmodal-3600 photos, never used by A14. A photo is relevant to a concept when\n            every Turkish caption of it names the concept; photos named by only some captions are left out.\n            Every concept with at least 3 such photos is one query (its label, a single short query).\n            Groups are queried by name; a photo is relevant when it is relevant to any member.\n\nThe v2 choices (query prompt, tag prompts, weight) were picked on XM held and A14 dev; A14 test is reported\nonce. The filter uses the F0.5 rule of calibrate_search_filter.py, but on the 159 XM concept queries: ten A14\ndevelopment queries picked thresholds that left 14 of 30 test queries empty. Queries with no confident match show\ntheir closest photos in the app (GalleryViewModel opens the \"closest results\" list). Caption labels are incomplete (a caption may skip a visible object), so XM\nprecision is a lower bound.",
+  "heldout_photos": 3400,
+  "concept_queries": 159,
+  "group_queries": [
+    "yemek",
+    "hayvan",
+    "taşıt",
+    "meyve",
+    "sebze",
+    "tatlı",
+    "içecek",
+    "çiçek",
+    "kuş"
+  ],
+  "versions": {
+    "v1": {
+      "a14_dev": {
+        "recall@5": 0.5988,
+        "hit@5": 0.9,
+        "recall@10": 0.7535,
+        "hit@10": 1.0,
+        "precision@5": 0.52,
+        "ndcg@10": 0.7218
+      },
+      "a14_test": {
+        "recall@5": 0.7,
+        "hit@5": 0.7667,
+        "recall@10": 0.775,
+        "hit@10": 0.8333,
+        "precision@5": 0.2667,
+        "ndcg@10": 0.6321
+      },
+      "xm_concepts": {
+        "ndcg10": 0.3835,
+        "p10": 0.2755,
+        "p30": 0.1562,
+        "ap": 0.2987
+      },
+      "xm_groups": {
+        "ndcg10": 0.4349,
+        "p10": 0.4333,
+        "p30": 0.3963,
+        "ap": 0.3264
+      },
+      "xm_groups_by_name": {
+        "yemek": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.9667,
+          "ap": 0.8063
+        },
+        "hayvan": {
+          "ndcg10": 0.298,
+          "p10": 0.4,
+          "p30": 0.3667,
+          "ap": 0.2126
+        },
+        "taşıt": {
+          "ndcg10": 0.0,
+          "p10": 0.0,
+          "p30": 0.0333,
+          "ap": 0.0737
+        },
+        "meyve": {
+          "ndcg10": 0.1763,
+          "p10": 0.2,
+          "p30": 0.2333,
+          "ap": 0.0762
+        },
+        "sebze": {
+          "ndcg10": 0.0,
+          "p10": 0.0,
+          "p30": 0.0,
+          "ap": 0.0046
+        },
+        "tatlı": {
+          "ndcg10": 0.0,
+          "p10": 0.0,
+          "p30": 0.0,
+          "ap": 0.0172
+        },
+        "içecek": {
+          "ndcg10": 0.7846,
+          "p10": 0.7,
+          "p30": 0.5667,
+          "ap": 0.4701
+        },
+        "çiçek": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.9667,
+          "ap": 0.9229
+        },
+        "kuş": {
+          "ndcg10": 0.6555,
+          "p10": 0.6,
+          "p30": 0.4333,
+          "ap": 0.354
+        }
+      },
+      "filter": {
+        "minimum_similarity": 0.25,
+        "maximum_drop_from_best": 0.04
+      },
+      "filtered": {
+        "dev": {
+          "precision": 0.7143,
+          "recall": 0.5769,
+          "f05": 0.6818,
+          "mean_results": 4.2,
+          "hit_rate": 0.9,
+          "empty_queries": 0,
+          "queries": 10
+        },
+        "test": {
+          "precision": 0.3226,
+          "recall": 0.5085,
+          "f05": 0.348,
+          "mean_results": 3.1,
+          "hit_rate": 0.7333,
+          "empty_queries": 2,
+          "queries": 30
+        },
+        "control_results": 3.4,
+        "xm_concepts": {
+          "precision": 0.2489,
+          "mean_results": 10.13,
+          "empty_queries": 7,
+          "queries": 159
+        },
+        "xm_groups": {
+          "precision": 0.5185,
+          "mean_results": 18.0,
+          "empty_queries": 1,
+          "queries": 9,
+          "recall_within_top30": 0.3111
+        }
+      }
+    },
+    "v2": {
+      "a14_dev": {
+        "recall@5": 0.6488,
+        "hit@5": 1.0,
+        "recall@10": 0.8626,
+        "hit@10": 1.0,
+        "precision@5": 0.54,
+        "ndcg@10": 0.838
+      },
+      "a14_test": {
+        "recall@5": 0.6759,
+        "hit@5": 0.7333,
+        "recall@10": 0.7435,
+        "hit@10": 0.8,
+        "precision@5": 0.26,
+        "ndcg@10": 0.6351
+      },
+      "xm_concepts": {
+        "ndcg10": 0.5287,
+        "p10": 0.3868,
+        "p30": 0.2124,
+        "ap": 0.4049
+      },
+      "xm_groups": {
+        "ndcg10": 0.7548,
+        "p10": 0.7333,
+        "p30": 0.6481,
+        "ap": 0.5696
+      },
+      "xm_groups_by_name": {
+        "yemek": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.9667,
+          "ap": 0.8363
+        },
+        "hayvan": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.8333,
+          "ap": 0.5992
+        },
+        "taşıt": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.9667,
+          "ap": 0.7532
+        },
+        "meyve": {
+          "ndcg10": 0.312,
+          "p10": 0.3,
+          "p30": 0.3667,
+          "ap": 0.3314
+        },
+        "sebze": {
+          "ndcg10": 0.0694,
+          "p10": 0.1,
+          "p30": 0.1,
+          "ap": 0.0691
+        },
+        "tatlı": {
+          "ndcg10": 0.6236,
+          "p10": 0.5,
+          "p30": 0.3,
+          "ap": 0.4126
+        },
+        "içecek": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.7667,
+          "ap": 0.7772
+        },
+        "çiçek": {
+          "ndcg10": 1.0,
+          "p10": 1.0,
+          "p30": 0.9667,
+          "ap": 0.8934
+        },
+        "kuş": {
+          "ndcg10": 0.7885,
+          "p10": 0.7,
+          "p30": 0.5667,
+          "ap": 0.4537
+        }
+      },
+      "filter": {
+        "minimum_similarity": 0.31,
+        "maximum_drop_from_best": 0.13,
+        "group_members": "two strongest tags include a member with >= 0.1"
+      },
+      "filtered_without_group_rule": {
+        "precision": 0.7685,
+        "mean_results": 24.0,
+        "empty_queries": 0,
+        "queries": 9,
+        "recall_within_top30": 0.6317
+      },
+      "filtered": {
+        "dev": {
+          "precision": 0.6098,
+          "recall": 0.4808,
+          "f05": 0.5787,
+          "mean_results": 4.1,
+          "hit_rate": 0.8,
+          "empty_queries": 1,
+          "queries": 10
+        },
+        "test": {
+          "precision": 0.2949,
+          "recall": 0.3898,
+          "f05": 0.31,
+          "mean_results": 2.6,
+          "hit_rate": 0.5333,
+          "empty_queries": 11,
+          "queries": 30
+        },
+        "control_results": 0.2,
+        "xm_concepts": {
+          "precision": 0.5281,
+          "mean_results": 7.28,
+          "empty_queries": 41,
+          "queries": 159
+        },
+        "xm_groups": {
+          "precision": 0.6863,
+          "mean_results": 28.33,
+          "empty_queries": 0,
+          "queries": 9,
+          "recall_within_top30": 0.6792
+        }
+      }
+    }
+  }
+}

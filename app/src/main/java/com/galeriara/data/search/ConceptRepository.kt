@@ -2,6 +2,7 @@ package com.galeriara.data.search
 
 import android.content.res.AssetManager
 import com.galeriara.core.Concept
+import com.galeriara.core.ConceptGroup
 import com.galeriara.core.ConceptVocabulary
 import com.galeriara.data.encoding.MultilingualClipProfile
 import java.nio.ByteBuffer
@@ -38,6 +39,12 @@ class ConceptRepository(private val assets: AssetManager) {
             val aliases = item.getJSONArray("aliases")
             Concept(item.getString("label"), (0 until aliases.length()).map { aliases.getString(it) })
         }
+        val groupList = meta.optJSONArray("categories")
+        val groups = (0 until (groupList?.length() ?: 0)).map { index ->
+            val item = groupList!!.getJSONObject(index)
+            fun strings(name: String) = item.getJSONArray(name).let { array -> (0 until array.length()).map { array.getString(it) } }
+            ConceptGroup(item.getString("label"), strings("aliases"), strings("members"))
+        }
         val vectors = FloatArray(bytes.size / 4)
         ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(vectors)
         return ConceptVocabulary(
@@ -47,6 +54,7 @@ class ConceptRepository(private val assets: AssetManager) {
             version = "${model.revision.take(12)}-${digest.take(12)}-v${meta.getInt("version")}",
             logitScale = meta.getDouble("logit_scale").toFloat(),
             topTags = meta.getInt("top_tags"),
+            groups = groups,
         )
     }
 }

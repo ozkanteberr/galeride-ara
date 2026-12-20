@@ -92,6 +92,7 @@ fun GalleryRoute() {
         onOpenSettings = openSettings,
         onRefresh = { viewModel.refresh(context.galleryAccess()) },
         onQueryChange = viewModel::editQuery,
+        onBackToGallery = viewModel::backToGallery,
         onSearch = viewModel::submit,
         indexing = index.running,
         indexError = index.error,

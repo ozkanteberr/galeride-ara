@@ -106,10 +106,21 @@ class GallerySearchStateTest {
             assertEquals(listOf(photo, photo), sources)
             assertEquals(listOf("kedi"), texts)
 
-            // "Galeriye dön" sends an empty query: it must leave the similar-photo view.
+            // An empty query also leaves the similar-photo view.
             vm.editQuery("")
             assertNull(vm.state.value.similarTo)
             assertNull(vm.state.value.results)
+
+            // Back (key or arrow) leaves text results and clears the field.
+            vm.editQuery("kedi")
+            vm.submit()
+            runCurrent()
+            assertNotNull(vm.state.value.results)
+            vm.backToGallery()
+            assertEquals("", vm.state.value.query)
+            assertNull(vm.state.value.results)
+            assertNull(vm.state.value.similarTo)
+            assertFalse(vm.state.value.searching)
 
             vm.searchSimilar(other)
             runCurrent()

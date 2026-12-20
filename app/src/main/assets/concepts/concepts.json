@@ -1,13 +1,15 @@
 {
- "version": 1,
+ "version": 2,
  "dimensions": 512,
  "templates": [
-  "{}",
-  "{} fotoğrafı"
+  "bir {} fotoğrafı",
+  "bir {} resmi",
+  "{} görüntüsü"
  ],
  "logit_scale": 100.0,
  "top_tags": 5,
- "vectors_sha256": "f81be4179eeeb91ddf6e6985b99e35035800c27721ec69ea3f64d1db0a8ce780",
+ "tag_weight": 0.2,
+ "vectors_sha256": "42f33e8e75c2ec484e7399d0dff30a1a9b6b86911a8329ab61c993d9b9511ec6",
  "concepts": [
   {
    "label": "insan",
@@ -1636,6 +1638,184 @@
    "label": "sürücü koltuğu",
    "aliases": [
     "sürücü koltuğu"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "label": "yemek",
+   "aliases": [
+    "yemek",
+    "yemekler",
+    "yiyecek",
+    "yiyecekler"
+   ],
+   "members": [
+    "yemek",
+    "kahvaltı",
+    "pizza",
+    "hamburger",
+    "sandviç",
+    "kebap",
+    "salata",
+    "çorba",
+    "makarna",
+    "pilav",
+    "ekmek",
+    "pasta",
+    "tatlı",
+    "dondurma",
+    "çikolata"
+   ]
+  },
+  {
+   "label": "hayvan",
+   "aliases": [
+    "hayvan",
+    "hayvanlar"
+   ],
+   "members": [
+    "köpek",
+    "kedi",
+    "kuş",
+    "at",
+    "inek",
+    "koyun",
+    "keçi",
+    "tavuk",
+    "ördek",
+    "kaz",
+    "güvercin",
+    "martı",
+    "papağan",
+    "balık",
+    "kaplumbağa",
+    "tavşan",
+    "fil",
+    "zürafa",
+    "zebra",
+    "ayı",
+    "aslan",
+    "kaplan",
+    "maymun",
+    "geyik",
+    "deve",
+    "yılan",
+    "kelebek",
+    "arı",
+    "böcek"
+   ]
+  },
+  {
+   "label": "taşıt",
+   "aliases": [
+    "taşıt",
+    "taşıtlar",
+    "araç",
+    "araçlar",
+    "vasıta"
+   ],
+   "members": [
+    "araba",
+    "kamyon",
+    "otobüs",
+    "minibüs",
+    "taksi",
+    "motosiklet",
+    "tren",
+    "tramvay",
+    "metro",
+    "uçak",
+    "helikopter",
+    "gemi",
+    "tekne",
+    "yelkenli",
+    "bisiklet"
+   ]
+  },
+  {
+   "label": "meyve",
+   "aliases": [
+    "meyve",
+    "meyveler"
+   ],
+   "members": [
+    "meyve",
+    "elma",
+    "portakal",
+    "muz",
+    "çilek",
+    "karpuz",
+    "üzüm"
+   ]
+  },
+  {
+   "label": "sebze",
+   "aliases": [
+    "sebze",
+    "sebzeler"
+   ],
+   "members": [
+    "sebze",
+    "domates",
+    "brokoli",
+    "havuç"
+   ]
+  },
+  {
+   "label": "tatlı",
+   "aliases": [
+    "tatlı",
+    "tatlılar"
+   ],
+   "members": [
+    "tatlı",
+    "pasta",
+    "dondurma",
+    "çikolata"
+   ]
+  },
+  {
+   "label": "içecek",
+   "aliases": [
+    "içecek",
+    "içecekler"
+   ],
+   "members": [
+    "içecek",
+    "kahve",
+    "çay",
+    "şarap",
+    "bira"
+   ]
+  },
+  {
+   "label": "çiçek",
+   "aliases": [
+    "çiçek",
+    "çiçekler"
+   ],
+   "members": [
+    "çiçek",
+    "gül",
+    "lale",
+    "ayçiçeği"
+   ]
+  },
+  {
+   "label": "kuş",
+   "aliases": [
+    "kuş",
+    "kuşlar"
+   ],
+   "members": [
+    "kuş",
+    "ördek",
+    "kaz",
+    "güvercin",
+    "martı",
+    "papağan",
+    "tavuk"
    ]
   }
  ]
