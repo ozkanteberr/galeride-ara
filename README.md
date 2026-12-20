@@ -13,6 +13,7 @@ galeride bulur. İnternet bağlantısı gerekmez ve fotoğraflar cihazdan çıkm
 - Türkçe serbest metinle fotoğraf arama
 - Tarih ifadeleriyle süzme: "dün", "geçen ay", "geçen yaz", "2023", "ağustosta"
 - Galeride sık geçen Türkçe etiketlerle (çiplerle) göz atma
+- Tek sözcüklük aramalar ("çorba") ve üst kategoriler ("hayvan", "taşıt", "yemek", "tatlı" gibi dokuz grup)
 - Sonuçların "eşleşmeler" ve "daha az benzer sonuçlar" olarak ayrılması
 - Fotoğraf önizlemesinde çekim tarihi, etiketler ve benzerlik bilgisi
 - **Benzerlerini bul:** Önizlemedeki fotoğrafa benzeyen fotoğrafları listeleme. Fotoğrafın kayıtlı vektörü
@@ -27,6 +28,7 @@ galeride bulur. İnternet bağlantısı gerekmez ve fotoğraflar cihazdan çıkm
              ─► 512 sayılık vektör + en olası 5 Türkçe etiket + çekim tarihi ─► Room veritabanı
 
 Arama:       Türkçe sorgu ─► tarih ifadesi ayrılır
+             ─► kısa sorgu cümle kalıbına çevrilir ("çorba" ─► "bir çorba resmi")
              ─► çok dilli metin modeli ─► sorgu vektörü
              ─► kayıtlı indeksle karşılaştırma (vektör benzerliği + Türkçe etiket desteği)
              ─► eşleşen sonuçlar ve daha az benzer sonuçlar
@@ -39,18 +41,32 @@ Benzer:      seçilen fotoğrafın kayıtlı vektörü ─► kayıtlı indeksle
 - **Aramada fotoğraf analizi yok:** Arama sırasında görsel model yüklenmez, ML Kit gibi bir araç ya da internet
   servisi kullanılmaz. Yalnızca yazılan sorgu telefonda işlenir.
 - **Türkçe ek yapısına uyum:** "köpeğim" sözcüğü "köpek" kavramıyla eşleşir, "kardeşim" ise yanlışlıkla "kar"
-  kavramıyla eşleşmez. Sözlükte 260 gündelik Türkçe kavram vardır.
+  kavramıyla eşleşmez. Sözlükte 260 gündelik Türkçe kavram ve dokuz üst kategori vardır. "hayvan" sorgusu köpek,
+  kedi, at gibi etiketleri taşıyan fotoğrafları da öne çıkarır.
 
 ## Sonuçlar
 
 XM3600 veri setinden rastgele seçilen 200 fotoğraf ve 30 Türkçe test sorgusuyla ölçülmüştür.
 
-| Ölçüt | Yalnız vektör benzerliği | Bu sürüm (Türkçe etiket desteğiyle) |
+| Ölçüt | Yalnız vektör benzerliği | Önceki ayarlar (λ = 0,1) | Bu sürüm (λ = 0,2) |
+|---|---|---|---|
+| nDCG@10 | 0,613 | 0,632 | **0,635** |
+| Recall@5 | %67,5 | **%70,0** | %67,6 |
+| Recall@10 | %76,3 | **%77,5** | %74,4 |
+| Precision@5 | %24,7 | **%26,7** | %26,0 |
+
+Kısa sorgu kalıbı, etiket kalıpları, λ ve sonuç eşiği test verisinde kullanılmayan 3.400 XM3600 fotoğrafıyla
+seçilmiştir. Bir kavram, fotoğrafın bütün Türkçe açıklamalarında geçiyorsa doğru cevap sayılmıştır
+(`python tools/short_queries.py`, sonuçlar `evaluation/short_queries.json`).
+
+| Ölçüt (3.400 fotoğraf) | Önceki ayarlar | Bu sürüm |
 |---|---|---|
-| nDCG@10 | 0,613 | **0,632** |
-| Recall@5 | %67,5 | **%70,0** |
-| Recall@10 | %76,3 | **%77,5** |
-| Precision@5 | %24,7 | **%26,7** |
+| 159 tek sözcüklük kavram sorgusu, nDCG@10 | 0,384 | **0,529** |
+| 9 üst kategori sorgusu, nDCG@10 | 0,435 | **0,755** |
+| Karşılığı olmayan kontrol sorgularında gösterilen sonuç | 3,4 | **0,2** |
+
+Bilinen sınırlılıklar: tek başına "at", "cami" ya da "şelale" yazıldığında doğru fotoğraf "en yakın sonuçlar"
+listesinde çıkar ama kesin eşleşme sayılmaz. Üst kategori aramalarında birkaç ilgisiz fotoğraf da gösterilebilir.
 
 ### Redmi Note 7'de önceki sürümle karşılaştırma
 
@@ -60,11 +76,12 @@ aynı telefonda, aynı 200 fotoğraf ve aynı sorgularla ölçülmüştür (90 a
 
 | Ölçüm | Önceki sürüm | Bu sürüm |
 |---|---|---|
-| 200 fotoğrafın ilk indekslenmesi | 163,3 s | **111,3 s** |
-| Arama süresi (ekrana çizim hariç) | 125 ms | **41 ms** |
-| Sonucun ekrana gelmesi | 1.099 ms | **145 ms** |
-| Benzer fotoğraf sonuçlarının ekrana gelmesi | – | 87 ms |
-| En yüksek bellek kullanımı | **626,8 MiB** | 940,4 MiB |
+| 200 fotoğrafın ilk indekslenmesi | 163,3 s | **112,1 s** |
+| Arama süresi (ekrana çizim hariç) | 125 ms | **44 ms** |
+| Sonucun ekrana gelmesi | 1.099 ms | **178 ms** |
+| Benzer fotoğraf sonuçlarının ekrana gelmesi | – | 95 ms |
+| En yüksek bellek kullanımı | **626,8 MiB** | 1.007,8 MiB |
+| Telefonda üretilen sıralamanın kalitesi (nDCG@10) | 0,612 | **0,635** |
 
 Bellek artışının büyük kısmı, APK'dan kopyalanmadan okunan model dosyalarının sayfalarıdır (yaklaşık 300 MiB).
 Ölçümler `python tools/current_device_check.py --serial <seri> --phase backend|screen` ile tekrarlanabilir,

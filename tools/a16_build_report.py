@@ -64,11 +64,19 @@ redmi = json.loads((repo / 'evaluation/current_device/Redmi_Note_7/summary.json'
 cur, prev = redmi['current'], redmi['previous_a15']
 assert cur['device'] == 'Redmi Note 7' and cur['query_image_encoder_calls'] == 0 and cur['search_ms']['n'] == 90
 assert cur['ui_visible_ms']['n'] == 90 and cur['similar_ui_visible_ms']['n'] == 20
-assert round(cur['test_quality']['ndcg@10'], 3) == 0.631 and cur['test_quality']['recall@5'] == 0.7
+assert round(cur['test_quality']['ndcg@10'], 3) == 0.635 and round(cur['test_quality']['recall@5'], 3) == 0.676
 hybrid = json.loads((repo / 'evaluation/concepts_hybrid.json').read_text('utf8'))
 filter_old = json.loads((repo / 'docs/validation/SEARCH_FILTER.json').read_text('utf8'))
 filter_new = json.loads((repo / 'evaluation/search_filter_hybrid.json').read_text('utf8'))
 similar = json.loads((repo / 'evaluation/similar_photos.json').read_text('utf8'))
+short = json.loads((repo / 'evaluation/short_queries.json').read_text('utf8'))
+v1s, v2s = short['versions']['v1'], short['versions']['v2']
+v2_test = v2s['a14_test']
+assert short['heldout_photos'] == 3400 and short['concept_queries'] == 159 and len(short['group_queries']) == 9
+assert (round(v1s['xm_concepts']['ndcg10'], 3), round(v2s['xm_concepts']['ndcg10'], 3)) == (0.384, 0.529)
+assert (round(v1s['xm_groups']['ndcg10'], 3), round(v2s['xm_groups']['ndcg10'], 3)) == (0.435, 0.755)
+assert (round(v2_test['ndcg@10'], 3), round(v2_test['recall@5'], 3)) == (0.635, 0.676)
+assert v2s['filter']['minimum_similarity'] == 0.31 and v2s['filtered']['test']['empty_queries'] == 11
 assert similar['sources'] == 76 and similar['chosen_drop'] == 0.08 and similar['cutoffs']['0.08']['empty'] == 0
 queries = {q['query_id']: q for q in map(json.loads, (repo / 'evaluation/a14/queries.jsonl').read_text('utf8').splitlines())}
 relevant = {k: 0 for k, q in queries.items() if q['split'] == 'test' and q['kind'] == 'positive'}
@@ -345,13 +353,11 @@ p('Bir aramanın başarısını ölçmek için her sorguda hangi fotoğrafların
   'fotoğrafın sorguyla ilgisiz olduğunu gösterir. 1 puan kısmen ilgili, 2 puan ise açıkça ilgili anlamına gelir.')
 
 heading('1.1.3. Test ve geçerleme deneyleri ile performans ölçümü', 2)
-p('Raporda uygulamanın iki sürümü karşılaştırılmaktadır. <i>Önceki sürüm</i> uygulamanın 7 Aralık 2026 tarihli '
-  'hâlidir. Bu sürümde arama yalnızca vektör benzerliğiyle yapılıyordu. 32 bitlik görsel model telefona ayrıca '
-  'kopyalanıyordu. Metin modeli ve fotoğraf vektörleri her aramada yeniden yükleniyordu. <i>Bu sürüm</i> ise '
-  '20 Aralık 2026 tarihli hâldir. Bu sürümde model 16 bitle saklanır ve uygulamanın içinde gelir. Türkçe '
-  'etiketler ve tarih ifadeleri aramaya katılır. Metin modeli ve indeks aramalar arasında bellekte tutulur. '
-  'Ayrıca benzer fotoğraf araması eklenmiştir. İki sürüm arama kalitesi, hız ve bellek kullanımı bakımından '
-  'karşılaştırılmıştır.')
+p('Raporda uygulamanın iki sürümü karşılaştırılmaktadır. <i>Önceki sürüm</i> 7 Aralık 2026 tarihli hâldir. Bu '
+  'sürümde arama yalnızca vektör benzerliğiyle yapılıyor ve metin modeli her aramada yeniden yükleniyordu. '
+  '<i>Bu sürüm</i> 20 Aralık 2026 tarihli hâldir. Bu sürümde model 16 bitle uygulamanın içinde gelir. Türkçe '
+  'etiketler, üst kategoriler ve tarih ifadeleri aramaya katılır. Metin modeli ve indeks bellekte tutulur. '
+  'Benzer fotoğraf araması da eklenmiştir.')
 p('Deneylerde dört yöntem karşılaştırılmıştır. B0 fotoğrafların hazır Türkçe açıklamalarında sorgu sözcüklerini '
   'arayan basit bir yöntemdir. B1 modelin bilgisayarda tam duyarlıkla çalıştırılan referans hâlidir. B2 '
   'uygulamanın önceki sürümünün telefonda ürettiği sonuçlardır. B3 ise bu sürümün arama yöntemidir. Tüm '
@@ -370,7 +376,7 @@ p('Her ölçüt önce her sorgu için ayrı hesaplanmış, sonra 30 test sorgusu
   'ilk 5 sonucun en fazla biri doğru olabilir. P@5 değerlerinin düşük görünmesinin nedeni budur.')
 metric_keys = ['recall@5', 'recall@10', 'precision@5', 'hit@5', 'ndcg@10']
 metric_rows = [('B0', results['B0']['aggregate']['test']), ('B1', results['B1']['aggregate']['test']),
-               ('B2', results['B2']['aggregate']['test']), ('B3 (λ = 0)', plain_test), ('B3 (λ = 0,1)', hybrid_test)]
+               ('B2', results['B2']['aggregate']['test']), ('B3 (yalnızca vektör)', plain_test), ('B3 (λ = 0,2)', v2_test)]
 rows = [['Yöntem', 'R@5 (%)', 'R@10 (%)', 'P@5 (%)', 'H@5 (%)', 'nDCG@10']]
 for name, m in metric_rows:
     rows.append([name] + [pct(m[k]) for k in metric_keys[:-1]] + [num(m['ndcg@10'], 3)])
@@ -378,28 +384,35 @@ best = {(r + 1, c + 1) for c, k in enumerate(metric_keys)
         for r, (_, m) in enumerate(metric_rows) if round(m[k], 4) == max(round(x[k], 4) for _, x in metric_rows)}
 table('Test sorgularında arama başarısı', rows, [W * 0.22] + [W * 0.15] * 4 + [W * 0.18], ['L'] + ['C'] * 5, best,
       'Her sütundaki en iyi değer kalın yazılmıştır. λ katsayısı aşağıda açıklanmıştır.')
-p('B3\'ün etiket desteği kapalı hâli (λ = 0) B2 ile neredeyse aynı sonucu vermektedir. Bu sonuç modelin 16 '
+p('B3\'ün yalnızca vektör benzerliği kullanan hâli B2 ile neredeyse aynı sonucu vermektedir. Bu sonuç modelin 16 '
   'bitle saklanmasının arama kalitesini düşürmediğini gösterir.')
 p('B3\'te her fotoğrafın puanı iki parçanın toplamıdır. Birinci parça sorgu ile fotoğraf arasındaki kosinüs '
   'benzerliğidir. İkinci parça fotoğrafın sorguda geçen Türkçe kavramı (örneğin "deniz") içerme olasılığıdır. '
   'λ katsayısı bu ikinci parçanın ne kadar etkili olacağını belirler. λ = 0 iken yalnızca vektör benzerliği '
   'kullanılır.')
-p('λ değeri geliştirme sorgularıyla seçilmiştir. Geliştirme kümesinde λ = 0,5 daha yüksek sonuç vermiştir. '
-  'Ancak yalnızca on sorguya dayanarak bu kadar büyük bir değer seçmek yanıltıcı olabilir. Bu nedenle etkisi '
-  'sınırlı kalan λ = 0,1 seçilmiştir. Bu değerle test kümesinde nDCG@10 0,613\'ten 0,632\'ye çıkmıştır. Recall@5 '
-  'ise %67,5\'ten %70\'e yükselmiştir.')
+p('Uygulama denenirken "çorba" gibi tek sözcüklük aramaların zayıf kaldığı görülmüştür. Metin modeli cümlelerle '
+  'eğitildiği için tek bir sözcüğü fotoğraflardan uzak bir vektöre çevirir. Bu nedenle bir ya da iki sözcüklük '
+  'sorgular "bir çorba resmi" kalıbına çevrilir. Etiketler de benzer cümle kalıplarıyla üretilmiştir. Ayrıca '
+  '"hayvan", "taşıt" ve "yemek" gibi dokuz üst kategori tanınır.')
+p('Bu ayarlar ve λ = 0,2 değeri test verisinde kullanılmayan 3.400 Crossmodal-3600 fotoğrafıyla seçilmiştir. '
+  'Bu fotoğraflarda bir kavram, fotoğrafın bütün Türkçe açıklamalarında geçiyorsa doğru cevap sayılmıştır. '
+  f'159 tek sözcüklük kavram sorgusunda nDCG@10 {num(v1s["xm_concepts"]["ndcg10"], 3)}\'ten '
+  f'{num(v2s["xm_concepts"]["ndcg10"], 3)}\'a, dokuz üst kategori sorgusunda {num(v1s["xm_groups"]["ndcg10"], 3)}\'ten '
+  f'{num(v2s["xm_groups"]["ndcg10"], 3)}\'e çıkmıştır. Test sorgularında nDCG@10 önceki ayarlardaki 0,632\'den 0,635\'e çıkmış, '
+  'Recall@5 ise %70\'ten %67,6\'ya düşmüştür.')
 p('Uygulama her aramada en benzer 30 fotoğrafı bulur. Puanı belirli bir eşiğin üzerinde olanlar "eşleşen '
   'sonuçlar" olarak gösterilir. Kalanlar ise "daha az benzer sonuçlar" başlığı altında listelenir. Eşik değeri '
-  'geliştirme sorgularıyla seçilmiştir. Önceki ve yeni eşiğin test kümesindeki etkisi Tablo 5\'te verilmiştir.')
-o, n = filter_old['splits']['test']['filtered'], filter_new['splits']['test']['filtered']
-nc = filter_new['splits']['control']['filtered']
+  '159 kavram sorgusuyla seçilmiştir. Önceki ve yeni eşiğin test kümesindeki etkisi Tablo 5\'te verilmiştir.')
+o, n = filter_old['splits']['test']['filtered'], v2s['filtered']['test']
+oc = filter_old['splits']['control']['filtered']
 table('Eşleşen sonuçları ayıran eşiğin etkisi', [
     ['Sürüm', 'Gösterilen sonuçların doğruluk oranı (%)', 'Bulunan doğru fotoğraf oranı (%)', 'Ortalama sonuç sayısı', 'Hiç sonuç bulunamayan sorgu'],
     ['Önceki sürüm', pct(o['precision']), pct(o['recall']), num(o['mean_results']), str(o['empty_queries'])],
     ['Bu sürüm', pct(n['precision']), pct(n['recall']), num(n['mean_results']), str(n['empty_queries'])],
 ], [W * 0.20] + [W * 0.20] * 4, ['L'] + ['C'] * 4)
-p(f'Galeride karşılığı olmayan kontrol sorgularında da ortalama {num(nc["mean_results"])} sonuç gösterilmiştir. '
-  'Bu durum uygulamanın "eşleşen fotoğraf yok" kararını henüz güvenilir biçimde veremediğini gösterir.')
+p(f'Yeni eşikle {n["empty_queries"]} test sorgusunda kesin eşleşme bulunamamaktadır. Bu sorgularda en yakın '
+  'fotoğraflar doğrudan gösterilir. Galeride karşılığı olmayan kontrol sorgularında gösterilen sonuç sayısı ise '
+  f'ortalama {num(oc["mean_results"])}\'dan {num(v2s["filtered"]["control_results"])}\'ye inmiştir.')
 p('İki sürümün hızı ve bellek kullanımı aynı Redmi Note 7 telefonda, aynı 200 fotoğraf ve aynı sorgularla '
   'ölçülmüştür. Her test sorgusu üçer kez, toplam 90 kez çalıştırılmış ve ortanca değerler alınmıştır [12]. '
   'Sonuçlar Tablo 6\'da verilmiştir.')
@@ -420,15 +433,18 @@ p('Sonucun ekrana gelme süresindeki büyük fark metin modelinin aramalar aras�
   'gerektiğinde boşaltıp dosyadan yeniden okuyabilir. Telefonda üretilen sıralamalar da aynı kaliteyi vermiştir '
   f'(nDCG@10 {num(cur["test_quality"]["ndcg@10"], 3)}).')
 p('Uygulamanın doğru çalıştığı otomatik testlerle de denetlenmiştir. Türkçe kavram eşleme, tarih ifadeleri, '
-  'sıralama ve benzer fotoğraf araması için 24 birim testi yazılmıştır. Ek dosya gerektirmeyen 45 cihaz testi '
+  'sıralama ve benzer fotoğraf araması için 27 birim testi yazılmıştır. Ek dosya gerektirmeyen 45 cihaz testi '
   'emülatörde başarılı olmuştur. Telefon ölçümleri ise ayrı ölçüm testleriyle yapılmıştır. Veritabanı yeni sürüme geçerken '
   'kayıtlı verilerin korunduğu da ayrı bir testle doğrulanmıştır.')
-p('Deney sonuçlarının güvenilirliğini etkileyebilecek iki durum vardır. Birincisi doğru cevapları belirleyen '
+p('Deney sonuçlarının güvenilirliğini etkileyebilecek üç durum vardır. Birincisi doğru cevapları belirleyen '
   'puanların bir yapay zekâ aracı tarafından verilmiş olmasıdır. Bu puanlar henüz insanlar tarafından kontrol '
   'edilmemiştir ve bazı hatalar içerebilir. İkincisi Türkçe kavram sözlüğü ile test sorgularının aynı kişi '
   'tarafından hazırlanmış olmasıdır. Sözlük 45 sorgunun 39\'unda en az bir kavramı tanımaktadır. Gerçek '
   'kullanıcıların sorgularında bu oran daha düşük olabilir. Bu yüzden B3\'ün kazancı gerçekte olduğundan biraz '
-  'yüksek görünebilir. Bu nedenle sonuçlar ön bulgu olarak değerlendirilmelidir.')
+  'yüksek görünebilir. Üçüncüsü modelin bazı tek sözcüklük kavramlarda hâlâ zayıf kalmasıdır. Örneğin yalnızca '
+  '"at" ya da "cami" yazıldığında doğru fotoğraf en yakın sonuçlar arasında çıkar ama kesin eşleşme sayılmaz. '
+  'Üst kategori aramalarında da birkaç ilgisiz fotoğraf gösterilebilir. Bu nedenle sonuçlar ön bulgu olarak '
+  'değerlendirilmelidir.')
 
 heading('1.2. Yazılım çözümü', 1)
 heading('1.2.1. Kullanım (use case) çizeneği', 2)
@@ -494,11 +510,12 @@ table('Geliştirilen yöntemlerin uygulamadaki karşılıkları', [
     ['Yalnızca yeni fotoğrafların işlenmesi', 'Değişmeyen fotoğraf tekrar incelenmez', 'Tekrarlanan taramada yeniden inceleme yapılmadı'],
     ['Aramada fotoğraf analizi yapılmaması', 'Yalnızca sorgu metni işlenir', 'Görsel model hiç çalışmadı'],
     ['Türkçe ek yapısına uyum', 'Kök bulma ve ek kuralları', 'Birim testleri'],
-    ['Türkçe etiket desteği', 'Vektör benzerliği ve etiket olasılığı birlikte', 'nDCG@10 0,613\'ten 0,632\'ye çıktı'],
+    ['Türkçe etiket desteği', 'Vektör benzerliği ve etiket olasılığı birlikte', 'nDCG@10 0,613\'ten 0,635\'e çıktı'],
+    ['Kısa sorgular ve üst kategoriler', 'Kısa sorgu cümleye çevrilir, gruplar tanınır', 'Tek sözcükte nDCG@10 0,384\'ten 0,529\'a çıktı'],
     ['Benzer fotoğrafları bulma', 'Kayıtlı vektör sorgu olarak kullanılır', 'İlk 5 sonuçta benzer fotoğraf: %' + pct(similar['top5']['hit'], 0) + ' (rastgele %' + pct(similar['random_hit5'], 0) + ')'],
     ['Tarih ve içerik birlikte', 'Tarih ifadesi ayrılır, kalan sözcükler aranır', 'Birim testleri'],
     ['Mahremiyet ve kısmi erişim', 'Fotoğraflar cihazdan çıkmaz, izinli fotoğraflar aranır', 'Cihaz testleri'],
-    ['Sonuç eşiği', 'Zayıf sonuçlar ayrı listelenir', 'Sonuçsuz test sorgusu 4\'ten 2\'ye indi'],
+    ['Sonuç eşiği', 'Zayıf sonuçlar ayrı listelenir', 'Karşılığı olmayan sorguda sonuç 2,6\'dan 0,2\'ye indi'],
     ['Açık değerlendirme verisi', '45 Türkçe sorgu ve 9.000 puanlı çift', 'Proje deposunda paylaşıldı [12]'],
 ], [W * 0.31, W * 0.36, W * 0.33], keep=False)
 p('Arama süresi galerideki fotoğraf sayısıyla doğru orantılı olarak artar. 200 fotoğraflık indeks yaklaşık '
@@ -519,7 +536,7 @@ table('Proje kilometre taşları', [
     ['4–5 Aralık 2026', 'Fotoğrafların arka planda indekslenmesi ve erişim izinleri', 'Tamamlandı'],
     ['7–8 Aralık 2026', 'Test verisinin hazırlanması, Türkçe arama ekranı ve telefon ölçümleri', 'Tamamlandı'],
     ['18 Aralık 2026', 'Türkçe etiket desteği, tarih sorguları ve hız iyileştirmeleri', 'Tamamlandı'],
-    ['19–21 Aralık 2026', 'Benzer fotoğraf araması, telefon ölçümleri ve raporun hazırlanması', 'Tamamlandı'],
+    ['19–21 Aralık 2026', 'Benzer fotoğraf araması, kısa sorgu iyileştirmesi, telefon ölçümleri ve rapor', 'Tamamlandı'],
     ['22 Aralık 2026', 'Proje ve raporun teslimi', 'Tamamlandı'],
 ], [W * 0.22, W * 0.60, W * 0.18], keep=False)
 

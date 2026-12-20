@@ -8,538 +8,538 @@
     {
       "query_id": "q38",
       "order": 0,
-      "duration_ms": 261.422291
+      "duration_ms": 254.979218
     },
     {
       "query_id": "q14",
       "order": 1,
-      "duration_ms": 232.940937
+      "duration_ms": 279.839323
     },
     {
       "query_id": "q19",
       "order": 2,
-      "duration_ms": 238.104323
+      "duration_ms": 275.891407
     },
     {
       "query_id": "q21",
       "order": 3,
-      "duration_ms": 178.805104
+      "duration_ms": 287.069375
     },
     {
       "query_id": "q27",
       "order": 4,
-      "duration_ms": 274.042969
+      "duration_ms": 227.668333
     },
     {
       "query_id": "q22",
       "order": 5,
-      "duration_ms": 205.389687
+      "duration_ms": 261.579218
     },
     {
       "query_id": "q38",
       "order": 6,
-      "duration_ms": 204.531406
+      "duration_ms": 195.195937
     },
     {
       "query_id": "q07",
       "order": 7,
-      "duration_ms": 202.644635
+      "duration_ms": 250.383177
     },
     {
       "query_id": "q35",
       "order": 8,
-      "duration_ms": 231.452292
+      "duration_ms": 214.563438
     },
     {
       "query_id": "q32",
       "order": 9,
-      "duration_ms": 184.714948
+      "duration_ms": 197.280938
     },
     {
       "query_id": "q29",
       "order": 10,
-      "duration_ms": 165.306146
+      "duration_ms": 259.19474
     },
     {
       "query_id": "q31",
       "order": 11,
-      "duration_ms": 173.92599
+      "duration_ms": 360.011042
     },
     {
       "query_id": "q03",
       "order": 12,
-      "duration_ms": 163.719375
+      "duration_ms": 189.196667
     },
     {
       "query_id": "q36",
       "order": 13,
-      "duration_ms": 209.381093
+      "duration_ms": 182.05
     },
     {
       "query_id": "q23",
       "order": 14,
-      "duration_ms": 139.156875
+      "duration_ms": 265.895104
     },
     {
       "query_id": "q23",
       "order": 15,
-      "duration_ms": 138.924896
+      "duration_ms": 211.912344
     },
     {
       "query_id": "q12",
       "order": 16,
-      "duration_ms": 165.191562
+      "duration_ms": 227.366458
     },
     {
       "query_id": "q40",
       "order": 17,
-      "duration_ms": 196.699531
+      "duration_ms": 231.705
     },
     {
       "query_id": "q13",
       "order": 18,
-      "duration_ms": 172.517916
+      "duration_ms": 168.422708
     },
     {
       "query_id": "q30",
       "order": 19,
-      "duration_ms": 131.488646
+      "duration_ms": 228.990833
     },
     {
       "query_id": "q08",
       "order": 20,
-      "duration_ms": 155.343958
+      "duration_ms": 178.277604
     },
     {
       "query_id": "q23",
       "order": 21,
-      "duration_ms": 152.474895
+      "duration_ms": 190.635365
     },
     {
       "query_id": "q30",
       "order": 22,
-      "duration_ms": 125.07625
+      "duration_ms": 185.789531
     },
     {
       "query_id": "q24",
       "order": 23,
-      "duration_ms": 179.444323
+      "duration_ms": 208.555781
     },
     {
       "query_id": "q11",
       "order": 24,
-      "duration_ms": 201.595625
+      "duration_ms": 156.393958
     },
     {
       "query_id": "q39",
       "order": 25,
-      "duration_ms": 158.047135
+      "duration_ms": 163.123438
     },
     {
       "query_id": "q15",
       "order": 26,
-      "duration_ms": 152.52177
+      "duration_ms": 208.53474
     },
     {
       "query_id": "q08",
       "order": 27,
-      "duration_ms": 137.917969
+      "duration_ms": 152.281563
     },
     {
       "query_id": "q37",
       "order": 28,
-      "duration_ms": 135.857604
+      "duration_ms": 159.797187
     },
     {
       "query_id": "q03",
       "order": 29,
-      "duration_ms": 140.122291
+      "duration_ms": 143.114063
     },
     {
       "query_id": "q20",
       "order": 30,
-      "duration_ms": 141.796614
+      "duration_ms": 169.738334
     },
     {
       "query_id": "q35",
       "order": 31,
-      "duration_ms": 185.637656
+      "duration_ms": 177.449531
     },
     {
       "query_id": "q20",
       "order": 32,
-      "duration_ms": 155.380573
+      "duration_ms": 154.566615
     },
     {
       "query_id": "q32",
       "order": 33,
-      "duration_ms": 127.547448
+      "duration_ms": 185.690886
     },
     {
       "query_id": "q05",
       "order": 34,
-      "duration_ms": 149.844583
+      "duration_ms": 188.722343
     },
     {
       "query_id": "q05",
       "order": 35,
-      "duration_ms": 150.02599
+      "duration_ms": 190.054427
     },
     {
       "query_id": "q22",
       "order": 36,
-      "duration_ms": 129.597135
+      "duration_ms": 162.04276
     },
     {
       "query_id": "q04",
       "order": 37,
-      "duration_ms": 139.828229
+      "duration_ms": 150.801042
     },
     {
       "query_id": "q13",
       "order": 38,
-      "duration_ms": 147.428333
+      "duration_ms": 197.539375
     },
     {
       "query_id": "q08",
       "order": 39,
-      "duration_ms": 135.863698
+      "duration_ms": 154.9425
     },
     {
       "query_id": "q29",
       "order": 40,
-      "duration_ms": 133.897344
+      "duration_ms": 189.103125
     },
     {
       "query_id": "q16",
       "order": 41,
-      "duration_ms": 142.824739
+      "duration_ms": 139.659687
     },
     {
       "query_id": "q14",
       "order": 42,
-      "duration_ms": 128.9525
+      "duration_ms": 209.953698
     },
     {
       "query_id": "q35",
       "order": 43,
-      "duration_ms": 154.090938
+      "duration_ms": 171.384322
     },
     {
       "query_id": "q21",
       "order": 44,
-      "duration_ms": 137.305416
+      "duration_ms": 225.359115
     },
     {
       "query_id": "q15",
       "order": 45,
-      "duration_ms": 150.832499
+      "duration_ms": 159.218229
     },
     {
       "query_id": "q36",
       "order": 46,
-      "duration_ms": 165.850052
+      "duration_ms": 169.57599
     },
     {
       "query_id": "q12",
       "order": 47,
-      "duration_ms": 155.620781
+      "duration_ms": 176.003489
     },
     {
       "query_id": "q28",
       "order": 48,
-      "duration_ms": 136.619167
+      "duration_ms": 306.488906
     },
     {
       "query_id": "q32",
       "order": 49,
-      "duration_ms": 131.306667
+      "duration_ms": 130.854739
     },
     {
       "query_id": "q07",
       "order": 50,
-      "duration_ms": 147.223854
+      "duration_ms": 189.60724
     },
     {
       "query_id": "q05",
       "order": 51,
-      "duration_ms": 125.754843
+      "duration_ms": 169.231198
     },
     {
       "query_id": "q31",
       "order": 52,
-      "duration_ms": 122.077969
+      "duration_ms": 231.555156
     },
     {
       "query_id": "q27",
       "order": 53,
-      "duration_ms": 189.928958
+      "duration_ms": 214.4825
     },
     {
       "query_id": "q37",
       "order": 54,
-      "duration_ms": 126.450364
+      "duration_ms": 126.961823
     },
     {
       "query_id": "q36",
       "order": 55,
-      "duration_ms": 160.565781
+      "duration_ms": 165.8475
     },
     {
       "query_id": "q04",
       "order": 56,
-      "duration_ms": 129.581355
+      "duration_ms": 132.46901
     },
     {
       "query_id": "q22",
       "order": 57,
-      "duration_ms": 137.557552
+      "duration_ms": 165.309843
     },
     {
       "query_id": "q16",
       "order": 58,
-      "duration_ms": 124.650208
+      "duration_ms": 147.049271
     },
     {
       "query_id": "q19",
       "order": 59,
-      "duration_ms": 145.015312
+      "duration_ms": 184.670416
     },
     {
       "query_id": "q15",
       "order": 60,
-      "duration_ms": 130.261146
+      "duration_ms": 155.161145
     },
     {
       "query_id": "q12",
       "order": 61,
-      "duration_ms": 144.35625
+      "duration_ms": 199.59401
     },
     {
       "query_id": "q38",
       "order": 62,
-      "duration_ms": 148.733906
+      "duration_ms": 148.758021
     },
     {
       "query_id": "q11",
       "order": 63,
-      "duration_ms": 165.996197
+      "duration_ms": 149.97151
     },
     {
       "query_id": "q37",
       "order": 64,
-      "duration_ms": 125.941093
+      "duration_ms": 142.893021
     },
     {
       "query_id": "q21",
       "order": 65,
-      "duration_ms": 123.788802
+      "duration_ms": 178.210677
     },
     {
       "query_id": "q20",
       "order": 66,
-      "duration_ms": 120.388177
+      "duration_ms": 144.083333
     },
     {
       "query_id": "q11",
       "order": 67,
-      "duration_ms": 139.376927
+      "duration_ms": 134.656667
     },
     {
       "query_id": "q29",
       "order": 68,
-      "duration_ms": 129.386094
+      "duration_ms": 180.331354
     },
     {
       "query_id": "q39",
       "order": 69,
-      "duration_ms": 149.986979
+      "duration_ms": 188.464895
     },
     {
       "query_id": "q27",
       "order": 70,
-      "duration_ms": 170.598854
+      "duration_ms": 166.416146
     },
     {
       "query_id": "q06",
       "order": 71,
-      "duration_ms": 139.722657
+      "duration_ms": 142.025261
     },
     {
       "query_id": "q14",
       "order": 72,
-      "duration_ms": 129.005886
+      "duration_ms": 170.845677
     },
     {
       "query_id": "q31",
       "order": 73,
-      "duration_ms": 144.431145
+      "duration_ms": 205.804114
     },
     {
       "query_id": "q28",
       "order": 74,
-      "duration_ms": 125.342761
+      "duration_ms": 244.1825
     },
     {
       "query_id": "q16",
       "order": 75,
-      "duration_ms": 130.235104
+      "duration_ms": 143.396197
     },
     {
       "query_id": "q30",
       "order": 76,
-      "duration_ms": 130.413125
+      "duration_ms": 178.84375
     },
     {
       "query_id": "q13",
       "order": 77,
-      "duration_ms": 169.581771
+      "duration_ms": 161.567656
     },
     {
       "query_id": "q06",
       "order": 78,
-      "duration_ms": 130.161823
+      "duration_ms": 154.06375
     },
     {
       "query_id": "q07",
       "order": 79,
-      "duration_ms": 133.815104
+      "duration_ms": 167.384323
     },
     {
       "query_id": "q40",
       "order": 80,
-      "duration_ms": 185.607188
+      "duration_ms": 175.928177
     },
     {
       "query_id": "q06",
       "order": 81,
-      "duration_ms": 125.089271
+      "duration_ms": 147.742604
     },
     {
       "query_id": "q24",
       "order": 82,
-      "duration_ms": 169.924427
+      "duration_ms": 181.004792
     },
     {
       "query_id": "q19",
       "order": 83,
-      "duration_ms": 147.431302
+      "duration_ms": 189.429218
     },
     {
       "query_id": "q03",
       "order": 84,
-      "duration_ms": 129.800312
+      "duration_ms": 119.016927
     },
     {
       "query_id": "q40",
       "order": 85,
-      "duration_ms": 140.483802
+      "duration_ms": 177.32474
     },
     {
       "query_id": "q28",
       "order": 86,
-      "duration_ms": 123.224687
+      "duration_ms": 240.037552
     },
     {
       "query_id": "q39",
       "order": 87,
-      "duration_ms": 136.39651
+      "duration_ms": 151.220937
     },
     {
       "query_id": "q04",
       "order": 88,
-      "duration_ms": 128.261979
+      "duration_ms": 175.583802
     },
     {
       "query_id": "q24",
       "order": 89,
-      "duration_ms": 162.020417
+      "duration_ms": 164.89625
     }
   ],
   "similar_ui_times": [
     {
       "source": "a15-c7fa0a5cc7e48100.jpg",
-      "duration_ms": 78.870625
+      "duration_ms": 96.105156
     },
     {
       "source": "a15-335eb45678a545cc.jpg",
-      "duration_ms": 120.274063
+      "duration_ms": 121.001718
     },
     {
       "source": "a15-0c1be464d6a90b72.jpg",
-      "duration_ms": 90.375989
+      "duration_ms": 112.55349
     },
     {
       "source": "a15-e0e85564556bb784.jpg",
-      "duration_ms": 57.544323
+      "duration_ms": 79.122448
     },
     {
       "source": "a15-68c58aa112768186.jpg",
-      "duration_ms": 71.544687
+      "duration_ms": 95.370104
     },
     {
       "source": "a15-5fe17a11648c0a55.jpg",
-      "duration_ms": 119.124948
+      "duration_ms": 153.751406
     },
     {
       "source": "a15-594a2f6d73511c55.jpg",
-      "duration_ms": 88.306459
+      "duration_ms": 82.897708
     },
     {
       "source": "a15-3d9fbba086653aa5.jpg",
-      "duration_ms": 83.274166
+      "duration_ms": 125.482135
     },
     {
       "source": "a15-dfd34ea4e473fcf3.jpg",
-      "duration_ms": 68.474584
+      "duration_ms": 71.858854
     },
     {
       "source": "a15-30099db6e67293a6.jpg",
-      "duration_ms": 105.026667
+      "duration_ms": 79.111875
     },
     {
       "source": "a15-d0aa41a455960e24.jpg",
-      "duration_ms": 101.772396
+      "duration_ms": 103.605781
     },
     {
       "source": "a15-e0b76648584ef8ea.jpg",
-      "duration_ms": 98.061302
+      "duration_ms": 129.203386
     },
     {
       "source": "a15-b035d36e41cb01d9.jpg",
-      "duration_ms": 85.191355
+      "duration_ms": 92.67
     },
     {
       "source": "a15-2a7862c5c20bf762.jpg",
-      "duration_ms": 88.746354
+      "duration_ms": 102.028281
     },
     {
       "source": "a15-bc4d1150fa99f58b.jpg",
-      "duration_ms": 80.548854
+      "duration_ms": 89.387291
     },
     {
       "source": "a15-91bc68d14572eaf5.jpg",
-      "duration_ms": 84.92349
+      "duration_ms": 99.805886
     },
     {
       "source": "a15-0f12ce1c9c84bf8d.jpg",
-      "duration_ms": 82.292396
+      "duration_ms": 87.660313
     },
     {
       "source": "a15-0e2878aa394cb0f2.jpg",
-      "duration_ms": 121.436302
+      "duration_ms": 93.64099
     },
     {
       "source": "a15-2d463c6c92a49946.jpg",
-      "duration_ms": 89.294114
+      "duration_ms": 85.354323
     },
     {
       "source": "a15-585c224819a7f826.jpg",
-      "duration_ms": 62.79724
+      "duration_ms": 66.156719
     }
   ],
   "personal_index_work_after_measurement": [
-    "SUCCEEDED"
+    "CANCELLED"
   ],
   "status": "passed",
   "warmup_queries": 5,
