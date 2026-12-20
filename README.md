@@ -17,6 +17,7 @@ galeride bulur. İnternet bağlantısı gerekmez ve fotoğraflar cihazdan çıkm
 - **Benzerlerini bul:** Önizlemedeki fotoğrafa benzeyen fotoğrafları listeleme. Fotoğrafın kayıtlı vektörü
   kullanılır, hiçbir model çalışmaz.
 - Yeni fotoğrafların uygulama kapalıyken bile arka planda indekslenmesi
+- Hazırlamayı kalıcı olarak duraklatma: kullanıcı "Devam et" diyene kadar yeni fotoğraflar da kendiliğinden işlenmez
 - Yalnızca seçili fotoğraflara izin verildiğinde aramanın bu fotoğraflarla sınırlanması
 
 ## Nasıl çalışır
@@ -62,6 +63,12 @@ seçilmiştir. Bir kavram, fotoğrafın bütün Türkçe açıklamalarında geç
 | 159 tek sözcüklük kavram sorgusu, nDCG@10 | 0,384 | **0,529** |
 | 9 üst kategori sorgusu, nDCG@10 | 0,435 | **0,755** |
 | Karşılığı olmayan kontrol sorgularında gösterilen sonuç | 3,4 | **0,2** |
+
+30 test sorgusu az olduğu için bu sürüm ile yalnız vektör benzerliği arasındaki fark istatistiksel olarak anlamlı
+değildir: sorgu sorgu bakıldığında 11 sorgu iyileşmiş, 9 sorgu kötüleşmiştir (nDCG@10 farkı için %95 bootstrap
+aralığı −0,060 ile 0,109). Türkçe etiketler sahne ve ilişki sorgularına yardım eder, eylem sorgularında ise zarar
+verir ("otlayan hayvanlar" sorgusunda otlamayan hayvanlar da öne çıkar). Ölçüm `python tools/paired_comparison.py
+--repo .` ile tekrarlanabilir, sonuçlar `evaluation/paired_comparison.json` dosyasındadır.
 
 Bilinen sınırlılıklar: tek başına "at", "cami" ya da "şelale" yazıldığında doğru fotoğraf "en yakın sonuçlar"
 listesinde çıkar ama kesin eşleşme sayılmaz. Üst kategori aramalarında birkaç ilgisiz fotoğraf da gösterilebilir.
