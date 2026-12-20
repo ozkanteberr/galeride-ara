@@ -30,6 +30,9 @@ import com.galeriara.data.vectors.RoomVectorRepository
 import java.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 object GalleryIndexWork {
@@ -45,6 +48,22 @@ object GalleryIndexWork {
 
     fun cancel(manager: WorkManager) = manager.cancelUniqueWork(NAME)
 
+    /** Automatic starts (app start, new photos) respect the user's pause. */
+    fun startAutomatically(context: Context, manager: WorkManager) {
+        if (!IndexingPause.isPaused(context)) start(manager)
+    }
+
+    /** The user's pause: stops the running pass and keeps automatic starts off until [resume]. */
+    fun pause(context: Context, manager: WorkManager) {
+        IndexingPause.set(context, true)
+        cancel(manager)
+    }
+
+    fun resume(context: Context, manager: WorkManager) {
+        IndexingPause.set(context, false)
+        start(manager)
+    }
+
     /** Wakes up when MediaStore images change, even when the app is closed, and indexes new photos. */
     fun observeNewPhotos(manager: WorkManager) {
         manager.enqueueUniqueWork(OBSERVER, ExistingWorkPolicy.KEEP, observerRequest())
@@ -59,11 +78,50 @@ object GalleryIndexWork {
     ).build()
 }
 
+/**
+ * "Duraklat" is a lasting choice: without it a paused run would start again with the next new photo or the
+ * next app start. Stored on disk so it survives the app being closed.
+ */
+object IndexingPause {
+    private const val PREFS = "indexing"
+    private const val KEY = "paused"
+    private val paused = MutableStateFlow(false)
+    @Volatile private var loaded = false
+
+    fun state(context: Context): StateFlow<Boolean> {
+        load(context)
+        return paused.asStateFlow()
+    }
+
+    fun isPaused(context: Context): Boolean {
+        load(context)
+        return paused.value
+    }
+
+    fun set(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY, value).apply()
+        paused.value = value
+        loaded = true
+    }
+
+    private fun load(context: Context) {
+        if (loaded) return
+        synchronized(this) {
+            if (!loaded) {
+                paused.value = prefs(context).getBoolean(KEY, false)
+                loaded = true
+            }
+        }
+    }
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}
+
 /** Content-URI trigger requests fire once; this worker starts indexing and re-arms the trigger. */
 class NewPhotoTriggerWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val manager = WorkManager.getInstance(applicationContext)
-        if (applicationContext.galleryAccess() != GalleryAccess.DENIED) GalleryIndexWork.start(manager)
+        if (applicationContext.galleryAccess() != GalleryAccess.DENIED) GalleryIndexWork.startAutomatically(applicationContext, manager)
         // Trigger requests fire once: append the next one, which waits for the next MediaStore change.
         manager.enqueueUniqueWork(GalleryIndexWork.OBSERVER, ExistingWorkPolicy.APPEND_OR_REPLACE,
             GalleryIndexWork.observerRequest())

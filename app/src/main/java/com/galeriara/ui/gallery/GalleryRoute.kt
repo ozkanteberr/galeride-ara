@@ -25,6 +25,7 @@ import com.galeriara.data.GalleryAccess
 import com.galeriara.data.galleryAccess
 import com.galeriara.data.galleryPermissions
 import com.galeriara.data.indexing.GalleryIndexWork
+import com.galeriara.data.indexing.IndexingPause
 import com.galeriara.data.models.ModelState
 
 @Composable
@@ -59,6 +60,7 @@ fun GalleryRoute() {
         .collectAsStateWithLifecycle(emptyList())
     val job = jobs.lastOrNull()
     val running = jobs.any { !it.state.isFinished }
+    val paused by remember(application) { IndexingPause.state(application) }.collectAsStateWithLifecycle()
     val index = IndexStatus(
         running = running,
         done = job?.progress?.getInt(GalleryIndexWork.PROGRESS_DONE, 0) ?: 0,
@@ -71,7 +73,7 @@ fun GalleryRoute() {
     // Prepare new photos automatically as soon as the models are installed and access is granted.
     LaunchedEffect(models, state.access) {
         if (models == ModelState.Ready && state.access != GalleryAccess.DENIED) {
-            GalleryIndexWork.start(manager)
+            GalleryIndexWork.startAutomatically(application, manager)
             GalleryIndexWork.observeNewPhotos(manager)
         }
     }
@@ -96,7 +98,8 @@ fun GalleryRoute() {
         onSearch = viewModel::submit,
         indexing = index.running,
         indexError = index.error,
-        onIndex = { if (running) GalleryIndexWork.cancel(manager) else GalleryIndexWork.start(manager) },
+        indexPaused = paused && !running,
+        onIndex = { if (running) GalleryIndexWork.pause(application, manager) else GalleryIndexWork.resume(application, manager) },
         indexSummary = index.summary,
         indexUnsupportedCount = index.unsupported,
         indexProgress = index,

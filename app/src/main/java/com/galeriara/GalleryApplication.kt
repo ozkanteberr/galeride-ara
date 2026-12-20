@@ -57,7 +57,9 @@ class GalleryApplication : Application() {
         pendingRefresh = scope.launch {
             delay(1_500)
             runCatching { gallery.refresh() }
-            if (models.state.value == ModelState.Ready) GalleryIndexWork.start(WorkManager.getInstance(this@GalleryApplication))
+            if (models.state.value == ModelState.Ready) {
+                GalleryIndexWork.startAutomatically(this@GalleryApplication, WorkManager.getInstance(this@GalleryApplication))
+            }
         }
     }
 

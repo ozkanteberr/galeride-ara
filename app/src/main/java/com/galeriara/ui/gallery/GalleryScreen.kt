@@ -42,6 +42,8 @@ fun GalleryScreen(
     indexing: Boolean,
     indexError: String?,
     onIndex: () -> Unit,
+    /** The user paused preparation; automatic starts stay off until they resume it. */
+    indexPaused: Boolean = false,
     indexSummary: String? = null,
     indexUnsupportedCount: Int = 0,
     indexProgress: IndexStatus = IndexStatus(running = indexing),
@@ -116,7 +118,7 @@ fun GalleryScreen(
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text("Galeriyi yenile") }, enabled = !state.loading && state.access != GalleryAccess.DENIED,
                                     onClick = { menu = false; onRefresh() })
-                                DropdownMenuItem(text = { Text(if (indexing) "Hazırlamayı duraklat" else "Yeni fotoğrafları hazırla") },
+                                DropdownMenuItem(text = { Text(when { indexing -> "Hazırlamayı duraklat"; indexPaused -> "Hazırlamaya devam et"; else -> "Yeni fotoğrafları hazırla" }) },
                                     enabled = indexing || (state.access != GalleryAccess.DENIED && models == ModelState.Ready),
                                     onClick = { menu = false; onIndex() })
                                 DropdownMenuItem(text = { Text("Fotoğraf erişimini değiştir") }, onClick = { menu = false; onRequestAccess() })
@@ -250,6 +252,18 @@ fun GalleryScreen(
                                 }
                                 Text("Hazırlanan fotoğraflar hemen aranabilir.", style = MaterialTheme.typography.labelSmall,
                                     color = colors.onPrimaryContainer, modifier = Modifier.padding(top = 6.dp))
+                            }
+                        }
+                    }
+                    if (indexPaused && !indexing) {
+                        Surface(color = colors.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text("Hazırlama duraklatıldı. Yeni fotoğraflar aramaya eklenmiyor.",
+                                    Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = onIndex, enabled = state.access != GalleryAccess.DENIED && models == ModelState.Ready) {
+                                    Text("Devam et")
+                                }
                             }
                         }
                     }
