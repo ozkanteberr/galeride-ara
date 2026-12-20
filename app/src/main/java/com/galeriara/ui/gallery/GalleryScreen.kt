@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.galeriara.core.TagGuess
+import com.galeriara.core.TagGuesses
 import com.galeriara.data.GalleryAccess
 import com.galeriara.data.PhotoEntity
 import com.galeriara.data.models.ModelState
@@ -46,7 +48,7 @@ fun GalleryScreen(
     models: ModelState = ModelState.Ready,
     onSearchFor: (String) -> Unit = { onQueryChange(it); onSearch() },
     onToggleMore: () -> Unit = {},
-    photoTags: suspend (String) -> List<String> = { emptyList() },
+    photoTags: suspend (String) -> List<TagGuess> = { emptyList() },
     onFindSimilar: ((PhotoEntity) -> Unit)? = null,
     onBackToGallery: () -> Unit = { onQueryChange("") },
 ) {
@@ -312,7 +314,7 @@ fun GalleryScreen(
                 listOfNotNull(
                     formatDate(photo.effectiveDateMillis),
                     scores[photo.uri]?.score?.let { "Benzerlik ${similarityFormat.format(it)}" },
-                    tags.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "Etiketler: "),
+                    TagGuesses.describe(tags),
                 ).joinToString("  ·  ")
             })
     }

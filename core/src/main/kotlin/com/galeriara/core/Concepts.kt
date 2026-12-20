@@ -152,3 +152,18 @@ class ConceptVocabulary(
 
     fun contains(label: String) = label in byLabel
 }
+
+/** One of the visual model's stored guesses for a photo: a concept and its probability (0..1). */
+data class TagGuess(val label: String, val score: Float)
+
+object TagGuesses {
+    /**
+     * Preview text: tags are the model's guesses, not facts, so they are shown with their probability
+     * ("Modelin tahmini: uçak %51, helikopter %19"). Strongest first; null when there is nothing to show.
+     */
+    fun describe(guesses: List<TagGuess>): String? =
+        guesses.sortedByDescending { it.score }
+            .joinToString(", ") { "${it.label} %${Math.round(it.score * 100)}" }
+            .takeIf { it.isNotEmpty() }
+            ?.let { "Modelin tahmini: $it" }
+}

@@ -9,6 +9,7 @@ import com.galeriara.core.QueryPrompt
 import com.galeriara.core.RelevanceFilter
 import com.galeriara.core.SimilarPhotos
 import com.galeriara.core.TaggedPhoto
+import com.galeriara.core.TagGuess
 import com.galeriara.core.split
 import com.galeriara.core.withMembers
 import com.galeriara.data.GalleryDatabase
@@ -131,9 +132,10 @@ class SearchEngine(
     /** Plain list API kept for the A13/A15 device measurements: confident matches only. */
     suspend fun searchPhotos(query: String): List<PhotoEntity> = search(query).best.map { it.photo }
 
-    suspend fun tagsFor(uri: String): List<String> {
+    suspend fun tagsFor(uri: String): List<TagGuess> {
         val vocabulary = concepts.vocabulary()
-        return db.tags().forPhoto(uri, vocabulary.version).filter { it.score >= TAG_DISPLAY_SCORE }.map { it.label }
+        return db.tags().forPhoto(uri, vocabulary.version).filter { it.score >= TAG_DISPLAY_SCORE }
+            .map { TagGuess(it.label, it.score) }
     }
 
     /** Most common confident tags in the gallery, for one-tap browsing. */

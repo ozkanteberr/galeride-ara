@@ -108,4 +108,11 @@ class ConceptsTest {
         assertEquals(listOf("a", "b"), split.best.map { it.uri })
         assertEquals(listOf("c"), split.more.map { it.uri })
     }
+
+    @Test
+    fun tagGuessesAreShownStrongestFirstWithTheirProbability() {
+        val text = TagGuesses.describe(listOf(TagGuess("helikopter", 0.19f), TagGuess("uçak", 0.514f)))
+        assertEquals("Modelin tahmini: uçak %51, helikopter %19", text)
+        assertNull(TagGuesses.describe(emptyList()))
+    }
 }
