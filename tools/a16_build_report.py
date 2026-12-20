@@ -406,13 +406,17 @@ p('Uygulama her aramada en benzer 30 fotoğrafı bulur. Puanı belirli bir eşi�
 o, n = filter_old['splits']['test']['filtered'], v2s['filtered']['test']
 oc = filter_old['splits']['control']['filtered']
 table('Eşleşen sonuçları ayıran eşiğin etkisi', [
-    ['Sürüm', 'Gösterilen sonuçların doğruluk oranı (%)', 'Bulunan doğru fotoğraf oranı (%)', 'Ortalama sonuç sayısı', 'Hiç sonuç bulunamayan sorgu'],
-    ['Önceki sürüm', pct(o['precision']), pct(o['recall']), num(o['mean_results']), str(o['empty_queries'])],
-    ['Bu sürüm', pct(n['precision']), pct(n['recall']), num(n['mean_results']), str(n['empty_queries'])],
-], [W * 0.20] + [W * 0.20] * 4, ['L'] + ['C'] * 4)
-p(f'Yeni eşikle {n["empty_queries"]} test sorgusunda kesin eşleşme bulunamamaktadır. Bu sorgularda en yakın '
-  'fotoğraflar doğrudan gösterilir. Galeride karşılığı olmayan kontrol sorgularında gösterilen sonuç sayısı ise '
-  f'ortalama {num(oc["mean_results"])}\'dan {num(v2s["filtered"]["control_results"])}\'ye inmiştir.')
+    ['Sürüm', 'Gösterilen sonuçların doğruluk oranı (%)', 'Bulunan doğru fotoğraf oranı (%)', 'Ortalama sonuç sayısı', 'Sonucu boş kalan sorgu', 'Karşılığı olmayan sorguda ortalama sonuç'],
+    ['Önceki sürüm', pct(o['precision']), pct(o['recall']), num(o['mean_results']), str(o['empty_queries']),
+     num(oc['mean_results'])],
+    ['Bu sürüm', pct(n['precision']), pct(n['recall']), num(n['mean_results']), str(n['empty_queries']),
+     num(v2s['filtered']['control_results'])],
+], [W * 0.18] + [W * 0.164] * 5, ['L'] + ['C'] * 5)
+p('Yeni eşik daha seçicidir. Galeride karşılığı olmayan kontrol sorgularında (örneğin "kar üzerinde zürafa") '
+  f'gösterilen yanlış sonuç ortalama {num(oc["mean_results"])}\'dan {num(v2s["filtered"]["control_results"])}\'ye '
+  'inmiştir. Bunun bedeli test sorgularında daha az sonuç gösterilmesidir. Kesin eşleşme bulunamayan '
+  f'{n["empty_queries"]} sorguda en yakın fotoğraflar doğrudan gösterilir. Sıralama kalitesi ise bu eşikten '
+  'etkilenmez (Tablo 4).')
 p('İki sürümün hızı ve bellek kullanımı aynı Redmi Note 7 telefonda, aynı 200 fotoğraf ve aynı sorgularla '
   'ölçülmüştür. Her test sorgusu üçer kez, toplam 90 kez çalıştırılmış ve ortanca değerler alınmıştır [12]. '
   'Sonuçlar Tablo 6\'da verilmiştir.')
